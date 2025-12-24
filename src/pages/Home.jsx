@@ -112,8 +112,8 @@ function Home() {
   };
 
   return (
-    <div className="container" style={{ background: 'linear-gradient(to right, #001f3f, #FFD700)', color: '#F5F5F5', minHeight: '100vh', padding: '2rem' }}>
-      <h1 style={{ textAlign: 'center', fontSize: '4.6875rem', marginBottom: '2rem', color: '#F5F5F5' }}>THIS LEAGUE.</h1>
+    <div className="container" style={{ background: 'linear-gradient(to right, #001f3f, #FFD700)', color: '#F5F5F5', minHeight: '100vh' }}>
+      <h1 style={{ textAlign: 'center', fontSize: 'clamp(2rem, 8vw, 4.6875rem)', marginBottom: '1.5rem', color: '#F5F5F5' }}>THIS LEAGUE.</h1>
 
       {/* --- LEAGUE LEADERBOARD FIRST --- */}
       <h2 style={{ textAlign: 'center', fontSize: '2rem', marginBottom: '1rem', color: '#F5F5F5' }}>🏅 League Leaderboard</h2>

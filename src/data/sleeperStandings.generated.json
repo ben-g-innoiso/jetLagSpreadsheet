@@ -1,0 +1,1013 @@
+{
+  "generatedAt": "2025-12-21T20:44:00.384Z",
+  "seasons": [
+    {
+      "leagueType": "dynasty",
+      "year": 2022,
+      "leagueId": "792874648193855488",
+      "leagueName": "David Njoku break out year?",
+      "season": "2022",
+      "totalRosters": 12,
+      "results": [
+        {
+          "teamId": "doorhy",
+          "teamName": "Jeremy Eats Livers",
+          "ownerId": "733103906103635968",
+          "ownerName": "TheDoorhinge",
+          "wins": 12,
+          "losses": 2,
+          "ties": 0,
+          "points": 1819.04,
+          "place": 1
+        },
+        {
+          "teamId": "fuzzy",
+          "teamName": "BackTuaBack",
+          "ownerId": "794695428972060672",
+          "ownerName": "fuzzyfootball",
+          "wins": 11,
+          "losses": 3,
+          "ties": 0,
+          "points": 1793.16,
+          "place": 2
+        },
+        {
+          "teamId": "nihal",
+          "teamName": "QuentinJohnstonBreakoutYr",
+          "ownerId": "730614895829221376",
+          "ownerName": "nihalgunda",
+          "wins": 10,
+          "losses": 4,
+          "ties": 0,
+          "points": 1908.28,
+          "place": 3
+        },
+        {
+          "teamId": "david",
+          "teamName": "Bishop Sycamore",
+          "ownerId": "733094039888441344",
+          "ownerName": "Dgiules19",
+          "wins": 10,
+          "losses": 4,
+          "ties": 0,
+          "points": 1714.82,
+          "place": 4
+        },
+        {
+          "teamId": "chris",
+          "teamName": "Crab Leg Denier",
+          "ownerId": "733102921545281536",
+          "ownerName": "CWIL2446",
+          "wins": 8,
+          "losses": 6,
+          "ties": 0,
+          "points": 1809.48,
+          "place": 5
+        },
+        {
+          "teamId": "noah",
+          "teamName": "LOVE HURTS",
+          "ownerId": "733100121507610624",
+          "ownerName": "NoahOhSoWavy",
+          "wins": 7,
+          "losses": 7,
+          "ties": 0,
+          "points": 1899.38,
+          "place": 6
+        },
+        {
+          "teamId": "joemass",
+          "teamName": "Jeremy Breaks Hearts",
+          "ownerId": "733138901451014144",
+          "ownerName": "JaguarJoe",
+          "wins": 7,
+          "losses": 7,
+          "ties": 0,
+          "points": 1669.56,
+          "place": 7
+        },
+        {
+          "teamId": "bennyg",
+          "teamName": "Stat Boys",
+          "ownerId": "733463002052939776",
+          "ownerName": "bengriffith26",
+          "wins": 7,
+          "losses": 7,
+          "ties": 0,
+          "points": 1630.48,
+          "place": 8
+        },
+        {
+          "teamId": "gil",
+          "teamName": "Chilanta Bearcons",
+          "ownerId": "733102597191376896",
+          "ownerName": "CurleyPubes69",
+          "wins": 5,
+          "losses": 9,
+          "ties": 0,
+          "points": 1405.32,
+          "place": 9
+        },
+        {
+          "teamId": "jeremy",
+          "teamName": "Scrubs",
+          "ownerId": "641816606695170048",
+          "ownerName": "DLoBLow",
+          "wins": 5,
+          "losses": 9,
+          "ties": 0,
+          "points": 1291.3,
+          "place": 10
+        },
+        {
+          "teamId": "connor",
+          "teamName": "Theo ash top jaylos bttm",
+          "ownerId": "733095119418474496",
+          "ownerName": "connordennison",
+          "wins": 2,
+          "losses": 12,
+          "ties": 0,
+          "points": 1111.64,
+          "place": 11
+        },
+        {
+          "teamId": "jaylos",
+          "teamName": "SkizBoyz",
+          "ownerId": "795058296930283520",
+          "ownerName": "Jaylos",
+          "wins": 0,
+          "losses": 14,
+          "ties": 0,
+          "points": 1146.4,
+          "place": 12
+        }
+      ],
+      "unmappedCount": 0,
+      "unmapped": []
+    },
+    {
+      "leagueType": "dynasty",
+      "year": 2023,
+      "leagueId": "916793614913687552",
+      "leagueName": "Kyle Pitts Breakout Year?",
+      "season": "2023",
+      "totalRosters": 12,
+      "results": [
+        {
+          "teamId": "david",
+          "teamName": "Bishop Sycamore",
+          "ownerId": "733094039888441344",
+          "ownerName": "Dgiules19",
+          "wins": 14,
+          "losses": 0,
+          "ties": 0,
+          "points": 2077.12,
+          "place": 1
+        },
+        {
+          "teamId": "fuzzy",
+          "teamName": "BackTuaBack",
+          "ownerId": "794695428972060672",
+          "ownerName": "fuzzyfootball",
+          "wins": 12,
+          "losses": 2,
+          "ties": 0,
+          "points": 1715.46,
+          "place": 2
+        },
+        {
+          "teamId": "chris",
+          "teamName": "Crab Leg Denier",
+          "ownerId": "733102921545281536",
+          "ownerName": "CWIL2446",
+          "wins": 10,
+          "losses": 4,
+          "ties": 0,
+          "points": 1911.2,
+          "place": 3
+        },
+        {
+          "teamId": "noah",
+          "teamName": "LOVE HURTS",
+          "ownerId": "733100121507610624",
+          "ownerName": "NoahOhSoWavy",
+          "wins": 10,
+          "losses": 4,
+          "ties": 0,
+          "points": 1674.86,
+          "place": 4
+        },
+        {
+          "teamId": "jeremy",
+          "teamName": "Scrubs",
+          "ownerId": "641816606695170048",
+          "ownerName": "DLoBLow",
+          "wins": 9,
+          "losses": 5,
+          "ties": 0,
+          "points": 1721.48,
+          "place": 5
+        },
+        {
+          "teamId": "jaylos",
+          "teamName": "SkizBoyz",
+          "ownerId": "795058296930283520",
+          "ownerName": "Jaylos",
+          "wins": 9,
+          "losses": 5,
+          "ties": 0,
+          "points": 1619.28,
+          "place": 6
+        },
+        {
+          "teamId": "joemass",
+          "teamName": "Jeremy Breaks Hearts",
+          "ownerId": "733138901451014144",
+          "ownerName": "JaguarJoe",
+          "wins": 6,
+          "losses": 8,
+          "ties": 0,
+          "points": 1597.98,
+          "place": 7
+        },
+        {
+          "teamId": "nihal",
+          "teamName": "QuentinJohnstonBreakoutYr",
+          "ownerId": "730614895829221376",
+          "ownerName": "nihalgunda",
+          "wins": 6,
+          "losses": 8,
+          "ties": 0,
+          "points": 1471.78,
+          "place": 8
+        },
+        {
+          "teamId": "gil",
+          "teamName": "Chilanta Bearcons",
+          "ownerId": "733102597191376896",
+          "ownerName": "CurleyPubes69",
+          "wins": 3,
+          "losses": 11,
+          "ties": 0,
+          "points": 1509.98,
+          "place": 9
+        },
+        {
+          "teamId": "bennyg",
+          "teamName": "Stat Boys",
+          "ownerId": "733463002052939776",
+          "ownerName": "bengriffith26",
+          "wins": 3,
+          "losses": 11,
+          "ties": 0,
+          "points": 1071.86,
+          "place": 10
+        },
+        {
+          "teamId": "doorhy",
+          "teamName": "Jeremy Eats Livers",
+          "ownerId": "733103906103635968",
+          "ownerName": "TheDoorhinge",
+          "wins": 1,
+          "losses": 13,
+          "ties": 0,
+          "points": 896.58,
+          "place": 11
+        },
+        {
+          "teamId": "connor",
+          "teamName": "Theo ash top jaylos bttm",
+          "ownerId": "733095119418474496",
+          "ownerName": "connordennison",
+          "wins": 1,
+          "losses": 13,
+          "ties": 0,
+          "points": 781.24,
+          "place": 12
+        }
+      ],
+      "unmappedCount": 0,
+      "unmapped": []
+    },
+    {
+      "leagueType": "dynasty",
+      "year": 2024,
+      "leagueId": "1050144625547218944",
+      "leagueName": "Jerry Jeudy Breakout Year?",
+      "season": "2024",
+      "totalRosters": 12,
+      "results": [
+        {
+          "teamId": "david",
+          "teamName": "Bishop Sycamore",
+          "ownerId": "733094039888441344",
+          "ownerName": "Dgiules19",
+          "wins": 11,
+          "losses": 3,
+          "ties": 0,
+          "points": 1837.3,
+          "place": 1
+        },
+        {
+          "teamId": "chris",
+          "teamName": "Crab Leg Denier",
+          "ownerId": "733102921545281536",
+          "ownerName": "CWIL2446",
+          "wins": 10,
+          "losses": 4,
+          "ties": 0,
+          "points": 1846.14,
+          "place": 2
+        },
+        {
+          "teamId": "noah",
+          "teamName": "LOVE HURTS",
+          "ownerId": "733100121507610624",
+          "ownerName": "NoahOhSoWavy",
+          "wins": 8,
+          "losses": 6,
+          "ties": 0,
+          "points": 1864.64,
+          "place": 3
+        },
+        {
+          "teamId": "fuzzy",
+          "teamName": "BackTuaBack",
+          "ownerId": "794695428972060672",
+          "ownerName": "fuzzyfootball",
+          "wins": 8,
+          "losses": 6,
+          "ties": 0,
+          "points": 1812.28,
+          "place": 4
+        },
+        {
+          "teamId": "jaylos",
+          "teamName": "SkizBoyz",
+          "ownerId": "795058296930283520",
+          "ownerName": "Jaylos",
+          "wins": 8,
+          "losses": 6,
+          "ties": 0,
+          "points": 1800.88,
+          "place": 5
+        },
+        {
+          "teamId": "nihal",
+          "teamName": "QuentinJohnstonBreakoutYr",
+          "ownerId": "730614895829221376",
+          "ownerName": "nihalgunda",
+          "wins": 8,
+          "losses": 6,
+          "ties": 0,
+          "points": 1760.14,
+          "place": 6
+        },
+        {
+          "teamId": "connor",
+          "teamName": "Theo ash top jaylos bttm",
+          "ownerId": "733095119418474496",
+          "ownerName": "connordennison",
+          "wins": 8,
+          "losses": 6,
+          "ties": 0,
+          "points": 1562.34,
+          "place": 7
+        },
+        {
+          "teamId": "jeremy",
+          "teamName": "Scrubs",
+          "ownerId": "641816606695170048",
+          "ownerName": "DLoBLow",
+          "wins": 7,
+          "losses": 7,
+          "ties": 0,
+          "points": 1589.9,
+          "place": 8
+        },
+        {
+          "teamId": "doorhy",
+          "teamName": "Jeremy Eats Livers",
+          "ownerId": "733103906103635968",
+          "ownerName": "TheDoorhinge",
+          "wins": 6,
+          "losses": 8,
+          "ties": 0,
+          "points": 1559.24,
+          "place": 9
+        },
+        {
+          "teamId": "joemass",
+          "teamName": "Jeremy Breaks Hearts",
+          "ownerId": "733138901451014144",
+          "ownerName": "JaguarJoe",
+          "wins": 6,
+          "losses": 8,
+          "ties": 0,
+          "points": 1557.3,
+          "place": 10
+        },
+        {
+          "teamId": "gil",
+          "teamName": "Chilanta Bearcons",
+          "ownerId": "733102597191376896",
+          "ownerName": "CurleyPubes69",
+          "wins": 4,
+          "losses": 10,
+          "ties": 0,
+          "points": 1657.2,
+          "place": 11
+        },
+        {
+          "teamId": "bennyg",
+          "teamName": "Stat Boys",
+          "ownerId": "733463002052939776",
+          "ownerName": "bengriffith26",
+          "wins": 0,
+          "losses": 14,
+          "ties": 0,
+          "points": 812.86,
+          "place": 12
+        }
+      ],
+      "unmappedCount": 0,
+      "unmapped": []
+    },
+    {
+      "leagueType": "dynasty",
+      "year": 2025,
+      "leagueId": "1181664632808194048",
+      "leagueName": "Quentin Johnston  Breakout Year?",
+      "season": "2025",
+      "totalRosters": 12,
+      "results": [
+        {
+          "teamId": "joemass",
+          "teamName": "Jeremy Breaks Hearts",
+          "ownerId": "733138901451014144",
+          "ownerName": "JaguarJoe",
+          "wins": 10,
+          "losses": 4,
+          "ties": 0,
+          "points": 1783.22,
+          "place": 1
+        },
+        {
+          "teamId": "jeremy",
+          "teamName": "Scrubs",
+          "ownerId": "641816606695170048",
+          "ownerName": "DLoBLow",
+          "wins": 9,
+          "losses": 5,
+          "ties": 0,
+          "points": 1821.26,
+          "place": 2
+        },
+        {
+          "teamId": "jaylos",
+          "teamName": "SkizBoyz",
+          "ownerId": "795058296930283520",
+          "ownerName": "Jaylos",
+          "wins": 9,
+          "losses": 5,
+          "ties": 0,
+          "points": 1767.88,
+          "place": 3
+        },
+        {
+          "teamId": "connor",
+          "teamName": "Theo ash top jaylos bttm",
+          "ownerId": "733095119418474496",
+          "ownerName": "connordennison",
+          "wins": 9,
+          "losses": 5,
+          "ties": 0,
+          "points": 1643.14,
+          "place": 4
+        },
+        {
+          "teamId": "noah",
+          "teamName": "LOVE HURTS",
+          "ownerId": "733100121507610624",
+          "ownerName": "NoahOhSoWavy",
+          "wins": 9,
+          "losses": 5,
+          "ties": 0,
+          "points": 1625.24,
+          "place": 5
+        },
+        {
+          "teamId": "david",
+          "teamName": "Bishop Sycamore",
+          "ownerId": "733094039888441344",
+          "ownerName": "Dgiules19",
+          "wins": 8,
+          "losses": 6,
+          "ties": 0,
+          "points": 1850.58,
+          "place": 6
+        },
+        {
+          "teamId": "gil",
+          "teamName": "Chilanta Bearcons",
+          "ownerId": "733102597191376896",
+          "ownerName": "MatthewGilman5",
+          "wins": 8,
+          "losses": 6,
+          "ties": 0,
+          "points": 1598.98,
+          "place": 7
+        },
+        {
+          "teamId": "chris",
+          "teamName": "Crab Leg Denier",
+          "ownerId": "733102921545281536",
+          "ownerName": "CWIL2446",
+          "wins": 7,
+          "losses": 7,
+          "ties": 0,
+          "points": 1701.04,
+          "place": 8
+        },
+        {
+          "teamId": "nihal",
+          "teamName": "QuentinJohnstonBreakoutYr",
+          "ownerId": "730614895829221376",
+          "ownerName": "nihalgunda",
+          "wins": 7,
+          "losses": 7,
+          "ties": 0,
+          "points": 1627.98,
+          "place": 9
+        },
+        {
+          "teamId": "doorhy",
+          "teamName": "Jeremy Eats Livers",
+          "ownerId": "733103906103635968",
+          "ownerName": "TheDoorhinge",
+          "wins": 4,
+          "losses": 10,
+          "ties": 0,
+          "points": 1636.34,
+          "place": 10
+        },
+        {
+          "teamId": "bennyg",
+          "teamName": "Stat Boys",
+          "ownerId": "733463002052939776",
+          "ownerName": "bengriffith26",
+          "wins": 3,
+          "losses": 11,
+          "ties": 0,
+          "points": 1271.74,
+          "place": 11
+        },
+        {
+          "teamId": "fuzzy",
+          "teamName": "BackTuaBack",
+          "ownerId": "794695428972060672",
+          "ownerName": "fuzzyfootball",
+          "wins": 1,
+          "losses": 13,
+          "ties": 0,
+          "points": 1252.48,
+          "place": 12
+        }
+      ],
+      "unmappedCount": 0,
+      "unmapped": []
+    },
+    {
+      "leagueType": "redraft",
+      "year": 2023,
+      "leagueId": "1004964373909123072",
+      "leagueName": "Jet lag so no",
+      "season": "2023",
+      "totalRosters": 12,
+      "results": [
+        {
+          "teamId": "tom",
+          "teamName": "Respect the Brit",
+          "ownerId": "862733014348742656",
+          "ownerName": "thomasgnichols",
+          "wins": 10,
+          "losses": 4,
+          "ties": 0,
+          "points": 1726.26,
+          "place": 1
+        },
+        {
+          "teamId": "david",
+          "teamName": "The 5head",
+          "ownerId": "733094039888441344",
+          "ownerName": "Dgiules19",
+          "wins": 10,
+          "losses": 4,
+          "ties": 0,
+          "points": 1714.18,
+          "place": 2
+        },
+        {
+          "teamId": "jeremy",
+          "teamName": "Renee give me your SC!",
+          "ownerId": "641816606695170048",
+          "ownerName": "DLoBLow",
+          "wins": 9,
+          "losses": 5,
+          "ties": 0,
+          "points": 1700.16,
+          "place": 3
+        },
+        {
+          "teamId": "chris",
+          "teamName": "Creepy and Obsessive",
+          "ownerId": "733102921545281536",
+          "ownerName": "CWIL2446",
+          "wins": 8,
+          "losses": 6,
+          "ties": 0,
+          "points": 1665.14,
+          "place": 4
+        },
+        {
+          "teamId": "connor",
+          "teamName": "The Pfizer Fighters",
+          "ownerId": "733095119418474496",
+          "ownerName": "connordennison",
+          "wins": 7,
+          "losses": 7,
+          "ties": 0,
+          "points": 1604.82,
+          "place": 5
+        },
+        {
+          "teamId": "joemass",
+          "teamName": "JaguarJoe",
+          "ownerId": "733138901451014144",
+          "ownerName": "JaguarJoe",
+          "wins": 7,
+          "losses": 7,
+          "ties": 0,
+          "points": 1538.46,
+          "place": 6
+        },
+        {
+          "teamId": "jaylos",
+          "teamName": "Bosexuals",
+          "ownerId": "795058296930283520",
+          "ownerName": "Jaylos",
+          "wins": 7,
+          "losses": 7,
+          "ties": 0,
+          "points": 1451.6,
+          "place": 7
+        },
+        {
+          "teamId": "doorhy",
+          "teamName": "Jay for Prez",
+          "ownerId": "733103906103635968",
+          "ownerName": "TheDoorhinge",
+          "wins": 6,
+          "losses": 8,
+          "ties": 0,
+          "points": 1728.36,
+          "place": 8
+        },
+        {
+          "teamId": "bennyg",
+          "teamName": "Team bengriffith26",
+          "ownerId": "733463002052939776",
+          "ownerName": "bengriffith26",
+          "wins": 6,
+          "losses": 8,
+          "ties": 0,
+          "points": 1483.86,
+          "place": 9
+        },
+        {
+          "teamId": "nihal",
+          "teamName": "Noah top Benny btm",
+          "ownerId": "730614895829221376",
+          "ownerName": "nihalgunda",
+          "wins": 5,
+          "losses": 9,
+          "ties": 0,
+          "points": 1500.02,
+          "place": 10
+        },
+        {
+          "teamId": "gil",
+          "teamName": "Queers for palestine",
+          "ownerId": "733102597191376896",
+          "ownerName": "CurleyPubes69",
+          "wins": 5,
+          "losses": 9,
+          "ties": 0,
+          "points": 1489.18,
+          "place": 11
+        },
+        {
+          "teamId": "noah",
+          "teamName": "Gil Top Rob Bottom",
+          "ownerId": "733100121507610624",
+          "ownerName": "NoahOhSoWavy",
+          "wins": 4,
+          "losses": 10,
+          "ties": 0,
+          "points": 1535.92,
+          "place": 12
+        }
+      ],
+      "unmappedCount": 0,
+      "unmapped": []
+    },
+    {
+      "leagueType": "redraft",
+      "year": 2024,
+      "leagueId": "1111432730882961408",
+      "leagueName": "Jet lag so no",
+      "season": "2024",
+      "totalRosters": 12,
+      "results": [
+        {
+          "teamId": "jaylos",
+          "teamName": "Bosexuals",
+          "ownerId": "795058296930283520",
+          "ownerName": "Jaylos",
+          "wins": 10,
+          "losses": 4,
+          "ties": 0,
+          "points": 1885.08,
+          "place": 1
+        },
+        {
+          "teamId": "connor",
+          "teamName": "The Pfizer Fighters",
+          "ownerId": "733095119418474496",
+          "ownerName": "connordennison",
+          "wins": 10,
+          "losses": 4,
+          "ties": 0,
+          "points": 1659.16,
+          "place": 2
+        },
+        {
+          "teamId": "joemass",
+          "teamName": "JaguarJoe",
+          "ownerId": "733138901451014144",
+          "ownerName": "JaguarJoe",
+          "wins": 8,
+          "losses": 6,
+          "ties": 0,
+          "points": 1860.9,
+          "place": 3
+        },
+        {
+          "teamId": "nihal",
+          "teamName": "Noah top Benny btm",
+          "ownerId": "730614895829221376",
+          "ownerName": "nihalgunda",
+          "wins": 8,
+          "losses": 6,
+          "ties": 0,
+          "points": 1769.94,
+          "place": 4
+        },
+        {
+          "teamId": "doorhy",
+          "teamName": "Jay for Prez",
+          "ownerId": "733103906103635968",
+          "ownerName": "TheDoorhinge",
+          "wins": 8,
+          "losses": 6,
+          "ties": 0,
+          "points": 1768.12,
+          "place": 5
+        },
+        {
+          "teamId": "david",
+          "teamName": "The 5head",
+          "ownerId": "733094039888441344",
+          "ownerName": "Dgiules19",
+          "wins": 8,
+          "losses": 6,
+          "ties": 0,
+          "points": 1746.12,
+          "place": 6
+        },
+        {
+          "teamId": "tom",
+          "teamName": "Respect the Brit",
+          "ownerId": "862733014348742656",
+          "ownerName": "thomasgnichols",
+          "wins": 7,
+          "losses": 7,
+          "ties": 0,
+          "points": 1610.88,
+          "place": 7
+        },
+        {
+          "teamId": "bennyg",
+          "teamName": "Team bengriffith26",
+          "ownerId": "733463002052939776",
+          "ownerName": "bengriffith26",
+          "wins": 7,
+          "losses": 7,
+          "ties": 0,
+          "points": 1601.82,
+          "place": 8
+        },
+        {
+          "teamId": "gil",
+          "teamName": "Queers for palestine",
+          "ownerId": "733102597191376896",
+          "ownerName": "CurleyPubes69",
+          "wins": 6,
+          "losses": 8,
+          "ties": 0,
+          "points": 1586.5,
+          "place": 9
+        },
+        {
+          "teamId": "chris",
+          "teamName": "Creepy and Obsessive",
+          "ownerId": "733102921545281536",
+          "ownerName": "CWIL2446",
+          "wins": 5,
+          "losses": 9,
+          "ties": 0,
+          "points": 1555.28,
+          "place": 10
+        },
+        {
+          "teamId": "noah",
+          "teamName": "Gil Top Rob Bottom",
+          "ownerId": "733100121507610624",
+          "ownerName": "NoahOhSoWavy",
+          "wins": 4,
+          "losses": 10,
+          "ties": 0,
+          "points": 1472.9,
+          "place": 11
+        },
+        {
+          "teamId": "jeremy",
+          "teamName": "Renee give me your SC!",
+          "ownerId": "641816606695170048",
+          "ownerName": "DLoBLow",
+          "wins": 3,
+          "losses": 11,
+          "ties": 0,
+          "points": 1547.98,
+          "place": 12
+        }
+      ],
+      "unmappedCount": 0,
+      "unmapped": []
+    },
+    {
+      "leagueType": "redraft",
+      "year": 2025,
+      "leagueId": "1185776106366210048",
+      "leagueName": "Jet lag so no",
+      "season": "2025",
+      "totalRosters": 12,
+      "results": [
+        {
+          "teamId": "jeremy",
+          "teamName": "Renee give me your SC!",
+          "ownerId": "641816606695170048",
+          "ownerName": "DLoBLow",
+          "wins": 12,
+          "losses": 2,
+          "ties": 0,
+          "points": 1687.42,
+          "place": 1
+        },
+        {
+          "teamId": "jaylos",
+          "teamName": "Bosexuals",
+          "ownerId": "795058296930283520",
+          "ownerName": "Jaylos",
+          "wins": 11,
+          "losses": 3,
+          "ties": 0,
+          "points": 1728.7,
+          "place": 2
+        },
+        {
+          "teamId": "doorhy",
+          "teamName": "Jay for Prez",
+          "ownerId": "733103906103635968",
+          "ownerName": "TheDoorhinge",
+          "wins": 9,
+          "losses": 5,
+          "ties": 0,
+          "points": 1705.5,
+          "place": 3
+        },
+        {
+          "teamId": "bennyg",
+          "teamName": "Team bengriffith26",
+          "ownerId": "733463002052939776",
+          "ownerName": "bengriffith26",
+          "wins": 9,
+          "losses": 5,
+          "ties": 0,
+          "points": 1580.7,
+          "place": 4
+        },
+        {
+          "teamId": "gil",
+          "teamName": "Queers for palestine",
+          "ownerId": "733102597191376896",
+          "ownerName": "MatthewGilman5",
+          "wins": 8,
+          "losses": 6,
+          "ties": 0,
+          "points": 1737.36,
+          "place": 5
+        },
+        {
+          "teamId": "tom",
+          "teamName": "Respect the Brit",
+          "ownerId": "862733014348742656",
+          "ownerName": "thomasgnichols",
+          "wins": 8,
+          "losses": 6,
+          "ties": 0,
+          "points": 1686.52,
+          "place": 6
+        },
+        {
+          "teamId": "chris",
+          "teamName": "Creepy and Obsessive",
+          "ownerId": "733102921545281536",
+          "ownerName": "CWIL2446",
+          "wins": 6,
+          "losses": 8,
+          "ties": 0,
+          "points": 1696.12,
+          "place": 7
+        },
+        {
+          "teamId": "connor",
+          "teamName": "The Pfizer Fighters",
+          "ownerId": "733095119418474496",
+          "ownerName": "connordennison",
+          "wins": 5,
+          "losses": 9,
+          "ties": 0,
+          "points": 1441.44,
+          "place": 8
+        },
+        {
+          "teamId": "noah",
+          "teamName": "Gil Top Rob Bottom",
+          "ownerId": "733100121507610624",
+          "ownerName": "NoahOhSoWavy",
+          "wins": 5,
+          "losses": 9,
+          "ties": 0,
+          "points": 1430.62,
+          "place": 9
+        },
+        {
+          "teamId": "nihal",
+          "teamName": "Noah top Benny btm",
+          "ownerId": "730614895829221376",
+          "ownerName": "nihalgunda",
+          "wins": 4,
+          "losses": 10,
+          "ties": 0,
+          "points": 1524.9,
+          "place": 10
+        },
+        {
+          "teamId": "david",
+          "teamName": "The 5head",
+          "ownerId": "733094039888441344",
+          "ownerName": "Dgiules19",
+          "wins": 4,
+          "losses": 10,
+          "ties": 0,
+          "points": 1301.18,
+          "place": 11
+        },
+        {
+          "teamId": "joemass",
+          "teamName": "JaguarJoe",
+          "ownerId": "733138901451014144",
+          "ownerName": "JaguarJoe",
+          "wins": 3,
+          "losses": 11,
+          "ties": 0,
+          "points": 1476.42,
+          "place": 12
+        }
+      ],
+      "unmappedCount": 0,
+      "unmapped": []
+    }
+  ]
+}

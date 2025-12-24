@@ -1,14 +1,21 @@
-import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
+/// <reference types="vitest" />
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
 
 export default defineConfig({
-  base: '/',
   plugins: [react()],
+
   build: {
     rollupOptions: {
       input: {
-        main: 'index.html'
-      }
-    }
-  }
+        main: "index.html",
+      },
+    },
+  },
+
+  test: {
+    globals: true,
+    environment: "jsdom",
+    setupFiles: "./src/setupTests.js",
+  },
 });
