@@ -1,35 +1,29 @@
-name: Deploy to GitHub Pages
+name: Deploy
 
 on:
   push:
-    branches:
-      - main  # Trigger on push to main branch
+    branches: [main]
 
 jobs:
-  build-deploy:
+  deploy:
     runs-on: ubuntu-latest
-
     permissions:
-      contents: write  # Needed to push to gh-pages
-
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v3
-
-      - name: Setup Node
-        uses: actions/setup-node@v3
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v4
+      - name: Stage site files
+        run: |
+          mkdir site
+          cp src/index.html src/style.css src/app.js site/
+          cp CNAME site/
+          cp -r data site/
+      - uses: actions/upload-pages-artifact@v3
         with:
-          node-version: 18
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build site
-        run: npm run build
-
-      - name: Deploy to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v3
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./dist
-          cname: jetlagspreadsheet.com
+          path: site/
+      - id: deploy
+        uses: actions/deploy-pages@v4
