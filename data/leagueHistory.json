@@ -2,6 +2,7 @@
   {
     "year": 2015,
     "league": "redraft",
+    "sleeperLeagueId": "",
     "results": [
       {
         "year": 2015,
@@ -152,6 +153,7 @@
   {
     "year": 2016,
     "league": "redraft",
+    "sleeperLeagueId": "",
     "results": [
       {
         "year": 2016,
@@ -302,6 +304,7 @@
   {
     "year": 2017,
     "league": "redraft",
+    "sleeperLeagueId": "",
     "results": [
       {
         "year": 2017,
@@ -476,6 +479,7 @@
   {
     "year": 2018,
     "league": "redraft",
+    "sleeperLeagueId": "",
     "results": [
       {
         "year": 2018,
@@ -626,6 +630,7 @@
   {
     "year": 2019,
     "league": "redraft",
+    "sleeperLeagueId": "",
     "results": [
       {
         "year": 2019,
@@ -776,6 +781,7 @@
   {
     "year": 2020,
     "league": "redraft",
+    "sleeperLeagueId": "",
     "results": [
       {
         "year": 2020,
@@ -926,6 +932,7 @@
   {
     "year": 2021,
     "league": "dynasty",
+    "sleeperLeagueId": "",
     "results": [
       {
         "year": 2021,
@@ -1076,6 +1083,7 @@
   {
     "year": 2021,
     "league": "redraft",
+    "sleeperLeagueId": "",
     "results": [
       {
         "year": 2021,
@@ -1226,6 +1234,7 @@
   {
     "year": 2022,
     "league": "dynasty",
+    "sleeperLeagueId": "792874648193855488",
     "results": [
       {
         "year": 2022,
@@ -1376,6 +1385,7 @@
   {
     "year": 2022,
     "league": "redraft",
+    "sleeperLeagueId": "",
     "results": [
       {
         "year": 2022,
@@ -1526,6 +1536,7 @@
   {
     "year": 2023,
     "league": "dynasty",
+    "sleeperLeagueId": "916793614913687552",
     "results": [
       {
         "year": 2023,
@@ -1676,6 +1687,7 @@
   {
     "year": 2023,
     "league": "redraft",
+    "sleeperLeagueId": "1004964373909123072",
     "results": [
       {
         "year": 2023,
@@ -1826,6 +1838,7 @@
   {
     "year": 2024,
     "league": "dynasty",
+    "sleeperLeagueId": "1050144625547218944",
     "results": [
       {
         "year": 2024,
@@ -1976,6 +1989,7 @@
   {
     "year": 2024,
     "league": "redraft",
+    "sleeperLeagueId": "1111432730882961408",
     "results": [
       {
         "year": 2024,
@@ -2066,7 +2080,7 @@
         "league": "redraft",
         "place": 8,
         "teamId": "gil",
-        "teamName": "Queers for palestine",
+        "teamName": "Q***** for palestine",
         "finalsMVP": "",
         "points": 1586.5,
         "regularSeasonRank": 9,
@@ -2122,5 +2136,319 @@
         "losses": 11
       }
     ]
+  },
+  {
+    "year": 2025,
+    "league": "dynasty",
+    "sleeperLeagueId": "1181664632808194048",
+    "results": [
+      {
+        "year": 2025,
+        "league": "dynasty",
+        "place": 1,
+        "teamId": "joemass",
+        "teamName": "Noah's Butthurt",
+        "finalsMVP": "",
+        "points": 1783.22,
+        "regularSeasonRank": 4,
+        "wins": 10,
+        "losses": 4
+      },
+      {
+        "year": 2025,
+        "league": "dynasty",
+        "place": 2,
+        "teamId": "jeremy",
+        "teamName": "The Warren Gaza",
+        "finalsMVP": "",
+        "points": 1821.26,
+        "regularSeasonRank": 3,
+        "wins": 9,
+        "losses": 5
+      },
+      {
+        "year": 2025,
+        "league": "dynasty",
+        "place": 3,
+        "teamId": "jaylos",
+        "teamName": "SkizBoys",
+        "finalsMVP": "",
+        "points": 1767.88,
+        "regularSeasonRank": 2,
+        "wins": 9,
+        "losses": 5
+      },
+      {
+        "year": 2025,
+        "league": "dynasty",
+        "place": 4,
+        "teamId": "connor",
+        "teamName": "Theo ash top jaylos bttm",
+        "finalsMVP": "",
+        "points": 1643.14,
+        "regularSeasonRank": 6,
+        "wins": 9,
+        "losses": 5
+      },
+      {
+        "year": 2025,
+        "league": "dynasty",
+        "place": 5,
+        "teamId": "noah",
+        "teamName": "LOVE HURTS",
+        "finalsMVP": "Jacory Croskey-Merritt - 105 yds, 2 TDs",
+        "points": 1625.24,
+        "regularSeasonRank": 1,
+        "wins": 9,
+        "losses": 5
+      },
+      {
+        "year": 2025,
+        "league": "dynasty",
+        "place": 6,
+        "teamId": "david",
+        "teamName": "Bishop Sycamore",
+        "finalsMVP": "",
+        "points": 1850.58,
+        "regularSeasonRank": 5,
+        "wins": 8,
+        "losses": 6
+      },
+      {
+        "year": 2025,
+        "league": "dynasty",
+        "place": 7,
+        "teamId": "gil",
+        "teamName": "Chilanta Bearcons",
+        "finalsMVP": "",
+        "points": 1598.98,
+        "regularSeasonRank": 8,
+        "wins": 8,
+        "losses": 6
+      },
+      {
+        "year": 2025,
+        "league": "dynasty",
+        "place": 8,
+        "teamId": "chris",
+        "teamName": "Crab Leg Denier",
+        "finalsMVP": "",
+        "points": 1701.04,
+        "regularSeasonRank": 7,
+        "wins": 7,
+        "losses": 7
+      },
+      {
+        "year": 2025,
+        "league": "dynasty",
+        "place": 9,
+        "teamId": "nihal",
+        "teamName": "Lamb Biryani",
+        "finalsMVP": "",
+        "points": 1627.98,
+        "regularSeasonRank": 11,
+        "wins": 7,
+        "losses": 7
+      },
+      {
+        "year": 2025,
+        "league": "dynasty",
+        "place": 10,
+        "teamId": "doorhy",
+        "teamName": "Jeremy Eats Livers",
+        "finalsMVP": "",
+        "points": 1636.34,
+        "regularSeasonRank": 9,
+        "wins": 4,
+        "losses": 10
+      },
+      {
+        "year": 2025,
+        "league": "dynasty",
+        "place": 11,
+        "teamId": "bennyg",
+        "teamName": "Stat Boys",
+        "finalsMVP": "",
+        "points": 1271.74,
+        "regularSeasonRank": 12,
+        "wins": 3,
+        "losses": 11
+      },
+      {
+        "year": 2025,
+        "league": "dynasty",
+        "place": 12,
+        "teamId": "fuzzy",
+        "teamName": "Fuzzy Footballers",
+        "finalsMVP": "",
+        "points": 1252.48,
+        "regularSeasonRank": 10,
+        "wins": 1,
+        "losses": 13
+      }
+    ]
+  },
+  {
+    "year": 2025,
+    "league": "redraft",
+    "sleeperLeagueId": "1185776106366210048",
+    "results": [
+      {
+        "year": 2025,
+        "league": "redraft",
+        "place": 1,
+        "teamId": "jeremy",
+        "teamName": "Renee give me your SC!",
+        "finalsMVP": "",
+        "points": 1687.42,
+        "regularSeasonRank": 3,
+        "wins": 12,
+        "losses": 2
+      },
+      {
+        "year": 2025,
+        "league": "redraft",
+        "place": 2,
+        "teamId": "jaylos",
+        "teamName": "Maye you Tuten in peace",
+        "finalsMVP": "Drake Maye - 256 pyds, 5 pTDs",
+        "points": 1728.7,
+        "regularSeasonRank": 1,
+        "wins": 11,
+        "losses": 3
+      },
+      {
+        "year": 2025,
+        "league": "redraft",
+        "place": 3,
+        "teamId": "doorhy",
+        "teamName": "Jay for Prez",
+        "finalsMVP": "",
+        "points": 1705.5,
+        "regularSeasonRank": 4,
+        "wins": 9,
+        "losses": 5
+      },
+      {
+        "year": 2025,
+        "league": "redraft",
+        "place": 4,
+        "teamId": "bennyg",
+        "teamName": "My CHUBB HURTS",
+        "finalsMVP": "",
+        "points": 1580.7,
+        "regularSeasonRank": 2,
+        "wins": 9,
+        "losses": 5
+      },
+      {
+        "year": 2025,
+        "league": "redraft",
+        "place": 5,
+        "teamId": "gil",
+        "teamName": "Q***** for palestine",
+        "finalsMVP": "",
+        "points": 1737.36,
+        "regularSeasonRank": 5,
+        "wins": 8,
+        "losses": 6
+      },
+      {
+        "year": 2025,
+        "league": "redraft",
+        "place": 6,
+        "teamId": "tom",
+        "teamName": "Respect the Brit",
+        "finalsMVP": "",
+        "points": 1686.52,
+        "regularSeasonRank": 7,
+        "wins": 8,
+        "losses": 6
+      },
+      {
+        "year": 2025,
+        "league": "redraft",
+        "place": 7,
+        "teamId": "chris",
+        "teamName": "Creepy and Obsessive",
+        "finalsMVP": "",
+        "points": 1696.12,
+        "regularSeasonRank": 6,
+        "wins": 6,
+        "losses": 8
+      },
+      {
+        "year": 2025,
+        "league": "redraft",
+        "place": 8,
+        "teamId": "connor",
+        "teamName": "The Pfizer Fighters",
+        "finalsMVP": "",
+        "points": 1441.44,
+        "regularSeasonRank": 8,
+        "wins": 5,
+        "losses": 9
+      },
+      {
+        "year": 2025,
+        "league": "redraft",
+        "place": 9,
+        "teamId": "noah",
+        "teamName": "Gil Top Rob Bottom",
+        "finalsMVP": "",
+        "points": 1430.62,
+        "regularSeasonRank": 9,
+        "wins": 5,
+        "losses": 9
+      },
+      {
+        "year": 2025,
+        "league": "redraft",
+        "place": 10,
+        "teamId": "nihal",
+        "teamName": "Noah top Benny btm",
+        "finalsMVP": "",
+        "points": 1524.9,
+        "regularSeasonRank": 12,
+        "wins": 4,
+        "losses": 10
+      },
+      {
+        "year": 2025,
+        "league": "redraft",
+        "place": 11,
+        "teamId": "david",
+        "teamName": "The 5Head",
+        "finalsMVP": "",
+        "points": 1301.18,
+        "regularSeasonRank": 10,
+        "wins": 4,
+        "losses": 10
+      },
+      {
+        "year": 2025,
+        "league": "redraft",
+        "place": 12,
+        "teamId": "joemass",
+        "teamName": "JaguarJoe",
+        "finalsMVP": "",
+        "points": 1467.42,
+        "regularSeasonRank": 11,
+        "wins": 3,
+        "losses": 11
+      }
+    ]
+  },
+  {
+    "year": 2026,
+    "league": "dynasty",
+    "sleeperLeagueId": "1312482000380108800",
+    "results": []
+  },
+  {
+    "year": 2026,
+    "league": "redraft",
+    "sleeperLeagueId": "1389344537117220864",
+    "results": []
   }
 ]

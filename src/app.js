@@ -56,6 +56,7 @@ function computeLeaderboard() {
   const byTeam = {};
   let totalSeasons = 0;
   leagueHistory.forEach(season => {
+    if (!season.results.length) return;
     totalSeasons++;
     season.results.forEach(r => {
       if (!byTeam[r.teamId]) byTeam[r.teamId] = [];
