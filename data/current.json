@@ -1,0 +1,910 @@
+{
+  "asOf": "2026-12-15",
+  "seasons": [
+    {
+      "year": 2026,
+      "league": "dynasty",
+      "through": 14,
+      "standings": [
+        {
+          "id": "david",
+          "rank": 1,
+          "w": 11,
+          "l": 3,
+          "t": 0,
+          "pf": 1817.42,
+          "pa": 1610.54
+        },
+        {
+          "id": "nihal",
+          "rank": 2,
+          "w": 9,
+          "l": 5,
+          "t": 0,
+          "pf": 1946.24,
+          "pa": 1768.96
+        },
+        {
+          "id": "gil",
+          "rank": 3,
+          "w": 9,
+          "l": 5,
+          "t": 0,
+          "pf": 1783.86,
+          "pa": 1663.28
+        },
+        {
+          "id": "jeremy",
+          "rank": 4,
+          "w": 9,
+          "l": 5,
+          "t": 0,
+          "pf": 1760.9,
+          "pa": 1756.86
+        },
+        {
+          "id": "joemass",
+          "rank": 5,
+          "w": 8,
+          "l": 6,
+          "t": 0,
+          "pf": 1757.18,
+          "pa": 1660.42
+        },
+        {
+          "id": "connor",
+          "rank": 6,
+          "w": 8,
+          "l": 6,
+          "t": 0,
+          "pf": 1687.74,
+          "pa": 1552.18
+        },
+        {
+          "id": "doorhy",
+          "rank": 7,
+          "w": 8,
+          "l": 6,
+          "t": 0,
+          "pf": 1675.8,
+          "pa": 1527.1
+        },
+        {
+          "id": "jaylos",
+          "rank": 8,
+          "w": 8,
+          "l": 6,
+          "t": 0,
+          "pf": 1657.82,
+          "pa": 1557.88
+        },
+        {
+          "id": "chris",
+          "rank": 9,
+          "w": 6,
+          "l": 8,
+          "t": 0,
+          "pf": 1714.2,
+          "pa": 1760.36
+        },
+        {
+          "id": "noah",
+          "rank": 10,
+          "w": 5,
+          "l": 9,
+          "t": 0,
+          "pf": 1696.46,
+          "pa": 1808.22
+        },
+        {
+          "id": "bennyg",
+          "rank": 11,
+          "w": 2,
+          "l": 12,
+          "t": 0,
+          "pf": 1287.98,
+          "pa": 1590.5
+        },
+        {
+          "id": "fuzzy",
+          "rank": 12,
+          "w": 1,
+          "l": 13,
+          "t": 0,
+          "pf": 1088.74,
+          "pa": 1618.04
+        }
+      ],
+      "games": [
+        [1, "jeremy", "noah", 161.34, 141.12],
+        [1, "connor", "bennyg", 127.96, 112.16],
+        [1, "david", "doorhy", 129.82, 125.08],
+        [1, "gil", "fuzzy", 123.2, 88.5],
+        [1, "chris", "nihal", 143.06, 123.54],
+        [1, "jaylos", "joemass", 121.06, 133.44],
+        [2, "jeremy", "nihal", 119.82, 128.6],
+        [2, "connor", "jaylos", 106.48, 124.68],
+        [2, "noah", "chris", 115.94, 142.9],
+        [2, "david", "fuzzy", 123, 96.68],
+        [2, "gil", "doorhy", 136, 120.46],
+        [2, "bennyg", "joemass", 112.48, 126.36],
+        [3, "jeremy", "chris", 136.32, 122.64],
+        [3, "connor", "joemass", 106.62, 149.04],
+        [3, "noah", "nihal", 129.92, 148.42],
+        [3, "david", "gil", 129.92, 142.3],
+        [3, "doorhy", "fuzzy", 115.34, 80.04],
+        [3, "bennyg", "jaylos", 79.66, 134.18],
+        [4, "jeremy", "jaylos", 73.9, 141.56],
+        [4, "connor", "fuzzy", 117.82, 63.26],
+        [4, "noah", "joemass", 134.82, 116.3],
+        [4, "david", "nihal", 164.44, 187.46],
+        [4, "gil", "bennyg", 98.78, 97.6],
+        [4, "chris", "doorhy", 157.44, 120.8],
+        [5, "jeremy", "joemass", 148.44, 137.34],
+        [5, "connor", "gil", 134.94, 126.66],
+        [5, "noah", "jaylos", 100.16, 132.44],
+        [5, "david", "chris", 177.48, 126.06],
+        [5, "doorhy", "nihal", 140.24, 88.06],
+        [5, "bennyg", "fuzzy", 69.64, 71.7],
+        [6, "jeremy", "fuzzy", 108.9, 98.24],
+        [6, "connor", "david", 85.72, 117.84],
+        [6, "noah", "gil", 137.86, 115.54],
+        [6, "chris", "joemass", 121.06, 122.06],
+        [6, "doorhy", "bennyg", 96.3, 84.18],
+        [6, "nihal", "jaylos", 108.74, 122.18],
+        [7, "jeremy", "gil", 168.78, 111],
+        [7, "connor", "doorhy", 127, 140.42],
+        [7, "noah", "fuzzy", 114.52, 86.32],
+        [7, "david", "bennyg", 98.12, 62.48],
+        [7, "chris", "jaylos", 93.02, 127.42],
+        [7, "nihal", "joemass", 159.58, 114.3],
+        [8, "jeremy", "connor", 130.86, 149.88],
+        [8, "noah", "bennyg", 120.08, 71.54],
+        [8, "david", "jaylos", 113.88, 91.12],
+        [8, "gil", "chris", 141.56, 68.76],
+        [8, "doorhy", "joemass", 137.74, 107.62],
+        [8, "nihal", "fuzzy", 172.22, 70.06],
+        [9, "jeremy", "bennyg", 108.32, 90.36],
+        [9, "connor", "noah", 124.84, 89.64],
+        [9, "david", "joemass", 119.16, 91.38],
+        [9, "gil", "nihal", 149.4, 165.92],
+        [9, "chris", "fuzzy", 109.94, 84.14],
+        [9, "doorhy", "jaylos", 122.52, 104.72],
+        [10, "jeremy", "david", 119.78, 147],
+        [10, "connor", "nihal", 117.58, 120],
+        [10, "noah", "doorhy", 107.44, 151.18],
+        [10, "gil", "joemass", 91.8, 177.38],
+        [10, "chris", "bennyg", 143.3, 77.34],
+        [10, "jaylos", "fuzzy", 118.08, 80.4],
+        [11, "jeremy", "doorhy", 87.5, 83.2],
+        [11, "connor", "chris", 125.9, 99.56],
+        [11, "noah", "david", 127.26, 152.7],
+        [11, "gil", "jaylos", 145.46, 94.56],
+        [11, "nihal", "bennyg", 116.24, 127.88],
+        [11, "joemass", "fuzzy", 103.5, 45.16],
+        [12, "jeremy", "noah", 148.66, 120.84],
+        [12, "connor", "bennyg", 125.54, 76.88],
+        [12, "david", "doorhy", 107.44, 104.34],
+        [12, "gil", "fuzzy", 110.42, 55.26],
+        [12, "chris", "nihal", 109.54, 163.26],
+        [12, "jaylos", "joemass", 145.82, 153.66],
+        [13, "jeremy", "nihal", 127.24, 119.86],
+        [13, "connor", "jaylos", 134.1, 79.22],
+        [13, "noah", "chris", 123.56, 111.7],
+        [13, "david", "fuzzy", 105.78, 86.8],
+        [13, "gil", "doorhy", 127.66, 92.5],
+        [13, "bennyg", "joemass", 113.32, 102.84],
+        [14, "jeremy", "chris", 121.04, 165.22],
+        [14, "connor", "joemass", 103.36, 121.96],
+        [14, "noah", "nihal", 133.3, 144.34],
+        [14, "david", "gil", 130.84, 164.08],
+        [14, "doorhy", "fuzzy", 125.68, 82.18],
+        [14, "bennyg", "jaylos", 112.46, 120.78]
+      ],
+      "draft": [
+        [1, 1, "jaylos", "Jeremiyah Love", "RB"],
+        [2, 1, "bennyg", "Fernando Mendoza", "QB"],
+        [3, 1, "bennyg", "Carnell Tate", "WR"],
+        [4, 1, "doorhy", "Jordyn Tyson", "WR"],
+        [5, 1, "gil", "Kenyon Sadiq", "TE"],
+        [6, 1, "chris", "Jadarian Price", "RB"],
+        [7, 1, "connor", "Makai Lemon", "WR"],
+        [8, 1, "david", "Ty Simpson", "QB"],
+        [9, 1, "jeremy", "KC Concepcion", "WR"],
+        [10, 1, "joemass", "Omar Cooper", "WR"],
+        [11, 1, "fuzzy", "Germie Bernard", "WR"],
+        [12, 1, "noah", "Eli Stowers", "TE"],
+        [13, 2, "jeremy", "Denzel Boston", "WR"],
+        [14, 2, "bennyg", "Chris Bell", "WR"],
+        [15, 2, "fuzzy", "Nicholas Singleton", "RB"],
+        [16, 2, "bennyg", "Antonio Williams", "WR"],
+        [17, 2, "gil", "Carson Beck", "QB"],
+        [18, 2, "connor", "Zachariah Branch", "WR"],
+        [19, 2, "jaylos", "Elijah Sarratt", "WR"],
+        [20, 2, "david", "Jonah Coleman", "RB"],
+        [21, 2, "doorhy", "Chris Brazzell", "WR"],
+        [22, 2, "joemass", "Max Klare", "TE"],
+        [23, 2, "gil", "Emmett Johnson", "RB"],
+        [24, 2, "fuzzy", "Kaytron Allen", "RB"],
+        [25, 3, "fuzzy", "Oscar Delp", "TE"],
+        [26, 3, "bennyg", "De'Zhaun Stribling", "WR"],
+        [27, 3, "nihal", "Malachi Fields", "WR"],
+        [28, 3, "doorhy", "Mike Washington", "RB"],
+        [29, 3, "chris", "Demond Claiborne", "RB"],
+        [30, 3, "jeremy", "Skyler Bell", "WR"],
+        [31, 3, "connor", "Ja'Kobi Lane", "WR"],
+        [32, 3, "david", "Ted Hurst", "WR"],
+        [33, 3, "connor", "Drew Allar", "QB"],
+        [34, 3, "bennyg", "Eli Raridon", "TE"],
+        [35, 3, "bennyg", "Cyrus Allen", "WR"],
+        [36, 3, "gil", "Kevin Coleman", "WR"],
+        [37, 4, "fuzzy", "Cole Payton", "QB"],
+        [38, 4, "nihal", "Adam Randall", "RB"],
+        [39, 4, "nihal", "Kaelon Black", "RB"],
+        [40, 4, "doorhy", "J'Mari Taylor", "RB"],
+        [41, 4, "gil", "Cade Klubnik", "QB"],
+        [42, 4, "chris", "Deion Burks", "WR"],
+        [43, 4, "jaylos", "Brenen Thompson", "WR"],
+        [44, 4, "david", "Bryce Lance", "WR"],
+        [45, 4, "gil", "CJ Daniels", "WR"],
+        [46, 4, "joemass", "Garrett Nussmeier", "QB"],
+        [47, 4, "david", "Eli Heidenreich", "RB"],
+        [48, 4, "joemass", "Jam Miller", "RB"]
+      ],
+      "trades": [
+        {
+          "id": "1403222707079811072",
+          "date": "2026-09-09",
+          "got": {
+            "jeremy": [
+              [2027, 3, "jeremy"]
+            ],
+            "gil": [
+              "Deshaun Watson"
+            ]
+          }
+        },
+        {
+          "id": "1357721506993418240",
+          "date": "2026-05-06",
+          "got": {
+            "david": [
+              [2028, 3, "jaylos"]
+            ],
+            "jaylos": [
+              "Elijah Arroyo"
+            ]
+          }
+        },
+        {
+          "id": "1357468419464654848",
+          "date": "2026-05-06",
+          "got": {
+            "gil": [
+              "Matthew Golden",
+              [2027, 3, "jeremy"],
+              [2027, 4, "david"]
+            ],
+            "bennyg": [
+              "Ricky Pearsall"
+            ]
+          }
+        },
+        {
+          "id": "1356893333493919744",
+          "date": "2026-05-04",
+          "got": {
+            "noah": [
+              "Khalil Shakir"
+            ],
+            "gil": [
+              "Elic Ayomanor"
+            ]
+          }
+        },
+        {
+          "id": "1356846397365710848",
+          "date": "2026-05-04",
+          "got": {
+            "connor": [
+              "Courtland Sutton"
+            ],
+            "jaylos": [
+              [2026, 2, "connor"]
+            ]
+          }
+        },
+        {
+          "id": "1333565236598300672",
+          "date": "2026-03-01",
+          "got": {
+            "jeremy": [
+              [2026, 3, "chris"]
+            ],
+            "gil": [
+              "Justin Fields"
+            ]
+          }
+        },
+        {
+          "id": "1316874718434840576",
+          "date": "2026-01-13",
+          "got": {
+            "jeremy": [
+              "Zach Charbonnet"
+            ],
+            "connor": [
+              "Jordan Addison"
+            ]
+          }
+        },
+        {
+          "id": "1405959271379648512",
+          "date": "2026-09-16",
+          "got": {
+            "connor": [
+              "Joe Burrow",
+              "Tucker Kraft"
+            ],
+            "fuzzy": [
+              "Drew Allar",
+              "Makai Lemon",
+              [2027, 1, "connor"],
+              [2027, 4, "connor"],
+              [2028, 1, "connor"]
+            ]
+          }
+        },
+        {
+          "id": "1410334030678736896",
+          "date": "2026-09-28",
+          "got": {
+            "gil": [
+              "David Montgomery"
+            ],
+            "jaylos": [
+              [2027, 2, "gil"]
+            ]
+          }
+        },
+        {
+          "id": "1412301592274735104",
+          "date": "2026-10-04",
+          "got": {
+            "noah": [
+              "Jakobi Meyers",
+              "Tony Pollard"
+            ],
+            "jaylos": [
+              "Malik Willis",
+              [2027, 3, "noah"]
+            ]
+          }
+        },
+        {
+          "id": "1412508460020494336",
+          "date": "2026-10-04",
+          "got": {
+            "doorhy": [
+              "Jacoby Brissett",
+              [2027, 4, "bennyg"]
+            ],
+            "jaylos": [
+              [2027, 3, "doorhy"],
+              [2028, 3, "doorhy"]
+            ]
+          }
+        },
+        {
+          "id": "1418377573078945792",
+          "date": "2026-10-20",
+          "got": {
+            "bennyg": [
+              [2027, 1, "jaylos"],
+              [2027, 3, "jaylos"]
+            ],
+            "jaylos": [
+              "DeVonta Smith"
+            ]
+          }
+        },
+        {
+          "id": "1418377492548321280",
+          "date": "2026-10-20",
+          "got": {
+            "jeremy": [
+              [2027, 2, "jaylos"]
+            ],
+            "jaylos": [
+              "DJ Moore"
+            ]
+          }
+        },
+        {
+          "id": "1417630657970012160",
+          "date": "2026-10-20",
+          "got": {
+            "bennyg": [
+              [2028, 4, "jaylos"]
+            ],
+            "jaylos": [
+              "Ka'imi Fairbairn"
+            ]
+          }
+        },
+        {
+          "id": "1417576109293256704",
+          "date": "2026-10-18",
+          "got": {
+            "noah": [
+              "Kyler Murray",
+              [2027, 2, "gil"]
+            ],
+            "jaylos": [
+              "Matthew Stafford",
+              "Romeo Doubs"
+            ]
+          }
+        },
+        {
+          "id": "1417252043252375552",
+          "date": "2026-10-17",
+          "got": {
+            "jeremy": [
+              "Jameis Winston"
+            ],
+            "bennyg": [
+              [2027, 3, "jeremy"]
+            ]
+          }
+        },
+        {
+          "id": "1418708427009466368",
+          "date": "2026-10-21",
+          "got": {
+            "david": [
+              [2028, 2, "joemass"]
+            ],
+            "joemass": [
+              "Brian Thomas Jr."
+            ]
+          }
+        },
+        {
+          "id": "1418706817860501504",
+          "date": "2026-10-21",
+          "got": {
+            "noah": [
+              "Travis Kelce"
+            ],
+            "fuzzy": [
+              "AJ Barner",
+              [2027, 4, "noah"]
+            ]
+          }
+        },
+        {
+          "id": "1421252013156495360",
+          "date": "2026-10-29",
+          "got": {
+            "jeremy": [
+              "Baker Mayfield"
+            ],
+            "doorhy": [
+              [2028, 2, "jeremy"],
+              [2027, 2, "jaylos"]
+            ]
+          }
+        },
+        {
+          "id": "1428862674728390656",
+          "date": "2026-11-18",
+          "got": {
+            "jeremy": [
+              [2028, 3, "nihal"]
+            ],
+            "nihal": [
+              "Joe Milton"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "year": 2026,
+      "league": "redraft",
+      "through": 14,
+      "standings": [
+        {
+          "id": "noah",
+          "rank": 1,
+          "w": 11,
+          "l": 3,
+          "t": 0,
+          "pf": 1893.96,
+          "pa": 1455.56
+        },
+        {
+          "id": "tom",
+          "rank": 2,
+          "w": 9,
+          "l": 5,
+          "t": 0,
+          "pf": 1624.3,
+          "pa": 1632.38
+        },
+        {
+          "id": "jaylos",
+          "rank": 3,
+          "w": 8,
+          "l": 6,
+          "t": 0,
+          "pf": 1773.42,
+          "pa": 1567.54
+        },
+        {
+          "id": "connor",
+          "rank": 4,
+          "w": 8,
+          "l": 6,
+          "t": 0,
+          "pf": 1679.24,
+          "pa": 1614.28
+        },
+        {
+          "id": "joemass",
+          "rank": 5,
+          "w": 8,
+          "l": 6,
+          "t": 0,
+          "pf": 1673.08,
+          "pa": 1655.58
+        },
+        {
+          "id": "bennyg",
+          "rank": 6,
+          "w": 7,
+          "l": 7,
+          "t": 0,
+          "pf": 1546.7,
+          "pa": 1646.74
+        },
+        {
+          "id": "chris",
+          "rank": 7,
+          "w": 7,
+          "l": 7,
+          "t": 0,
+          "pf": 1522.62,
+          "pa": 1568.66
+        },
+        {
+          "id": "david",
+          "rank": 8,
+          "w": 6,
+          "l": 8,
+          "t": 0,
+          "pf": 1540.22,
+          "pa": 1661.58
+        },
+        {
+          "id": "doorhy",
+          "rank": 9,
+          "w": 6,
+          "l": 8,
+          "t": 0,
+          "pf": 1523.04,
+          "pa": 1583.28
+        },
+        {
+          "id": "jeremy",
+          "rank": 10,
+          "w": 5,
+          "l": 9,
+          "t": 0,
+          "pf": 1571.88,
+          "pa": 1736.28
+        },
+        {
+          "id": "nihal",
+          "rank": 11,
+          "w": 5,
+          "l": 9,
+          "t": 0,
+          "pf": 1482.12,
+          "pa": 1538.34
+        },
+        {
+          "id": "gil",
+          "rank": 12,
+          "w": 4,
+          "l": 10,
+          "t": 0,
+          "pf": 1472.7,
+          "pa": 1643.06
+        }
+      ],
+      "games": [
+        [1, "jeremy", "noah", 107.96, 156.06],
+        [1, "bennyg", "jaylos", 95.24, 172],
+        [1, "joemass", "doorhy", 103.84, 110.76],
+        [1, "tom", "connor", 104.36, 99.9],
+        [1, "nihal", "chris", 117.22, 128.46],
+        [1, "gil", "david", 121.92, 124.7],
+        [2, "jeremy", "connor", 88.2, 152.46],
+        [2, "bennyg", "tom", 70.42, 91.32],
+        [2, "joemass", "noah", 88.44, 153.82],
+        [2, "doorhy", "chris", 135.38, 134.8],
+        [2, "nihal", "david", 105.46, 64.9],
+        [2, "gil", "jaylos", 115.72, 130.18],
+        [3, "jeremy", "bennyg", 102.48, 126.84],
+        [3, "joemass", "chris", 108.08, 130.3],
+        [3, "doorhy", "david", 130.84, 108.3],
+        [3, "tom", "gil", 144.64, 72.96],
+        [3, "noah", "connor", 133.66, 124.94],
+        [3, "nihal", "jaylos", 92.02, 127.78],
+        [4, "jeremy", "gil", 172.92, 78.68],
+        [4, "bennyg", "connor", 126.96, 144],
+        [4, "joemass", "david", 149.18, 106.84],
+        [4, "doorhy", "jaylos", 138.16, 120.28],
+        [4, "tom", "nihal", 125.6, 100.98],
+        [4, "noah", "chris", 129.52, 86.88],
+        [5, "jeremy", "nihal", 118.38, 106.46],
+        [5, "bennyg", "noah", 94.02, 130.9],
+        [5, "joemass", "jaylos", 128.96, 122.14],
+        [5, "doorhy", "tom", 148.92, 154.78],
+        [5, "connor", "gil", 105.84, 99.16],
+        [5, "chris", "david", 96.6, 105.44],
+        [6, "jeremy", "doorhy", 104.32, 92.42],
+        [6, "bennyg", "gil", 121.34, 105.48],
+        [6, "joemass", "tom", 146.7, 84.28],
+        [6, "noah", "david", 88.7, 104.86],
+        [6, "connor", "nihal", 87.32, 89.48],
+        [6, "chris", "jaylos", 138.5, 97.06],
+        [7, "jeremy", "joemass", 105.08, 141.52],
+        [7, "bennyg", "nihal", 111.06, 88.9],
+        [7, "doorhy", "connor", 103.1, 100.78],
+        [7, "tom", "chris", 116.7, 139.42],
+        [7, "noah", "gil", 120.92, 143.54],
+        [7, "jaylos", "david", 102.92, 126.82],
+        [8, "jeremy", "chris", 128.78, 97.7],
+        [8, "bennyg", "doorhy", 87.72, 116.98],
+        [8, "joemass", "connor", 158.28, 139.5],
+        [8, "tom", "david", 97.18, 92.16],
+        [8, "noah", "jaylos", 152.86, 87.4],
+        [8, "nihal", "gil", 116.4, 110.76],
+        [9, "jeremy", "david", 137.34, 110.18],
+        [9, "bennyg", "joemass", 123.78, 113.96],
+        [9, "doorhy", "gil", 93.44, 98.96],
+        [9, "tom", "jaylos", 108.98, 133.48],
+        [9, "noah", "nihal", 120.36, 103.42],
+        [9, "connor", "chris", 92.18, 77.38],
+        [10, "jeremy", "jaylos", 83.16, 166.86],
+        [10, "bennyg", "chris", 132.2, 94.84],
+        [10, "joemass", "gil", 129.96, 87.32],
+        [10, "doorhy", "nihal", 87.48, 103.22],
+        [10, "tom", "noah", 158.82, 130.04],
+        [10, "connor", "david", 126.52, 110.78],
+        [11, "jeremy", "tom", 103.8, 116.26],
+        [11, "bennyg", "david", 146.16, 115.58],
+        [11, "joemass", "nihal", 103.56, 96.08],
+        [11, "doorhy", "noah", 64.6, 102.56],
+        [11, "connor", "jaylos", 131.3, 124.04],
+        [11, "gil", "chris", 124.44, 67.6],
+        [12, "jeremy", "noah", 117.74, 150.04],
+        [12, "bennyg", "jaylos", 83.82, 149.22],
+        [12, "joemass", "doorhy", 138.54, 121.14],
+        [12, "tom", "connor", 128.1, 148.14],
+        [12, "nihal", "chris", 111.82, 118.16],
+        [12, "gil", "david", 99.9, 118.12],
+        [13, "jeremy", "connor", 91.64, 124.32],
+        [13, "bennyg", "tom", 110.66, 111],
+        [13, "joemass", "noah", 70.9, 145.38],
+        [13, "doorhy", "chris", 78.68, 82.82],
+        [13, "nihal", "david", 157.72, 109.18],
+        [13, "gil", "jaylos", 79.06, 114.72],
+        [14, "jeremy", "bennyg", 110.08, 116.48],
+        [14, "joemass", "chris", 91.16, 129.16],
+        [14, "doorhy", "david", 101.14, 142.36],
+        [14, "tom", "gil", 82.28, 134.8],
+        [14, "noah", "connor", 179.14, 102.04],
+        [14, "nihal", "jaylos", 92.94, 125.34]
+      ],
+      "draft": [
+        [1, 1, "noah", "Bijan Robinson", "RB"],
+        [2, 1, "tom", "Jahmyr Gibbs", "RB"],
+        [3, 1, "doorhy", "Jonathan Taylor", "RB"],
+        [4, 1, "joemass", "Ja'Marr Chase", "WR"],
+        [5, 1, "chris", "Jaxon Smith-Njigba", "WR"],
+        [6, 1, "david", "Puka Nacua", "WR"],
+        [7, 1, "bennyg", "Christian McCaffrey", "RB"],
+        [8, 1, "gil", "Amon-Ra St. Brown", "WR"],
+        [9, 1, "connor", "James Cook", "RB"],
+        [10, 1, "nihal", "Saquon Barkley", "RB"],
+        [11, 1, "jaylos", "CeeDee Lamb", "WR"],
+        [12, 1, "jeremy", "Omarion Hampton", "RB"],
+        [13, 2, "jeremy", "Kenneth Walker", "RB"],
+        [14, 2, "jaylos", "Chase Brown", "RB"],
+        [15, 2, "nihal", "Justin Jefferson", "WR"],
+        [16, 2, "connor", "Derrick Henry", "RB"],
+        [17, 2, "gil", "De'Von Achane", "RB"],
+        [18, 2, "bennyg", "Nico Collins", "WR"],
+        [19, 2, "david", "A.J. Brown", "WR"],
+        [20, 2, "chris", "Ashton Jeanty", "RB"],
+        [21, 2, "joemass", "Malik Nabers", "WR"],
+        [22, 2, "doorhy", "Kyren Williams", "RB"],
+        [23, 2, "tom", "George Pickens", "WR"],
+        [24, 2, "noah", "Trey McBride", "TE"],
+        [25, 3, "noah", "Josh Allen", "QB"],
+        [26, 3, "tom", "Brock Bowers", "TE"],
+        [27, 3, "doorhy", "Chris Olave", "WR"],
+        [28, 3, "joemass", "Javonte Williams", "RB"],
+        [29, 3, "chris", "Lamar Jackson", "QB"],
+        [30, 3, "david", "Breece Hall", "RB"],
+        [31, 3, "bennyg", "Drake London", "WR"],
+        [32, 3, "gil", "Rashee Rice", "WR"],
+        [33, 3, "connor", "DeVonta Smith", "WR"],
+        [34, 3, "nihal", "Cam Skattebo", "RB"],
+        [35, 3, "jaylos", "Zay Flowers", "WR"],
+        [36, 3, "jeremy", "Travis Etienne", "RB"],
+        [37, 4, "jeremy", "Tetairoa McMillan", "WR"],
+        [38, 4, "jaylos", "Jeremiyah Love", "RB"],
+        [39, 4, "nihal", "Jaylen Waddle", "WR"],
+        [40, 4, "connor", "Tee Higgins", "WR"],
+        [41, 4, "gil", "David Montgomery", "RB"],
+        [42, 4, "bennyg", "Colston Loveland", "TE"],
+        [43, 4, "david", "Ladd McConkey", "WR"],
+        [44, 4, "chris", "Emeka Egbuka", "WR"],
+        [45, 4, "joemass", "D'Andre Swift", "RB"],
+        [46, 4, "doorhy", "Garrett Wilson", "WR"],
+        [47, 4, "tom", "Quinshon Judkins", "RB"],
+        [48, 4, "noah", "Bucky Irving", "RB"],
+        [49, 5, "noah", "Davante Adams", "WR"],
+        [50, 5, "tom", "Terry McLaurin", "WR"],
+        [51, 5, "doorhy", "Jadarian Price", "RB"],
+        [52, 5, "joemass", "Bhayshul Tuten", "RB"],
+        [53, 5, "chris", "Luther Burden", "WR"],
+        [54, 5, "david", "Rhamondre Stevenson", "RB"],
+        [55, 5, "bennyg", "DJ Moore", "WR"],
+        [56, 5, "gil", "Jameson Williams", "WR"],
+        [57, 5, "connor", "Tyler Warren", "TE"],
+        [58, 5, "nihal", "Rome Odunze", "WR"],
+        [59, 5, "jaylos", "Christian Watson", "WR"],
+        [60, 5, "jeremy", "Joe Burrow", "QB"],
+        [61, 6, "jeremy", "Tucker Kraft", "TE"],
+        [62, 6, "jaylos", "Parker Washington", "WR"],
+        [63, 6, "nihal", "Sam LaPorta", "TE"],
+        [64, 6, "connor", "Carnell Tate", "WR"],
+        [65, 6, "gil", "Drake Maye", "QB"],
+        [66, 6, "bennyg", "Mike Evans", "WR"],
+        [67, 6, "david", "Tony Pollard", "RB"],
+        [68, 6, "chris", "Harold Fannin", "TE"],
+        [69, 6, "joemass", "Kyle Pitts", "TE"],
+        [70, 6, "doorhy", "Jaylen Warren", "RB"],
+        [71, 6, "tom", "Caleb Williams", "QB"],
+        [72, 6, "noah", "Brian Thomas", "WR"],
+        [73, 7, "noah", "Chuba Hubbard", "RB"],
+        [74, 7, "tom", "Marvin Harrison", "WR"],
+        [75, 7, "doorhy", "Courtland Sutton", "WR"],
+        [76, 7, "joemass", "DK Metcalf", "WR"],
+        [77, 7, "chris", "Rico Dowdle", "RB"],
+        [78, 7, "david", "George Kittle", "TE"],
+        [79, 7, "bennyg", "J.K. Dobbins", "RB"],
+        [80, 7, "gil", "RJ Harvey", "RB"],
+        [81, 7, "connor", "MarShawn Lloyd", "RB"],
+        [82, 7, "nihal", "TreVeyon Henderson", "RB"],
+        [83, 7, "jaylos", "Chris Godwin", "WR"],
+        [84, 7, "jeremy", "Michael Wilson", "WR"],
+        [85, 8, "jeremy", "Quentin Johnston", "WR"],
+        [86, 8, "jaylos", "Blake Corum", "RB"],
+        [87, 8, "nihal", "Jalen Hurts", "QB"],
+        [88, 8, "connor", "Josh Jacobs", "RB"],
+        [89, 8, "gil", "Dalton Kincaid", "TE"],
+        [90, 8, "bennyg", "Jonathon Brooks", "RB"],
+        [91, 8, "david", "Alec Pierce", "WR"],
+        [92, 8, "chris", "Jacory Croskey-Merritt", "RB"],
+        [93, 8, "joemass", "Jayden Daniels", "QB"],
+        [94, 8, "doorhy", "Justin Herbert", "QB"],
+        [95, 8, "tom", "Jordan Mason", "RB"],
+        [96, 8, "noah", "Kyle Monangai", "RB"],
+        [97, 9, "noah", "Jayden Reed", "WR"],
+        [98, 9, "tom", "Makai Lemon", "WR"],
+        [99, 9, "doorhy", "Los Angeles Rams", "DEF"],
+        [100, 9, "joemass", "Jordan Addison", "WR"],
+        [101, 9, "chris", "Mike Washington", "RB"],
+        [102, 9, "david", "Kenny Gainwell", "RB"],
+        [103, 9, "bennyg", "Michael Pittman", "WR"],
+        [104, 9, "gil", "Stefon Diggs", "WR"],
+        [105, 9, "connor", "Dak Prescott", "QB"],
+        [106, 9, "nihal", "KC Concepcion", "WR"],
+        [107, 9, "jaylos", "Rachaad White", "RB"],
+        [108, 9, "jeremy", "Wan'Dale Robinson", "WR"],
+        [109, 10, "jeremy", "Travis Kelce", "TE"],
+        [110, 10, "jaylos", "Trevor Lawrence", "QB"],
+        [111, 10, "nihal", "Matthew Golden", "WR"],
+        [112, 10, "connor", "Josh Downs", "WR"],
+        [113, 10, "gil", "De'Zhaun Stribling", "WR"],
+        [114, 10, "bennyg", "Bo Nix", "QB"],
+        [115, 10, "david", "Isaiah Likely", "TE"],
+        [116, 10, "chris", "Chris Rodriguez", "RB"],
+        [117, 10, "joemass", "Tyler Allgeier", "RB"],
+        [118, 10, "doorhy", "Aaron Jones", "RB"],
+        [119, 10, "tom", "Houston Texans", "DEF"],
+        [120, 10, "noah", "Brandon Aubrey", "K"],
+        [121, 11, "noah", "Deebo Samuel", "WR"],
+        [122, 11, "tom", "Xavier Worthy", "WR"],
+        [123, 11, "doorhy", "Jake Ferguson", "TE"],
+        [124, 11, "joemass", "Seattle Seahawks", "DEF"],
+        [125, 11, "chris", "Ja'Kobi Lane", "WR"],
+        [126, 11, "david", "Jakobi Meyers", "WR"],
+        [127, 11, "bennyg", "Jalen Coker", "WR"],
+        [128, 11, "gil", "Matthew Stafford", "QB"],
+        [129, 11, "connor", "Romeo Doubs", "WR"],
+        [130, 11, "nihal", "Khalil Shakir", "WR"],
+        [131, 11, "jaylos", "Jordyn Tyson", "WR"],
+        [132, 11, "jeremy", "Woody Marks", "RB"],
+        [133, 12, "jeremy", "Philadelphia Eagles", "DEF"],
+        [134, 12, "jaylos", "Juwan Johnson", "TE"],
+        [135, 12, "nihal", "Tyrone Tracy", "RB"],
+        [136, 12, "connor", "Mark Andrews", "TE"],
+        [137, 12, "gil", "Alvin Kamara", "RB"],
+        [138, 12, "bennyg", "Jonah Coleman", "RB"],
+        [139, 12, "david", "Jaxson Dart", "QB"],
+        [140, 12, "chris", "Kaelon Black", "RB"],
+        [141, 12, "joemass", "Brenton Strange", "TE"],
+        [142, 12, "doorhy", "Jason Myers", "K"],
+        [143, 12, "tom", "Patrick Mahomes", "QB"],
+        [144, 12, "noah", "Brian Robinson", "RB"],
+        [145, 13, "noah", "Pittsburgh Steelers", "DEF"],
+        [146, 13, "tom", "Zach Charbonnet", "RB"],
+        [147, 13, "doorhy", "Tank Bigsby", "RB"],
+        [148, 13, "joemass", "Kayshon Boutte", "WR"],
+        [149, 13, "chris", "Tre Tucker", "WR"],
+        [150, 13, "david", "Tyjae Spears", "RB"],
+        [151, 13, "bennyg", "Dallas Goedert", "TE"],
+        [152, 13, "gil", "Denver Broncos", "DEF"],
+        [153, 13, "connor", "Rashid Shaheed", "WR"],
+        [154, 13, "nihal", "T.J. Hockenson", "TE"],
+        [155, 13, "jaylos", "Brock Purdy", "QB"],
+        [156, 13, "jeremy", "Ka'imi Fairbairn", "K"],
+        [157, 14, "jeremy", "Denzel Boston", "WR"],
+        [158, 14, "jaylos", "Emmett Johnson", "RB"],
+        [159, 14, "nihal", "Cam Little", "K"],
+        [160, 14, "connor", "Dylan Sampson", "RB"],
+        [161, 14, "gil", "Cameron Dicker", "K"],
+        [162, 14, "bennyg", "Keaton Mitchell", "RB"],
+        [163, 14, "david", "Jalen Nailor", "WR"],
+        [164, 14, "chris", "Malachi Fields", "WR"],
+        [165, 14, "joemass", "Braelon Allen", "RB"],
+        [166, 14, "doorhy", "Tank Dell", "WR"],
+        [167, 14, "tom", "Malik Washington", "WR"],
+        [168, 14, "noah", "Jared Goff", "QB"],
+        [169, 15, "noah", "Caleb Douglas", "WR"],
+        [170, 15, "tom", "Omar Cooper", "WR"],
+        [171, 15, "doorhy", "Keenan Allen", "WR"],
+        [172, 15, "joemass", "Baker Mayfield", "QB"],
+        [173, 15, "chris", "New England Patriots", "DEF"],
+        [174, 15, "david", "Evan McPherson", "K"],
+        [175, 15, "bennyg", "Baltimore Ravens", "DEF"],
+        [176, 15, "gil", "Hunter Henry", "TE"],
+        [177, 15, "connor", "Will Reichard", "K"],
+        [178, 15, "nihal", "Minnesota Vikings", "DEF"],
+        [179, 15, "jaylos", "Jacksonville Jaguars", "DEF"],
+        [180, 15, "jeremy", "Chris Bell", "WR"],
+        [181, 16, "jeremy", "Jalen McMillan", "WR"],
+        [182, 16, "jaylos", "Pat Bryant", "WR"],
+        [183, 16, "nihal", "Ben Roethlisberger", "QB"],
+        [184, 16, "connor", "Los Angeles Chargers", "DEF"],
+        [185, 16, "gil", "Cyrus Allen", "WR"],
+        [186, 16, "bennyg", "Harrison Mevis", "K"],
+        [187, 16, "david", "Detroit Lions", "DEF"],
+        [188, 16, "chris", "Chase McLaughlin", "K"],
+        [189, 16, "joemass", "Chris Boswell", "K"],
+        [190, 16, "doorhy", "Dontayvion Wicks", "WR"],
+        [191, 16, "tom", "Jake Bates", "K"],
+        [192, 16, "noah", "Le'Veon Bell", "RB"]
+      ],
+      "trades": []
+    }
+  ]
+}
