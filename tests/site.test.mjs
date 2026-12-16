@@ -90,3 +90,38 @@ test('navigation, draft and trade search, and empty states',()=>{
   assert.doesNotMatch(nodes.results.innerHTML,/Dynasty/);
   assert.doesNotMatch(render('team/%3cimg%3e'),/<img/);
 });
+test('standings sort by points without changing rank or game order',()=>{
+  for(const s of data.current.seasons){
+    const rows=ctx.standings(s,'pf',-1).split('<tbody>')[1].split('</tr>');
+    const sorted=[...s.standings].sort((a,b)=>b.pf-a.pf||a.rank-b.rank);
+    for(const [i,t] of sorted.entries()){
+      assert.ok(rows[i].includes(`#team/${t.id}/${s.league}`));
+      assert.ok(rows[i].includes(`<td>${t.rank}</td>`));
+      const form=[...rows[i].matchAll(/class="form([WLT])"/g)].map(m=>m[1]);
+      const expected=[];
+      for(let w=s.through-4;w<=s.through;w++){
+        const [,a,,x,y]=s.games.find(([week,a,b])=>week===w&&(t.id===a||t.id===b));
+        const margin=t.id===a?x-y:y-x;
+        expected.push(margin===0?'T':margin>0?'W':'L');
+      }
+      assert.deepEqual(form,expected);
+    }
+  }
+});
+test('weekly results link to the correct rivalry in the selected league',()=>{
+  for(const s of data.current.seasons){
+    const other=s.league==='dynasty'?'redraft':'dynasty';
+    for(let w=1;w<=s.through;w++){
+      const html=render(`home/${s.league}/${w}`);
+      assert.ok(html.includes(`id="rank-${s.league}"`));
+      assert.ok(!html.includes(`id="rank-${other}"`));
+      const cards=html.match(/<a href="#compare\/[^"]+" title="Compare [^"]+">.*?<\/a>/g)??[];
+      assert.equal(cards.length,6);
+      for(const [,a,b,x,y] of s.games.filter(g=>g[0]===w)){
+        const card=cards.find(c=>c.includes(`#compare/${a}/${b}/${s.league}"`));
+        assert.ok(card,`${s.league} W${w} ${a} vs ${b}`);
+        assert.deepEqual([...card.matchAll(/<b>(.*?)<\/b>/g)].map(m=>m[1]),[x.toFixed(2),y.toFixed(2)]);
+      }
+    }
+  }
+});
