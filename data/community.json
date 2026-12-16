@@ -1,0 +1,103 @@
+{
+  "rivalries": [],
+  "picks": [
+    {
+      "league": "dynasty",
+      "year": 2026,
+      "week": 15,
+      "a": "jeremy",
+      "b": "joemass",
+      "through": 14,
+      "lockedAt": "2026-12-16T05:31:11.100Z",
+      "model": "joemass",
+      "powerA": 55.324675324675326,
+      "powerB": 55.86038961038961
+    },
+    {
+      "league": "dynasty",
+      "year": 2026,
+      "week": 15,
+      "a": "chris",
+      "b": "gil",
+      "through": 14,
+      "lockedAt": "2026-12-16T05:31:11.100Z",
+      "model": "gil",
+      "powerA": 51.55844155844156,
+      "powerB": 68.78246753246754
+    },
+    {
+      "league": "dynasty",
+      "year": 2026,
+      "week": 15,
+      "a": "connor",
+      "b": "jaylos",
+      "through": 14,
+      "lockedAt": "2026-12-16T05:31:11.100Z",
+      "model": "connor",
+      "powerA": 53.733766233766225,
+      "powerB": 41.980519480519476
+    },
+    {
+      "league": "dynasty",
+      "year": 2026,
+      "week": 15,
+      "a": "doorhy",
+      "b": "noah",
+      "through": 14,
+      "lockedAt": "2026-12-16T05:31:11.100Z",
+      "model": "noah",
+      "powerA": 41.37987012987013,
+      "powerB": 61.2987012987013
+    },
+    {
+      "league": "redraft",
+      "year": 2026,
+      "week": 15,
+      "a": "connor",
+      "b": "joemass",
+      "through": 14,
+      "lockedAt": "2026-12-16T05:31:11.100Z",
+      "model": "connor",
+      "powerA": 62.467532467532465,
+      "powerB": 45.89285714285714
+    },
+    {
+      "league": "redraft",
+      "year": 2026,
+      "week": 15,
+      "a": "jeremy",
+      "b": "jaylos",
+      "through": 14,
+      "lockedAt": "2026-12-16T05:31:11.100Z",
+      "model": "jaylos",
+      "powerA": 46.34740259740259,
+      "powerB": 67.51623376623377
+    },
+    {
+      "league": "redraft",
+      "year": 2026,
+      "week": 15,
+      "a": "doorhy",
+      "b": "david",
+      "through": 14,
+      "lockedAt": "2026-12-16T05:31:11.100Z",
+      "model": "david",
+      "powerA": 33.993506493506494,
+      "powerB": 51.801948051948045
+    },
+    {
+      "league": "redraft",
+      "year": 2026,
+      "week": 15,
+      "a": "chris",
+      "b": "bennyg",
+      "through": 14,
+      "lockedAt": "2026-12-16T05:31:11.100Z",
+      "model": "bennyg",
+      "powerA": 36.022727272727266,
+      "powerB": 50.470779220779214
+    }
+  ],
+  "guests": [],
+  "ballots": []
+}

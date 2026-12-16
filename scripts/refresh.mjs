@@ -100,23 +100,36 @@ async function collect(league,teams,previous,request,players){
         assert.ok(got[owner(p.previous_owner_id)],'Pick sender missing');
         got[owner(p.owner_id)].push([Number(p.season),p.round,owner(p.roster_id)]);
       }
-      trades.push({id:t.transaction_id,date:new Date(t.created).toISOString().slice(0,10),got});
+      trades.push({id:t.transaction_id,date:new Date(t.status_updated??t.created).toISOString().slice(0,10),got});
     }
   }
   // The completed drafts are immutable. Do not replace them during weekly updates.
   const s={year:2026,league,through,standings,games,draft:previous.draft,trades:trades.sort((a,b)=>b.date.localeCompare(a.date))};
+  if(through<14){
+    s.schedule=[];
+    for(let w=through+1;w<=14;w++){
+      const matches=new Map();
+      for(const m of await request(api+'/matchups/'+w)){
+        if(!m.matchup_id)continue;
+        const pair=matches.get(m.matchup_id)||[];
+        pair.push(owner(m.roster_id));
+        matches.set(m.matchup_id,pair);
+      }
+      for(const pair of matches.values())if(pair.length===2)s.schedule.push([w,...pair]);
+    }
+  }
   validate(s,previous);
   return s;
 }
-async function refresh(directory){
+async function refresh(directory,request=get){
   const [teams,previous,archive]=await Promise.all(['teams','current','leagueHistory'].map(read));
   for(const [league,id] of Object.entries(ids)){
     assert.equal(archive.find(s=>s.league===league&&s.year===2026)?.sleeperLeagueId,id);
   }
-  const players=directory??await get('players/nfl'),seasons=[];
+  const players=directory??await request('players/nfl'),seasons=[];
   for(const league of Object.keys(ids)){
     const old=previous.seasons.find(s=>s.league===league);
-    seasons.push(await collect(league,teams,old,get,players));
+    seasons.push(await collect(league,teams,old,request,players));
   }
   const asOf=new Date().toLocaleDateString('sv-SE',{timeZone:'America/Denver'});
   const json=JSON.stringify({...previous,asOf,seasons},null,2).replace(/\[\n +(\d+),\n +([^\[\]{}]*?)\n +\]/g,(_,a,b)=>'['+a+', '+b.replace(/\n +/g,' ')+']');

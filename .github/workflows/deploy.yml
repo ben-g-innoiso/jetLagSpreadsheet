@@ -40,11 +40,11 @@ jobs:
           node scripts/build.mjs
       - name: Save only validated snapshots
         run: |
-          git add -- data/current.json data/postseason.json data/lineups.json
+          git add -- data/current.json data/postseason.json data/lineups.json data/boxes.json data/office.json data/community.json data/editions.json
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "Refresh Jet Lag standings, lineups and playoffs"
+            git commit -m "Publish Jet Lag Weekly and validated league snapshots"
             git push origin HEAD:main
           fi
   build:

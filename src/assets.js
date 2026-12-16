@@ -191,11 +191,12 @@ function assetHistory(f,db,param){
       <small>${i+1}</small></div>`).join('')}</div>
       <small>Week · Recorded points, rounded. A dash means no score on file.</small></section>`;
   }).join('');
+  const players=pick?[]:Object.keys(boxes?.players||{}).filter(id=>assetKey(playerName(id))===key);
   return `<div class="ax-history"><section>
     ${searchBox}
     <div class="ax-hero">${kicker(pick?'Original draft slot':'Player history')}
     <h2>${esc(assetLabel(item))}</h2><p>${count} trade${count===1?'':'s'} · ${draftRows.length} draft selection${draftRows.length===1?'':'s'}</p></div>
-    ${scored}</section>
+    ${players.length===1?`<a class="history-link" href="#players/${f}/${players[0]}">Player game log →</a>`:''}${scored}</section>
     <section class="box ax-events"><h3>Drafts and trades</h3>
       <ol>${list.map(history).join('')}</ol>
       <p class="fine">Grouped by season. Only completed trades and draft selections appear here. A waiver move may interrupt ownership.</p>

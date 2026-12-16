@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 process.chdir(fileURLToPath(new URL('../',import.meta.url)));
 const read=p=>readFile(p,'utf8');
-const keys=['teams','leagueHistory','archive','current','postseason','lineups'];
+const keys=['teams','leagueHistory','archive','current','postseason','lineups','boxes','office','community','editions'];
 const data=Object.fromEntries(await Promise.all(keys.map(async key=>[key,JSON.parse(await read(`data/${key}.json`))])));
 const html=await read('src/index.html');
 const load=async re=>Promise.all([...html.matchAll(re)].map(([,file])=>read('src/'+file)));

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 const read=p=>readFileSync(p,'utf8');
-const data=Object.fromEntries(['teams','leagueHistory','current','archive','lineups','postseason'].map(k=>[k,JSON.parse(read(`data/${k}.json`))]));
+const data=Object.fromEntries(['teams','leagueHistory','current','archive','lineups','postseason','boxes','office','community','editions'].map(k=>[k,JSON.parse(read(`data/${k}.json`))]));
 const node=()=>({value:'',focus(){},classList:{toggle(){}},setAttribute(){},getAttribute(){return 'false'}});
 const ids=['content','menu','nav','freshness','year','first','second','results','filterOwner','search','snapshot'];
 const nodes=Object.fromEntries(ids.map(k=>[k,node()]));
@@ -173,4 +173,83 @@ test('public deep links open their intended views, including the mobile partner 
   assert.match(render('network/both/all/bennyg~jaylos'),/nwPartner/);
   nodes.nwPartner.value='noah';nodes.nwPartner.onchange();
   assert.equal(ctx.location.hash,'network/both/all/bennyg~noah');
+});
+
+test('the Week 14 issue ties each story to its box, player, playoff race or transaction',()=>{
+  const issue=render('recaps/both/2026/14');
+  assert.match(issue,/DJ Moore won Ben a game/);
+  assert.match(issue,/10\.10.*8\.18/);
+  assert.match(issue,/W13 · Noah \+14.18/);
+  assert.match(issue,/Chris \+17.74/);
+  assert.match(issue,/Jeremy \+25.18/);
+  assert.match(issue,/1417630657970012160/);
+  assert.match(issue,/Fairbairn · 16.20/);
+  assert.match(issue,/Raheim Sanders · 22.70/);
+  assert.equal((issue.match(/class="wk-game"/g)||[]).length,12);
+  assert.match(render('recaps/both/2026/13'),/Mahomes left a window/);
+  assert.match(render('cross/both/2026/15/bennyg'),/First-round bye/);
+  assert.match(render('cross/both/2025/17/noah'),/Title game/);
+  assert.match(render('preview/both/2026/15'),/141\.56/);
+  assert.match(render('preview/both/2026/15'),/Jeremy 5|Joemass 5|Jeremy 2–5/);
+  assert.match(render('recaps/redraft/2026/14'),/Jeremy lost by 6.40/);
+  for(const slug of ['office/redraft/wire','office/dynasty/picks','race/dynasty/2026/14','club/both/picks/2026/15','museum/both/yearbook/2025','box/redraft/2026/14/jeremy','players/both/4983','cross/both/2026/14/bennyg']){
+    assert.match(render(slug),/<h1>/);
+  }
+});
+test('settled playoff issues use the official winner even in lower-score-advances games',()=>{
+  for(const s of data.postseason.seasons){
+    for(const w of [15,16,17]){
+      const matches=[...s.winners,...s.losers].filter(g=>g.week===w);
+      if(!matches.length||matches.some(g=>!g.winner))continue;
+      const rows=ctx.wkGames(s,w);
+      assert.equal(rows.length,matches.length);
+      const html=render(`recaps/${s.league}/${s.year}/${w}`);
+      for(const g of matches){
+        const m=rows.find(r=>r.match===g.match&&[g.a,g.b].includes(r.a));
+        assert.equal(m.a,g.winner);
+        assert.equal(m.x,g.a===g.winner?g.x:g.y);
+        if(m.lower)assert.ok(m.x<=m.y);
+        assert.ok(html.includes(`#box/${s.league}/${s.year}/${w}/${m.a}`));
+      }
+      if(w===17)assert.match(html,/Season wrap/);
+      else assert.doesNotMatch(html,/wins the title/);
+    }
+  }
+});
+test('preview pages ignore every score from kickoff onward, including the eventual champion',()=>{
+  for(const s of data.postseason.seasons.filter(b=>b.year===2025)){
+    const snap=data.archive.find(r=>r.year===s.year&&r.league===s.league);
+    for(const w of [1,7,14,15,16,17]){
+      const path=`preview/${s.league}/${s.year}/${w}`;
+      const original=render(path),mutations=[];
+      try{
+        for(const row of snap.games.filter(g=>g[0]>=w)){
+          const before=row.slice();
+          mutations.push(()=>row.splice(0,row.length,...before));row[3]=4200;row[4]=4300;
+        }
+        for(const g of [...s.winners,...s.losers].filter(g=>g.week>=w)){
+          const before={...g};
+          mutations.push(()=>Object.assign(g,before));
+          g.winner=g.b;g.x=4200;g.y=4300;
+        }
+        ctx.initialize(data);
+        assert.equal(render(path),original);
+      }finally{mutations.forEach(reset=>reset());ctx.initialize(data);}
+    }
+  }
+});
+test('unsettled playoff games never produce a recap and issue numbers are validated',()=>{
+  const s=data.postseason.seasons.find(b=>b.year===2025&&b.league==='redraft');
+  const match=s.losers.find(g=>g.week===16),result=match.winner;
+  try{
+    match.winner=null;
+    assert.equal(ctx.recapState('both',2025,17).w,15);
+    assert.equal(ctx.recapState('both',2025,17,true).w,16);
+    const html=render('recaps/both/2025/15');
+    assert.doesNotMatch(html,/wins the title|wins Redraft/);
+    assert.match(html,/First-round byes/);
+  }finally{match.winner=result;}
+  for(const path of ['recaps','preview','cross','club','office','race','box','players','museum']){
+    assert.doesNotMatch(render(`${path}/both/<bad>/NaN/<bad>`),/<bad>/);
+  }
 });

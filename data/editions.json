@@ -1,0 +1,136 @@
+[
+  {
+    "year": 2026,
+    "week": 1,
+    "digest": "291789514be49b28df478d3e3c9fbc4aba8f771b7a5ff2018a72d99e5d52a4d8",
+    "published": "2026-12-15"
+  },
+  {
+    "year": 2026,
+    "week": 2,
+    "digest": "2b3ad0fe428d7a38851fd7cede805fc22d1139c71459a754d430e252eee25c08",
+    "published": "2026-12-15"
+  },
+  {
+    "year": 2026,
+    "week": 3,
+    "digest": "a381fb17c827d4e09ca542c06cd7a857788ee85eb20dcbf5fb9ebef8a0323ca9",
+    "published": "2026-12-15"
+  },
+  {
+    "year": 2026,
+    "week": 4,
+    "digest": "27814b531912d8c563c99e44857f4e1d0963d8d9b6ab2acf04c30b1644f23292",
+    "published": "2026-12-15"
+  },
+  {
+    "year": 2026,
+    "week": 5,
+    "digest": "25527ca1d4e7d8008374537f0ee0ccdec1d47fe752e0c5419275fd1a6b60b701",
+    "published": "2026-12-15"
+  },
+  {
+    "year": 2026,
+    "week": 6,
+    "digest": "bc9b62720ea1aa827c524e605486ce239b43e061b2dfa4fd3338d98c5b199309",
+    "published": "2026-12-15"
+  },
+  {
+    "year": 2026,
+    "week": 7,
+    "digest": "bcb3cab7fec137bc1c8e712c2404a7cd17651e592c34f962c7b98d62875290be",
+    "published": "2026-12-15"
+  },
+  {
+    "year": 2026,
+    "week": 8,
+    "digest": "f5f96884b3672f0c6de68a0127065013dfe9346d98b95d982936ec1f2168d3bc",
+    "published": "2026-12-15"
+  },
+  {
+    "year": 2026,
+    "week": 9,
+    "digest": "bba7e8820352aeeca75ad1f147a94cb78652c6482e78065b632950f469a7cdbe",
+    "published": "2026-12-15"
+  },
+  {
+    "year": 2026,
+    "week": 10,
+    "digest": "b831d199c83067fccf6da3d908e65318b1c38db5ecd392b843a9985a0cae9886",
+    "published": "2026-12-15"
+  },
+  {
+    "year": 2026,
+    "week": 11,
+    "digest": "c4c78b7c3c9ff0a63c1fca64deba8fc52572b6ac5bf95a0f51c0cfd397dfb934",
+    "published": "2026-12-15"
+  },
+  {
+    "year": 2026,
+    "week": 12,
+    "digest": "f7c452ae8c58fab5e916a9a2c29b4e1698ec43a8916c5fc4afb5d78beba6eb22",
+    "published": "2026-12-15"
+  },
+  {
+    "year": 2026,
+    "week": 13,
+    "copy": {
+      "both": {
+        "headline": "Mahomes left a window.",
+        "tail": "Ben missed it by 0.34.",
+        "deck": "Patrick Mahomes put up 15.20 for Ben against Joemass in Dynasty. Tom started him against Ben in Redraft and won 111.00–110.66.",
+        "detail": "With all other scores fixed, anything above 4.72 and below 14.86 would have given Ben the sweep.",
+        "replay": "bennyg",
+        "path": "players/both/4046"
+      }
+    },
+    "digest": "c26ada16efb2559f1f061a5a69e7630ff2279b7c82ff7e75bd4ead9774fa85db",
+    "published": "2026-12-15"
+  },
+  {
+    "year": 2026,
+    "week": 14,
+    "copy": {
+      "both": {
+        "headline": "DJ Moore won Ben a game.",
+        "tail": "And lost him one.",
+        "deck": "Ben started Moore against Jeremy in Redraft. Jaylos started him against Ben in Dynasty. Same player, same 16.50 points, opposite results.",
+        "detail": "Ben needed more than 10.10 to win Redraft and less than 8.18 to win Dynasty. With everyone else’s score fixed, there was no way to sweep.",
+        "path": "players/both/4983",
+        "replay": "bennyg",
+        "games": {
+          "dynasty": {
+            "chris": "Jeremy got 38.60 from Smith-Njigba, who was also powering Chris to a Redraft win.",
+            "joemass": "Sam Darnold’s 29.36 helped Joemass pass Connor for fifth in the standings.",
+            "nihal": "Noah would have beaten eight possible opponents, but Nihal started Hubbard and Jordan Love for 67.78.",
+            "gil": "David’s 11–3 finish was already out of reach for the field when Gil posted a season high.",
+            "doorhy": "Even Fuzzy’s modeled maximum of 125.48 falls 0.20 short of Doorhy’s actual lineup.",
+            "jaylos": "Jaylos survived a zero from DeVonta Smith thanks in part to 16.20 from the kicker Ben traded him."
+          },
+          "redraft": {
+            "bennyg": "Ben posted the sixth-best score, Jeremy the seventh, and the week’s tightest Redraft game went to Ben.",
+            "chris": "Smith-Njigba’s 38.60 alone cleared the 38.00 margin by 0.60.",
+            "david": "A season high moved David up two spots while Doorhy took a fourth straight loss.",
+            "gil": "Last-place Gil took down second-place Tom with Jameson Williams leading both of Gil’s teams.",
+            "noah": "Take away every point from Allen and Hubbard and Noah still wins by 2.46.",
+            "jaylos": "Jaylos won a third straight game, rose two spots to third and set up a rematch with Jeremy."
+          }
+        }
+      },
+      "redraft": {
+        "headline": "Jeremy lost by 6.40.",
+        "tail": "He still got in.",
+        "deck": "Ben won 116.48–110.08, but Jeremy had started the week 31.58 points ahead. That left 25.18 points between them and put Jeremy into the playoffs.",
+        "path": "box/redraft/2026/14/jeremy"
+      },
+      "dynasty": {
+        "headline": "Chris passed Noah.",
+        "tail": "Right at the line.",
+        "deck": "Chris needed to erase a 14.18-point deficit. A season-best 165.22 did it. Now he gets Gil, the only other owner to clear 160 this week.",
+        "path": "box/dynasty/2026/14/chris"
+      }
+    },
+    "digest": "13b8f4ad730dda27da3f48282651466b48f54f01de63d46d24b34ba3fc89013e",
+    "published": "2026-12-15"
+  }
+]

@@ -145,6 +145,7 @@ function profileView(id,f='both'){
     `<section class="box profileTable">${table(['Season','Record','Reg. rank','Finish'],rows.map(r=>
       tr(`${profileSeason(r)}<small>${esc(r.teamName)}</small>`,`${r.wins}–${r.losses}`,r.regularSeasonRank,`<b>${r.place===1?icon('trophy'):''}${r.place}</b>`)))}</section>`;
   return profileBanner(id,f,rows,rank)+
+    `<div class="jumpLinks"><a href="#museum/${f}/cards/all/${id}">Owner card</a><a href="#museum/${f}/names/all/${id}">Team names</a>${valid(id)?`<a href="#cross/both/${year}/latest/${id}">My week</a>`:''}</div>`+
     (rows.length?profileSeasons(rows,f,t):empty('No completed '+labels[f]+' seasons for this owner.'))+
     profileWeekly(id,f,log,rivals)+profileActivity(id,f)+
     (rows.length?results:'')+

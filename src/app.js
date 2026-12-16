@@ -3,7 +3,7 @@
 const formats = ['dynasty', 'redraft'];
 const labels = {both:'Both', dynasty:'Dynasty', redraft:'Redraft'};
 const leagueNames = {dynasty:'Rome Odunze Breakout Year?', redraft:'Jet lag so no'};
-const pages = {home:'Home', playoffs:'Playoffs', recaps:'Recaps', owners:'Owners', compare:'Compare', analytics:'Analytics', trades:'Trades', draft:'Drafts', records:'Records', hall:'Hall of Fame & Shame', history:'History', network:'Trade network', lineups:'Lineup efficiency', about:'Data notes'};
+const pages = {home:'Home', playoffs:'Playoffs', recaps:'Weekly', cross:'My week', box:'Box scores', players:'Players', office:'Front office', race:'Playoff odds', club:'Clubhouse', museum:'Museum', preview:'Game previews', owners:'Owners', compare:'Compare', analytics:'Analytics', trades:'Trades', draft:'Drafts', records:'Records', hall:'Hall of Fame & Shame', history:'History', network:'Trade network', lineups:'Lineup efficiency', about:'Data notes'};
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fixed = v => Number(v).toFixed(2);
@@ -29,7 +29,15 @@ const ownerChoices = (all=false) => [...(all?[['all','All owners']]:[]),...activ
 const search = label=>`<label>Search<input type="search" placeholder="${label}" id="search" autocomplete="off"></label>`;
 
 let postseason, lineups, teams, active, owners, completed, snapshots, current, year, games, deals;
+let boxes,office,community,editions;
+function boxSeason(l,y){return boxes?.seasons?.find(s=>s.league===l&&s.year===Number(y));}
+function weekBox(l,y,w,id){return boxSeason(l,y)?.weeks?.[Number(w)-1]?.[id]||[];}
+function playerName(p){return boxes?.players?.[p]?.[0] || (String(p)==='0'?'Vacant':String(p));}
 function initialize(data) {
+  boxes=data.boxes||{players:{},seasons:[]};
+  office=data.office||{seasons:[]};
+  community=data.community||{};
+  editions=data.editions||[];
   postseason=data.postseason||{seasons:[]};
   lineups=data.lineups||{seasons:[]};
   teams=data.teams;
@@ -184,19 +192,16 @@ function home(f='both',week){
   const lastWeek=Math.min(...show.map(s=>s.through));
   const number=Number.isInteger(week)&&week>=1&&week<=lastWeek?week:lastWeek;
   const champs=formats.filter(l=>f==='both'||f===l).map(l=>completed.find(s=>s.league===l)).filter(Boolean);
-  return `<section class="hero"><div class="lead">${kicker('Fantasy football &nbsp; / &nbsp; Est. 2015')}
-    <h1>Jet Lag<span> Football</span></h1>
-    <p>Two leagues. One record book.</p>
-    <div class="heroLinks"><a class="cta" href="#compare/bennyg/noah/${f}">${icon('compare')}Compare owners</a><a class="more" href="#records/${f}">${icon('medal')}Record book</a></div></div>${stadium()}</section>
+  return frontPage(f)+`
     <div class="quickRead"><a href="#playoffs/${f}/${year}">${icon('trophy')} Playoff Central</a>
       <a id="recapLink" href="#recaps/${f}/${year}/${number}">${icon('clock')} Week ${number} recap</a>
-      <a href="#hall/${f}">${icon('medal')} Hall of Fame &amp; Shame</a>
-      <a href="#analytics/${f}/swap/${year}">${icon('flip')} Swap schedules</a></div>
+      <a href="#club/${f}/picks">${icon('medal')} Pick ’em</a>
+      <a href="#office/${f}">${icon('flip')} Front office</a></div>
     <div class="sectionbar"><div><h2>${year} standings</h2><p class="fine">Through Week ${lastWeek} · Updated ${day(current.asOf)}</p></div>
     ${formatTabs('home',f,'/'+number)}</div>
     <div class="split ranks">${show.map(s=>`<section id="rank-${s.league}" class="box standings">${standings(s)}</section>`).join('')}</div>
     <p class="tableNote">PF = points for &nbsp; · &nbsp; PA = points against &nbsp; · &nbsp; Last five games run from oldest to newest.</p>
-    <div class="sectionbar"><div><h2>Weekly scores</h2><p class="fine">Select a game to explore the rivalry.</p></div>
+    <div class="sectionbar"><div><h2>Weekly scores</h2><p class="fine">Select a game to explore the rivalry. <a id="homeBox" href="#box/${f}/${year}/${number}">See box scores →</a></p></div>
     ${choose('Week','week',Array.from({length:lastWeek},(_,i)=>[lastWeek-i,'Week '+(lastWeek-i)]),number)}</div>
     <div id="slates">${show.map(s=>weekly(s,number)).join('')}</div>
     ${section('Reigning champions','history/'+f,'Season history')}<div class="split">${champs.map(s=>{
@@ -210,6 +215,7 @@ function bindHome(f){
   const weekSelect=$('week');
   if(weekSelect)weekSelect.onchange=()=>{
     const n=Number(weekSelect.value);
+    $('homeBox').href=`#box/${f}/${year}/${n}`;
     $('recapLink').href=`#recaps/${f}/${year}/${n}`;
     $('recapLink').innerHTML=icon('clock')+' Week '+n+' recap';
     $('slates').innerHTML=current.seasons.filter(s=>inFormat(s,f)).map(s=>weekly(s,n)).join('');
@@ -259,7 +265,7 @@ function historyPage(f){
       const list=[...s.results].sort((a,b)=>a.place-b.place), champ=list[0];
       return `<details class="box season" ${i===0?'open':''}><summary>${season(s)}${s.year===2021?'*':''}<span>${icon('trophy')} ${name(champ.teamId)}</span></summary>
       ${champ.finalsMVP?`<p class="strip">Finals MVP &nbsp; <b>${esc(champ.finalsMVP)}</b></p>`:''}
-      <a class="history-link" href="#playoffs/${s.league}/${s.year}">View postseason →</a>
+      <a class="history-link" href="#playoffs/${s.league}/${s.year}">View postseason →</a><a class="history-link" href="#museum/${s.league}/yearbook/${s.year}">Yearbook →</a>
       ${table(['Place','Owner','W–L','Reg. rank','Points'],list.map(r=>tr(r.place,owner(r.teamId,s.league)+`<small>${esc(r.teamName)}</small>`,`${r.wins}–${r.losses}`,r.regularSeasonRank,r.points?fixed(r.points):'—')))}</details>`;
     }).join('')+'<p class="fine">* The 2021 seasons retain the asterisk from the original league records.</p>';
 }
@@ -287,10 +293,10 @@ function compare(a,b,f,scope='regular'){
     <div class="sides big"><b>${n?w:'–'}</b><i>VS</i><b>${n?l:'–'}</b></div>
     <div class="series" aria-hidden="true">${list.slice().reverse().map(g=>`<i class="${g.x===g.y?'tie':g.x>g.y?'sideA':'sideB'}" title="${season(g)} W${g.week} · ${fixed(g.x)} – ${fixed(g.y)}"></i>`).join('')}</div>
     <p>${n?`${w===l?'Series tied':name(w>l?a:b)+' leads'} · ${n} game${n===1?'':'s'}${n-w-l?' · '+(n-w-l)+' tied':''}`:'No shared games in this format'}</p></section>`;
-  return box+metrics(stat('PPG',n?fixed(sum(list,g=>g.x)/n):'—',name(a)),stat('PPG',n?fixed(sum(list,g=>g.y)/n):'—',name(b)),
+  return box+`<div class="jumpLinks"><a href="#museum/${f}/posters/${a}/${b}">Rivalry poster →</a><a href="#analytics/${f}/swap">Swap schedules →</a></div>`+metrics(stat('PPG',n?fixed(sum(list,g=>g.x)/n):'—',name(a)),stat('PPG',n?fixed(sum(list,g=>g.y)/n):'—',name(b)),
     stat('Closest finish',n?fixed(margin(close)):'—',n?`${season(close)} · W${close.week}`:''),
     stat('Trades together',tx.length))+
-    review(list)+section('Game log')+(n?`<section class="box seriesTable">${table(['Season',name(a),name(b),'Margin'],list.map(g=>tr(`<a href="#${g.playoff?'playoffs':'recaps'}/${g.league}/${g.year}/${g.playoff?'championship':g.week}">${season(g)} · ${g.playoff?'Playoffs · ':''}W${g.week}</a>`,
+    review(list)+section('Game log')+(n?`<section class="box seriesTable">${table(['Season',name(a),name(b),'Margin'],list.map(g=>tr(`<a href="#${g.playoff?'playoffs':'recaps'}/${g.league}/${g.year}/${g.playoff?'championship':g.week}">${season(g)} · ${g.playoff?'Playoffs · ':''}W${g.week}</a> <a href="#box/${g.league}/${g.year}/${g.week}/${a}">Box</a>`,
       g.x>g.y?`<b>${fixed(g.x)}</b>`:fixed(g.x),g.y>g.x?`<b>${fixed(g.y)}</b>`:fixed(g.y),fixed(margin(g)))))}</section>`:empty('Try another pairing or league.'))+
     section('Trades together')+tradeCards(tx);
 }
@@ -330,7 +336,7 @@ function archivePage(page,f,y,id){
   return title('League archive',draft?'Draft room':'Trade tracker',coverage(f))+
     formatTabs(page,f)+`<div class="jumpLinks">
     ${draft?`<a href="#assets/${f}/grades">Draft grades</a>`:`<a href="#assets/${f}/tree">Trade trees</a><a href="#network/${f}">Trade network</a>`}
-    <a href="#assets/${f}/player">Player history</a></div><div class="filters">${choose('Season','year',[['all','All seasons'],...yearOptions(f)],y)}
+    <a href="#assets/${f}/player">Player history</a><a href="#office/${f}">Front office</a></div><div class="filters">${choose('Season','year',[['all','All seasons'],...yearOptions(f)],y)}
     ${choose('Owner','filterOwner',ownerChoices(true),id)}${search(draft?'Player or position':'Player or pick')}</div>
     <p class="fine">${draft?'Picks show the selecting owner.':'Picks show their original owner in parentheses. Dates are in UTC.'}</p>
     <div id="results"></div>`;
@@ -353,7 +359,11 @@ function filterArchive(page,f){
 function about(){
   return title('Jet Lag','Data notes')+`<article class="box notes">
     <h2>What’s included</h2><p>${leagueNames.dynasty} is our Dynasty league. ${leagueNames.redraft} is our Redraft league. Standings cover the regular season through Week ${current.seasons[0].through}. No league data is requested from Sleeper while you browse.</p>
-    <h2>Different start dates</h2><p>Final placements and owner profiles use the completed league archive from 2015 onward. Each league in a year counts as a separate season. Playoff appearances use the original top-six finish rule. Season totals exclude any year without final results.</p>
+    <h2>Jet Lag Weekly</h2><p>Issues come from saved scores, lineups, moves and brackets. Earlier previews use only past results. Replay panels hold everyone else’s points fixed. Bench comparisons are hindsight, with no claim about injuries or start times. Game previews use each league’s own scoring.</p>
+    <p>Pick ’em grades only saved predictions. A pick, vote or simulation on your device doesn’t send anything to the league. Share entries in the group chat for review. Quotes appear only when supplied.</p>
+    <p>Five playoff spots go by record. The highest-scoring owner among the rest gets the sixth. Playoff odds simulate possible results, with assumed tiebreakers. The official bracket settles each field.</p>
+    <p>Front office estimates future draft order by reversing regular-season rank. A missing waiver bid stays unknown. Wire moves and transaction dates in the front office use Denver time. The trade tracker shows the completion date in UTC.</p>
+    <h2>Different start dates</h2><p>Final placements and owner profiles use the completed league archive from 2015 onward. Each league in a year counts as a separate season. Career playoff appearances count top-six finishes in the archived final table. Season totals exclude any year without final results.</p>
     <p>Weekly scores, draft picks and trades cover ${coverage('both')}. Rivalries default to regular season. Switch to Playoffs or Combined to include completed title-bracket games. The record book is regular season only.</p>
     <h2>Official scores and seedings</h2>
     <p>Sleeper’s published bracket takes precedence over rank. A commissioner can change which team advances. Games without a confirmed winner remain open. Picks in the bracket simulator stay on your screen.</p>
@@ -367,12 +377,14 @@ function menu(open){
 }
 const valid = id=>active.some(t=>t.id===id);
 function navigation(page,f){
-  const main=['home','playoffs','recaps','owners','compare','analytics','trades','draft'];
-  const secondary=['records','hall','history','lineups','network','about'];
+  const main=['home','recaps','cross','playoffs','owners','analytics','players'];
   const activePage=page==='team'?'owners':page;
   const link=k=>`<a href="#${k}${k==='about'?'':'/'+f}"${k===activePage?' aria-current="page"':''}>${esc(pages[k])}</a>`;
-  return main.map(link).join('')+`<details class="navMore"><summary${secondary.includes(page)?' class="chosen"':''}>More</summary>
-    <div>${secondary.map(link).join('')}<a href="#assets/${f}/grades">Draft grades</a><a href="#assets/${f}/tree">Trade trees</a><a href="#assets/${f}/player">Player history</a></div></details>`;
+  const extras=(k,items)=>items.map(([path,title])=>`<a href="#${k}/${f}/${path}">${title}</a>`).join('');
+  return main.map(link).join('')+`<details class="navMore"><summary${main.includes(activePage)?'':' class="chosen"'}>More</summary>
+    <div><div><b>Game day</b>${['preview','box','race','compare','lineups'].map(link).join('')}${extras('club',[['picks','Pick ’em'],['belt','Traveling belt'],['survival','Survival'],['awards','Awards']])}</div>
+    <div><b>Roster moves</b>${['office','draft','trades','network'].map(link).join('')}${extras('assets',[['grades','Draft grades'],['tree','Trade trees'],['player','Player history']])}<a href="#analytics/${f}/swap">Swap schedules</a></div>
+    <div><b>League history</b>${['history','records','hall'].map(link).join('')}${extras('museum',[['yearbook','Yearbooks'],['cards','Owner cards'],['posters','Rivalry posters'],['trophies','Trophy case'],['names','Team names'],['timeline','Timeline'],['trivia','Trivia']])}${link('about')}</div></div></details>`;
 }
 function route(){
   const [raw,x,y,z,q]=location.hash.slice(1).split('/');
@@ -383,6 +395,14 @@ function route(){
   const selYear=yearOptions(f).some(([v])=>v===Number(y))?Number(y):'all';
   const scope=['playoffs','all'].includes(q)?q:'regular';
   const content={
+    box:()=>boxView(f,y,z,q),
+    players:()=>playersView(f,y,z,q),
+    office:()=>officeView(f,y,z,q),
+    cross:()=>crossView(f,y,z,q),
+    race:()=>raceView(f,y,z,q),
+    club:()=>clubView(f,y,z,q),
+    museum:()=>museumView(f,y,z,q),
+    preview:()=>previewView(f,y,z,q),
     home:()=>home(f,Number(y)),owners:()=>ownerList(f),team:()=>Object.hasOwn(owners,x)?profileView(x,f):ownerList(f),
     compare:()=>compare(a,b,f,scope),history:()=>historyPage(f),records:()=>recordPage(f),
     analytics:()=>analyticsView(f,y,z,q),trades:()=>archivePage(page,f,selYear,valid(z)?z:'all'),
@@ -395,6 +415,14 @@ function route(){
   $('content').innerHTML=content[page]();
   document.title=(page==='team'?(owners[x]?.owner||'Owners'):pages[page]||'Players & picks')+' · THIS LEAGUE.';
   $('content').onclick=null;
+  if(page==='box')bindBox(f,y,z,q);
+  if(page==='players')bindPlayers(f,y,z,q);
+  if(page==='office')bindOffice(f,y,z,q);
+  if(page==='cross')bindCross(f,y,z,q);
+  if(page==='race')bindRace(f,y,z,q);
+  if(page==='club')bindClub(f,y,z,q);
+  if(page==='museum')bindMuseum(f,y,z,q);
+  if(page==='preview')bindPreview(f,y,z,q);
   if(page==='home')bindHome(f);
   if(page==='compare'){
     const run=()=>{location.hash=`compare/${$('first').value}/${$('second').value}/${f}/${scope}`;};
@@ -420,7 +448,12 @@ async function boot(){
   $('freshness').textContent='Snapshot · '+day(current.asOf);
   if($('skip'))$('skip').onclick=e=>{e.preventDefault();$('content').focus();};
   $('menu').onclick=()=>menu($('menu').getAttribute('aria-expanded')!=='true');
-  $('nav').onclick=e=>{if(e.target.closest('a'))menu(false);};
+  $('nav').onclick=e=>{
+    if(e.target.closest('a')){
+      menu(false);
+      document.querySelector('.navMore').open=false;
+    }
+  };
   if(document.addEventListener){
     document.addEventListener('click',e=>{
       const more=document.querySelector('.navMore');

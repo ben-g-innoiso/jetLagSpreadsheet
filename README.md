@@ -4,6 +4,18 @@
 
 GitHub Pages serves a standalone HTML file from Ben’s fork. The build embeds the scores, charts, CSS and JavaScript. Visitors make no calls to Sleeper. Deep links use the hash, so they also work under the repository subdirectory. The Pages workflow deploys only the generated `site/` directory. This fork has no custom domain. The original root CNAME belongs to Noah and stays out of this fork’s build.
 
+## Weekly desk
+
+Start at [Jet Lag Weekly](https://bgriff26.github.io/jetLagSpreadsheet/#recaps/both). Choose a season and week for the edition. **Copy recap** includes the permanent link for the chat. **Share card** makes an image on your device. Open a matchup for the starters, then follow the box score for the bench. The issue links to the next preview. [My week](https://bgriff26.github.io/jetLagSpreadsheet/#cross/both) combines the two formats for shared owners and follows playoff games and byes separately.
+
+Tuesday’s scheduled refresh uses one player directory and caches each league response for the run. It validates the two current leagues, saves the settled results and writes the dates and result checksums in `data/editions.json`. A weekly issue requires every game in both brackets to settle. The previous edition remains available during play. The Git history preserves each publication. The site assembles old editions from saved data, so corrections can appear in earlier weeks.
+
+- To add a cover, use the Week 14 `copy` object in `data/editions.json` as a template. Its keys are `both`, `dynasty` and `redraft`. Use a relative hash path without the leading # for the evidence. The optional `games` text is keyed by format and winning owner. Use `data/current.json` notes for approved owner quotes. Review and restore any retired copy after a score correction.
+- For a Thursday preview, share [Game previews](https://bgriff26.github.io/jetLagSpreadsheet/#preview/both) and [Pick ’em](https://bgriff26.github.io/jetLagSpreadsheet/#club/both/picks). Automatic favorites use the last complete regular-season power rankings. The next known slate locks during the weekly import, before Thursday 00:00 UTC. Never enter retrospective picks. Confirm any early kickoffs before publishing guest cards.
+- Picks and ballots are local to each browser. Owners can copy an entry to the group chat. Verify the message arrived before kickoff and approve the public nickname. Append the reviewed entry objects from the export to `guests` or `ballots` in `data/community.json`. Keep one guest per league and week and one ballot per owner, league and season. The guest timestamp comes from the device. Only approved entries should be committed. The model’s locked picks stay in `picks`. A tied game is void. The higher score wins Pick ’em even where the lower score advances in the toilet bowl.
+- For a rivalry story, append an approved object to `rivalries` with `league`, `a`, `b`, `title` and `story`. Use owner keys for both sides. The [Museum](https://bgriff26.github.io/jetLagSpreadsheet/#museum/both/trophies) automatically links the series and a printable poster. The belt, survival, combined standings and museum awards are unofficial side competitions.
+- After the three playoff issues, ask in the group chat which pieces people shared and who wants to make next season’s first picks. No chat messages are sent by the site.
+
 ## Make a change
 
 1. Start from the latest `bgriff26/jetLagSpreadsheet` main. Use a short feature branch on this fork. Keep `ben-first-commit` as the archive. It inspired the all-play analysis, scoring charts, schedule comparisons and trade network.
@@ -39,6 +51,10 @@ git diff --stat
 - `data/postseason.json` uses actual championship and consolation brackets. The simulator changes only on-screen picks. Combined rivalry records add completed championship-bracket games. The weekly record book covers the regular season.
 - `data/lineups.json` contains starter and optimized totals plus draft-season production. Historical reserve and taxi designations are incomplete, so the model measures full-roster potential. Draft grades use same-position peers and require enough scored weeks. They exclude future dynasty value.
 - Each draft pick stores overall pick, round, selecting owner, name, position and original slot owner. Traded pick arrays store year, round and original owner. Two ownership gaps in the Dynasty archive are labeled in the trade trees.
+
+- `data/boxes.json` saves roster rows with starters first, then reserves. The replay holds all other scores fixed. The swap model can rearrange slots and uses available position information. Some reserves might have been ineligible at kickoff. Regular-season ranks and all-play use official totals.
+- `data/office.json` records adds, drops, drafts, deals and current pick ownership. Moves use completion time in Denver. The trade tracker uses completion dates in UTC. Missing bids stay unknown. The hypothetical future draft order reverses regular-season rank.
+- Both leagues award five spots by record and the sixth to the remaining team with the most points. The [Playoff Machine](https://bgriff26.github.io/jetLagSpreadsheet/#race/dynasty) uses 3,000 simulated seasons and lists its tiebreak and matchup assumptions. Confirmed brackets take priority.
 
 ## Season rollover
 
