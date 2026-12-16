@@ -3,7 +3,7 @@
 const formats = ['dynasty', 'redraft'];
 const labels = {both:'Both', dynasty:'Dynasty', redraft:'Redraft'};
 const leagueNames = {dynasty:'Rome Odunze Breakout Year?', redraft:'Jet lag so no'};
-const pages = {match:'Matchup Center',double:'Doubleheader',charts:'Chart room',rewind:'Playoff rewind',offseason:'Offseason HQ',legends:'Legends',wrapped:'Jet Lag Wrapped',home:'Home', playoffs:'Playoffs', recaps:'Weekly', cross:'My week', box:'Box scores', players:'Players', office:'Front office', race:'Playoff odds', club:'Clubhouse', museum:'Museum', preview:'Game previews', owners:'Owners', compare:'Compare', analytics:'Analytics', trades:'Trades', draft:'Drafts', records:'Records', hall:'Hall of Fame & Shame', history:'History', network:'Trade network', lineups:'Lineup efficiency', about:'Data notes'};
+const pages = {match:'Matchup Center',double:'Doubleheader',charts:'Chart room',rewind:'Playoff rewind',offseason:'Offseason HQ',legends:'Legends',wrapped:'Jet Lag Wrapped',home:'Home', playoffs:'Playoffs', recaps:'Weekly', cross:'My week', box:'Box scores', players:'Players', office:'Front office', race:'Playoff odds', club:'Clubhouse', museum:'Museum', preview:'Game previews', owners:'Owners', compare:'Compare', analytics:'Analytics', trades:'Trades', verdicts:'Trade records', draft:'Drafts', records:'Records', hall:'Hall of Fame & Shame', history:'History', network:'Trade network', lineups:'Lineup efficiency', about:'Data notes'};
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fixed = v => Number(v).toFixed(2);
@@ -212,7 +212,7 @@ function home(f='both',week){
     ${section('League honors','owners/'+f,'All owners')}${awards(f)}</details>
     <details class="home-fold box" id="home-explore"><summary>More to explore</summary>
       <div class="jumpLinks"><a href="#club/${f}/picks">Pick ’em</a><a href="#office/${f}">Front office</a>
-      <a href="#owners/${f}">Owners</a><a href="#records/${f}">Records</a></div>
+      <a href="#owners/${f}">Owners</a><a href="#records/${f}">Records</a><a href="#verdicts/${f}">Trade records</a></div>
       ${deskExplore(f)}</details>`;
 }
 
@@ -342,7 +342,7 @@ function archivePage(page,f,y,id){
   const draft=page==='draft';
   return title('League archive',draft?'Draft room':'Trade tracker',coverage(f))+
     formatTabs(page,f)+`<div class="jumpLinks">
-    ${draft?`<a href="#assets/${f}/grades">Draft grades</a>`:`<a href="#assets/${f}/tree">Trade trees</a><a href="#network/${f}">Trade network</a>`}
+    ${draft?`<a href="#assets/${f}/grades">Draft grades</a>`:`<a href="#verdicts/${f}/${y}/${id}">Trade records</a><a href="#assets/${f}/tree">Trade trees</a><a href="#network/${f}">Trade network</a>`}
     <a href="#assets/${f}/player">Player history</a><a href="#office/${f}">Front office</a></div><div class="filters">${choose('Season','year',[['all','All seasons'],...yearOptions(f)],y)}
     ${choose('Owner','filterOwner',ownerChoices(true),id)}${search(draft?'Player or position':'Player or pick')}</div>
     <p class="fine">${draft?'Picks show the selecting owner.':'Picks show their original owner in parentheses. Dates are in UTC.'}</p>
@@ -395,7 +395,7 @@ function navigation(page,f){
     <div>
       ${topic('Game day',['preview','double','box','race','rewind'].map(link).join('')+extras('club',[['picks','Pick ’em'],['belt','Traveling belt'],['survival','Survival'],['awards','Awards']]))}
       ${topic('Stats &amp; charts',['charts','compare','lineups','players'].map(link).join('')+extras('charts',[['schedule','Schedule grid'],['career','Career trends'],['activity','Activity']])+`<a href="#analytics/${f}/swap">Swap schedules</a>`+link('about'))}
-      ${topic('Roster moves',['offseason','office','draft','trades','network'].map(link).join('')+extras('assets',[['grades','Draft grades'],['tree','Trade trees'],['player','Player history']])+'<a href="#offseason/redraft/board">Redraft board</a>')}
+      ${topic('Roster moves',['offseason','office','draft','trades','verdicts','network'].map(link).join('')+extras('assets',[['grades','Draft grades'],['tree','Trade trees'],['player','Player history']])+'<a href="#offseason/redraft/board">Redraft board</a>')}
       ${topic('League history',['wrapped','legends','history','records','hall'].map(link).join('')+extras('museum',[['yearbook','Yearbooks'],['cards','Owner cards'],['posters','Rivalry posters'],['trophies','Trophy case'],['names','Team names'],['timeline','Timeline'],['trivia','Trivia']]))}
     </div></details>`;
 }
@@ -405,7 +405,7 @@ function route(){
   const val=page==='team'?y:page==='compare'?z:x;
   const f=formats.includes(val)?val:'both';
   const a=valid(x)?x:'bennyg',b=valid(y)&&y!==a?y:a==='noah'?'bennyg':'noah';
-  const selYear=yearOptions(f).some(([v])=>v===Number(y))?Number(y):'all';
+  const selYear=yearOptions(page==='verdicts'?'both':f).some(([v])=>v===Number(y))?Number(y):'all';
   const scope=['playoffs','all'].includes(q)?q:'regular';
   const preferred=deskFavorite()||undefined;
   const chosen=q||preferred;
@@ -420,6 +420,7 @@ function route(){
     box:()=>boxView(f,y,z,q),
     players:()=>playersView(f,y,z,q),
     office:()=>officeView(f,y,z,q),
+    verdicts:()=>verdictView(f,selYear,z,q),
     cross:()=>crossView(f,y,z,chosen),
     race:()=>raceView(f,y,z,chosen),
     club:()=>clubView(f,y,z,q),
@@ -449,6 +450,7 @@ function route(){
   if(page==='box')bindBox(f,y,z,q);
   if(page==='players')bindPlayers(f,y,z,q);
   if(page==='office')bindOffice(f,y,z,q);
+  if(page==='verdicts')bindVerdicts(f);
   if(page==='cross')bindCross(f,y,z,chosen);
   if(page==='race')bindRace(f,y,z,chosen);
   if(page==='club')bindClub(f,y,z,q);

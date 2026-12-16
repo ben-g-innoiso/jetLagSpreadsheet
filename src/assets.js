@@ -98,7 +98,7 @@ function assetTreeView(f,db,param){
       <h3>${owner(id,deal.league)} received</h3>
       <ul>${roots.map(r=>branch(r,0)).join('')}</ul></section>`).join('')}</div>
     <p class="fine">A branch ends at the last recorded trade, a missing transfer or an unverified pick. Waivers and drops are excluded. Redraft stops at season end. Draft outcomes use original Sleeper slots.</p>
-    <div class="line"><a href="#trades/${f}">All trades ›</a><a href="#network/${f}/${deal.year}">Trade partners ›</a></div>`;
+    <div class="line"><a href="#verdicts/${deal.league}/all/all/${deal.id}">Score this deal ›</a><a href="#trades/${f}">All trades ›</a><a href="#network/${f}/${deal.year}">Trade partners ›</a></div>`;
 }
 function assetScores(s){
   if(typeof lineups==='undefined')return {};

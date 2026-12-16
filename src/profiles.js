@@ -134,7 +134,7 @@ function profileActivity(id,f) {
       ${more('draft','Draft history')}</section>
     <section class="box"><h3>${swaps.length} trades</h3>
       ${swaps.slice(0,3).map(t=>`<p><small>${labels[t.league]} · <a href="#assets/${t.league}/tree/${encodeURIComponent(t.id)}">${day(t.date)} →</a></small>Received <b>${t.got[id].map(x=>Array.isArray(x)?x[0]+' R'+x[1]+' ('+name(x[2])+')':esc(x)).join(', ')}</b></p>`).join('')||'<p class="fine">No trades in this archive.</p>'}
-      ${more('trades','Trade history')}</section></div>`;
+      ${more('verdicts','Trade record')} &nbsp; ${more('trades','Trade history')}</section></div>`;
 }
 
 function profileView(id,f='both'){

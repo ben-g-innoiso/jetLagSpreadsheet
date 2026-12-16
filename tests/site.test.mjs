@@ -350,7 +350,8 @@ test('first visit offers an owner before the cover and My week never assumes a t
   assert.match(render('home/both/3'),/id="home-scores" open/);
   const menu=nodes.nav.innerHTML;
   assert.equal((menu.match(/name="nav-topic"/g)||[]).length,4);
-  assert.equal((menu.match(/<a href=/g)||[]).length,46);
+  assert.equal((menu.match(/<a href=/g)||[]).length,47);
+  assert.match(menu,/href="#verdicts\/both">Trade records/);
   const first=render('cross/both/2026/15');
   assert.match(first,/Choose your team/);
   assert.doesNotMatch(first,/value="bennyg" selected|class="cr-head"/);
@@ -370,4 +371,27 @@ test('opening-round home shows the confirmed field in both and single league vie
     assert.equal(home.includes('25.18 points ahead of Benny G'),format!=='dynasty');
     assert.match(home,/top five/i);
   }
+});
+
+test('trade records support league, owner, year, sorting and deep links to counted starts',()=>{
+  const board=render('verdicts/both');
+  assert.match(board,/Owner standings/);
+  assert.match(board,/#verdicts\/both\/all\/jeremy\/worst/);
+  assert.match(render('team/jeremy/both'),/#verdicts\/both\/all\/jeremy/);
+  assert.match(render('trades/dynasty/2025/jeremy'),/#verdicts\/dynasty\/2025\/jeremy/);
+  assert.match(render('assets/dynasty/tree/1228025415973490688'),/#verdicts\/dynasty\/all\/all\/1228025415973490688/);
+  const report=render('verdicts/both/all/jeremy/worst');
+  assert.match(report,/Jeremy’s trade record/);
+  assert.match(report,/Worst first/);
+  assert.match(report,/Denzel Boston/);
+  assert.match(report,/Deal &amp; box scores/);
+  assert.match(render('verdicts/dynasty/2025/jeremy/best'),/value="best" selected/);
+  assert.match(render('verdicts/redraft/2023/jeremy'),/Rhamondre Stevenson/);
+  assert.match(render('verdicts/redraft/2022'),/No trades in this selection/);
+  const page=render('verdicts/both/all/jeremy/1228025415973490688');
+  assert.match(page,/#box\/dynasty\/2026\/\d+\/jeremy/);
+  assert.match(page,/2026 R2 \(Fuzzy\)/);
+  assert.match(page,/href="#assets\/dynasty\/tree\/1228025415973490688"/);
+  assert.doesNotMatch(page,/Rhamondre Stevenson/);
+  assert.match(render('verdicts/redraft/nope/constructor/nope'),/Owner standings/);
 });

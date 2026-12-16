@@ -75,6 +75,14 @@ git diff --stat
 - `data/office.json` records adds, drops, drafts, deals and current pick ownership. Moves use completion time in Denver. The trade tracker uses completion dates in UTC. Missing bids stay unknown. The hypothetical future draft order reverses regular-season rank.
 - Both leagues award five spots by record and the sixth to the remaining team with the most points. The [Playoff Machine](https://bgriff26.github.io/jetLagSpreadsheet/#race/dynasty) uses 3,000 simulated seasons and lists its tiebreak and matchup assumptions. Confirmed brackets take priority.
 
+### Trade records
+
+Open **More → Roster moves → Trade records**. Choose an owner to rank their deals worst or best first. For example, `#verdicts/both/all/jeremy/worst` shows Jeremy’s entire archive. Open a deal, then **Deal & box scores** for a link to that comparison and every counted start. The trade year selects transactions, not the year in which the players scored.
+
+- Each two-owner deal compares the original packages by regular-season starter points in that league, rounded to hundredths per start. The completion week counts only starts attributed to that acquisition or a later one. Dynasty follows production through the latest snapshot. Redraft stops after the trade season. Bench points, commissioner adjustments, postseason games and later returns from flipping the package are excluded.
+- Players follow their IDs across owners. A pick follows the actual player selected for its league, year, round and original slot owner, whoever drafted him. The same player can appear in different deals. **Front office → Trade regrades** separately measures direct starts until each recipient loses the player.
+- The higher total earns one win and the other side one loss. Equal totals earn a tie worth half a win in win percentage. Open trades with future picks, incomplete records or more than two sides are listed separately and excluded from W–L–T and net points. These unofficial grades measure production to date. They can change as games are played and favor packages with more time to produce.
+
 ## Season rollover
 
 After the playoffs, confirm placements and Finals MVPs in the history file. Freeze both completed regular seasons in the archive before replacing the current data. Add the new league IDs and owner mappings, verify draft slots and playoff rules, and update the importer and season-specific tests together. Review any change to settled games before publishing. The weekly job never invents a final table or switches leagues on its own.

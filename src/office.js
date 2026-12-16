@@ -271,7 +271,7 @@ function officeReview(s,id,book){
   return (hit?officeLead('Return to sender · Best game against the former owner',
     officePlayer(hit.pid)+' put up '+fixed(hit.points)+' against '+owner(hit.from,s.league),
     owner(hit.owner,s.league)+' started him in <a href="#box/'+s.league+'/'+hit.year+'/'+hit.week+'/'+hit.owner+'">Week '+hit.week+' of '+hit.year+'</a> after <a href="#assets/'+s.league+'/tree/'+hit.trade+'">the '+hit.tradeYear+' trade</a>.'):'')+
-    section('Trade regrades','assets/'+s.league+'/tree/'+trades[0].id,'Trace a trade ›')+
+    section('Trade regrades','verdicts/'+s.league+'/all/'+id,'Trade records ›')+
     '<p class="fine">Regular-season starter points for each recipient until the next exit. Dynasty returns carry forward across seasons. Picks are tracked separately, with no points credited for a future player or a later trade.</p>'+
     trades.map(t=>{
       const sides=Object.entries(t.got).map(([k,assets])=>{
