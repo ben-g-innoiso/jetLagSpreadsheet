@@ -107,3 +107,33 @@ test('approved rivalry notes stay in their own league and unavailable owners nev
     assert.doesNotMatch(absent,/id="mu-art"/);
   }finally{ctx.initialize(data);}
 });
+
+test('every registered owner has a distinct, legible palette shared by card editions and posters',()=>{
+  const sets=new Set();
+  const light=hex=>{
+    const [r,g,b]=hex.slice(1).match(/../g).map(v=>parseInt(v,16)/255)
+      .map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+    return .2126*r+.7152*g+.0722*b;
+  };
+  const contrast=(fg,bg)=>(light(fg)+.05)/(light(bg)+.05);
+  const poster=ctx.museumPosterArt('jeremy','joemass','dynasty',[],null);
+  assert.deepEqual({...ctx.museumPalette('jeremy')},{field:'#11563b',trim:'#ffd526',ink:'#082e21',shell:'#ffd526'});
+  assert.deepEqual({...ctx.museumPalette('joemass')},{field:'#006778',trim:'#d7a22a',ink:'#080a0b',shell:'#000000'});
+  for(const {id} of data.teams){
+    const {field,trim,ink,shell}=ctx.museumPalette(id);
+    assert.ok(vm.runInContext('Object.hasOwn(museumPalettes,'+JSON.stringify(id)+')',ctx),id);
+    assert.ok(contrast(trim,ink)>=4.5,id+' card captions');
+    assert.ok(contrast('#fff9ed',field)>=4.5,id+' poster name');
+    sets.add([field,trim].sort().join('/'));
+    const rows=ctx.museumBooks('both').flatMap(s=>s.results.filter(r=>r.teamId===id).map(r=>({...r,year:s.year,league:s.league})));
+    if(rows.length){
+      const career=ctx.museumCardArt(id,'both','all',rows);
+      const single=ctx.museumCardArt(id,rows[0].league,rows[0].year,[rows[0]]);
+      for(const color of [field,trim,ink,shell]){
+        assert.ok(career.includes(color)&&single.includes(color),id+' editions');
+        if(id==='jeremy'||id==='joemass')assert.ok(poster.includes(color),id+' poster');
+      }
+    }
+  }
+  assert.equal(sets.size,data.teams.length);
+});

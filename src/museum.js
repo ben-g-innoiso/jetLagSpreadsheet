@@ -131,25 +131,54 @@ function museumPennant(l,id){
     <path fill="#c67823" d="M91 51H81q0 34-11 47 19-10 21-47Z"/>
     <text x="70" y="142" fill="#fff6df" font-size="17" text-anchor="middle" font-weight="900">${esc(museumTeam(id).slice(0,3).toUpperCase())}</text></svg>`;
 }
-function museumColor(id){
-  return ['#ff8154','#54cbb6','#f8be3a','#91a6ff','#ff9fac','#6dcefb','#afd871','#f69ee0'][teams.findIndex(t=>t.id===id)%8]||'#f8be3a';
+// Stable across roster order, formats and years. Field, trim, frame and optional helmet shell.
+const museumPalettes={
+  jeremy:    ['#11563b','#ffd526','#082e21'],
+  joemass:   ['#006778','#d7a22a','#080a0b','#000000'],
+  noah:      ['#095255','#61e4c6','#062c37'],
+  connor:    ['#633815','#ffb43b','#321b0d'],
+  gil:       ['#434199','#b6bcff','#1e1b4e'],
+  david:     ['#9b213e','#ffabb7','#350f29'],
+  chris:     ['#165495','#7ad6ff','#092442'],
+  nihal:     ['#415522','#c6f76d','#16230d'],
+  jaylos:    ['#b83e16','#ffad75','#421805'],
+  doorhy:    ['#722b82','#f4a8ff','#32113d'],
+  bennyg:    ['#153d74','#ffcb44','#081d38','#f8f2da'],
+  tom:       ['#3f4f60','#d8e3f4','#18202b'],
+  fuzzy:     ['#7e174e','#ff91cf','#340b23'],
+  clay:      ['#762b1c','#ebc593','#321712'],
+  tim:       ['#214bab','#a4ffef','#0c183f'],
+  gerry:     ['#185531','#e2f6d8','#0a2c19'],
+  hopkins:   ['#442571','#ffa263','#23133a'],
+  naber:     ['#1c3445','#ff7769','#0a1c28'],
+  krick:     ['#842624','#ffda73','#340e15'],
+  rlts:      ['#38314b','#b2f574','#21172a'],
+  pustelnik: ['#064f73','#ffb7dd','#08253e'],
+  anthony:   ['#5a3446','#94e9ff','#2b1424'],
+  tapia:     ['#34437e','#ff9383','#141e4b'],
+  blazej:    ['#3d4845','#dbb8ff','#1b2424']
+};
+function museumPalette(id){
+  const [field,trim,ink,shell=trim]=Object.hasOwn(museumPalettes,id)?museumPalettes[id]:['#183b62','#ffcc51','#081d38'];
+  return {field,trim,ink,shell};
 }
-function museumHelmet(id,color,flip=false){
+function museumHelmet(id,flip=false){
+  const {field,trim,ink,shell}=museumPalette(id);
   const mark=museumTeam(id).split(' ').map(v=>v[0]).join('').slice(0,2).toUpperCase();
-  return `<g stroke="#091c37" stroke-width="9" stroke-linejoin="round" stroke-linecap="round">
+  return `<g stroke="${ink}" stroke-width="9" stroke-linejoin="round" stroke-linecap="round">
     <g transform="${flip?'translate(400 0) scale(-1 1)':''}">
     <path d="M51 192 Q41 222 72 232L157 269L247 256L304 152L264 112Z" fill="#152d4b"/>
-    <path d="M35 203C-12 61 71 3 166 9Q281 16 309 128L233 137L247 224L209 269L139 258L134 222Z" fill="${color}"/>
+    <path d="M35 203C-12 61 71 3 166 9Q281 16 309 128L233 137L247 224L209 269L139 258L134 222Z" fill="${shell}" stroke="${shell===trim?ink:trim}"/>
     <path stroke="none" fill="#16254e" opacity=".26" d="M28 128Q61 213 167 199Q174 241 235 222L207 263L143 252L137 217L38 198Z"/>
     <path d="M51 99Q79 30 166 32" stroke="#fff7dd" stroke-width="11" opacity=".68" fill="none"/>
-    <path d="M182 15Q255 27 278 126L252 129Q246 54 182 15Z" fill="#fff6e7" stroke="none"/>
+    <path d="M182 15Q255 27 278 126L252 129Q246 54 182 15Z" fill="${shell===trim?field:trim}" stroke="none"/>
     <path d="M192 17Q254 43 266 126" stroke-width="6" fill="none"/>
     <path d="M232 138L312 128L309 147L236 155Z" fill="#fef4dc"/>
     <circle cx="199" cy="193" r="15" fill="#fff4dd"/><circle cx="199" cy="193" r="6" fill="#081c36" stroke="none"/>
     <path fill="none" stroke-width="16" d="M235 155L383 187L367 284L310 293L228 223M320 177L303 277M247 220L373 244"/>
-    <path fill="none" stroke="#f8ebcb" stroke-width="5" d="M235 153L383 185L367 282L310 291L228 221M320 175L303 275M247 218L373 242"/>
+    <path fill="none" stroke="${trim}" stroke-width="5" d="M235 153L383 185L367 282L310 291L228 221M320 175L303 275M247 218L373 242"/>
     <path d="M216 167L238 167L240 193L218 194Z" fill="#f8ebcb"/>
-    <path d="M80 93L139 63L192 92L181 149L138 180L92 149Z" fill="#091c37" stroke="#fff4dd" stroke-width="5"/>
+    <path d="M80 93L139 63L192 92L181 149L138 180L92 149Z" fill="${shell===trim?ink:field}" stroke="${shell===trim?'#fff4dd':trim}" stroke-width="5"/>
     </g>
     <text x="${flip?263:137}" y="143" fill="#fffaeb" text-anchor="middle" font-size="${mark.length>1?47:68}" font-weight="900" font-style="italic" stroke="none">${esc(mark)}</text>
     </g>`;
@@ -159,19 +188,19 @@ function museumType(copy,y,size,color='#fff4de',x=300,width=505){
   const fit=Math.min(size,Math.floor(width/(text.length*.76)));
   return '<text text-anchor="middle" x="'+x+'" y="'+y+'" font-size="'+fit+'" font-weight="900" fill="'+color+'">'+esc(text)+'</text>';
 }
-function museumArt(label,body){
+function museumArt(label,body,{ink='#081d38',trim='#ffcc51'}={}){
   return `<svg id="mu-art" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(label)}" width="600" height="840" viewBox="0 0 600 840" font-family="Arial,Helvetica,sans-serif">
     <title>${esc(label)}</title>
     <defs><pattern id="mu-dots" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.6" fill="#061833" opacity=".28"/></pattern></defs>
-    <rect width="600" height="840" fill="#fff3d8"/><rect x="13" y="13" width="574" height="814" fill="#081d38"/>
+    <rect width="600" height="840" fill="#fff3d8"/><rect x="13" y="13" width="574" height="814" fill="${ink}"/>
     ${body}
     <path d="M30 32H570V808H30Z" stroke="#fff5df" fill="none" stroke-width="2"/>
-    <g fill="#ffcc51">${[60,91,509,540].map(x=>museumStar(x,778,11)).join('')}</g>
+    <g fill="${trim}">${[60,91,509,540].map(x=>museumStar(x,778,11)).join('')}</g>
     ${museumType('THIS LEAGUE.    /    JET LAG FOOTBALL',785,17,'#fff3d8',300,368)}</svg>`;
 }
 function museumCardArt(id,f,y,rows){
   const record={w:sum(rows,r=>r.wins),l:sum(rows,r=>r.losses),rings:rows.filter(r=>r.place===1).length};
-  const color=museumColor(id),solo=rows.length===1&&y!=='all';
+  const palette=museumPalette(id),{field,trim}=palette,solo=rows.length===1&&y!=='all';
   if(rows.every(r=>r.league===rows[0].league))f=rows[0].league;
   const edition=y==='all'?'Career':y;
   const live=rows.some(r=>r.live);
@@ -179,36 +208,37 @@ function museumCardArt(id,f,y,rows){
   const detail=live?'Through Week '+Math.min(...rows.map(r=>r.through)):solo?(rows[0].teamName||'Regular season'):(record.rings?rows.filter(r=>r.place===1).map(r=>r.year+' '+labels[r.league]).join(' · '):'Best finish · #'+Math.min(...rows.map(r=>r.place)));
   const columns=[[record.t?'W–L–T':'W–L',wl(record)],[live?'Rank':solo?'Finish':'Titles',live?rows.map(r=>'#'+r.regularSeasonRank).join(' / '):solo?'#'+rows[0].place:record.rings],[solo?'Points':'Seasons',solo?fixed(rows[0].points):rows.length]];
   return museumArt(museumTeam(id)+' · '+labels[f]+' · '+edition+' trading card',`
-    <path fill="${color}" d="M32 106H568V447L32 542Z"/>
-    <path fill="#fff3d7" d="M32 360L568 242V285L32 417Z"/>
+    <path fill="${field}" d="M32 106H568V447L32 542Z"/>
+    <path fill="${trim}" d="M32 360L568 242V285L32 417Z"/>
     <path fill="url(#mu-dots)" d="M32 240L568 105V447L32 542Z"/>
     <path d="M32 526L568 431V451L32 546Z" fill="#fff4de"/>
-    <path d="M32 544L568 449" stroke="${color}" stroke-width="6"/>
+    <path d="M32 544L568 449" stroke="${trim}" stroke-width="6"/>
     ${museumType(edition+'  /  '+(f==='both'?'Both leagues':labels[f])+'  /  No. '+String(teams.findIndex(t=>t.id===id)+1).padStart(2,'0'),78,24)}
-    <g transform="translate(77 115) rotate(-9 200 150) scale(1.08)">${museumHelmet(id,color)}</g>
+    <g transform="translate(77 115) rotate(-9 200 150) scale(1.08)">${museumHelmet(id)}</g>
     <g font-style="italic">${museumType(museumTeam(id),605,84)}</g>
-    ${museumType(detail,639,24,color)}
-    <path d="M51 662H549M51 751H549M217 662V751M382 662V751" stroke="#587189" stroke-width="2"/>
-    ${columns.map(([key,v],i)=>museumType(v,705,38,'#fff4de',134+i*166,150)+museumType(key,734,18,color,134+i*166,150)).join('')}`);
+    ${museumType(detail,639,24,trim)}
+    <path d="M51 662H549M51 751H549M217 662V751M382 662V751" stroke="${trim}" stroke-opacity=".46" stroke-width="2"/>
+    ${columns.map(([key,v],i)=>museumType(v,705,38,'#fff4de',134+i*166,150)+museumType(key,734,18,trim,134+i*166,150)).join('')}`,palette);
 }
 function museumPosterArt(a,b,f,log,match){
-  const ca=museumColor(a),cb=ca===museumColor(b)?'#faf0d5':museumColor(b);
+  const ca=museumPalette(a),cb=museumPalette(b);
   const w=log.filter(g=>g.x>g.y).length,l=log.filter(g=>g.x<g.y).length;
   const sub=match?season(match)+' · Week '+match.week+' · Playoffs':'Head to head · '+(f==='both'?'Both leagues':labels[f]);
   const score=log.length?w+' – '+l+(w+l<log.length?' · '+(log.length-w-l)+' tied':''):'No regular-season meetings';
   const last=log[0];
   return museumArt(museumTeam(a)+' vs '+museumTeam(b)+' · '+sub,`
     ${museumType(sub,86,26)}
-    <path fill="${ca}" d="M32 113H568V184L32 408Z"/>
-    <path fill="${cb}" d="M32 408L568 184V479L32 628Z"/>
+    <path fill="${ca.field}" d="M32 113H568V184L32 408Z"/>
+    <path fill="${cb.field}" d="M32 408L568 184V479L32 628Z"/>
     <path fill="url(#mu-dots)" d="M32 224L568 113V386L32 541Z"/>
     <path fill="#0a1f37" d="M32 367L568 156V220L32 432Z"/>
-    <path d="M32 367L568 156M32 432L568 220M32 629L568 480" stroke="#fff2d4" stroke-width="6"/>
-    <g font-style="italic">${museumType(museumTeam(a),198,87,'#091c37',227,370)}</g>
-    <g transform="translate(32 235) rotate(-6 150 150) scale(.64)">${museumHelmet(a,ca)}</g>
-    <g transform="translate(309 217) rotate(6 125 140) scale(.64)">${museumHelmet(b,cb,true)}</g>
+    <path d="M32 367L568 156" stroke="${ca.trim}" stroke-width="7"/>
+    <path d="M32 432L568 220M32 629L568 480" stroke="${cb.trim}" stroke-width="7"/>
+    <g font-style="italic">${museumType(museumTeam(a),198,87,'#fff9ed',227,370)}</g>
+    <g transform="translate(32 235) rotate(-6 150 150) scale(.64)">${museumHelmet(a)}</g>
+    <g transform="translate(309 217) rotate(6 125 140) scale(.64)">${museumHelmet(b,true)}</g>
     <path fill="#081d38" stroke="#fff6de" stroke-width="5" d="M252 379L359 361L339 436L235 452Z"/>
-    <g font-style="italic">${museumType('VS',427,49)}${museumType(museumTeam(b),509,73,'#091c37',237,380)}</g>
+    <g font-style="italic">${museumType('VS',427,49)}${museumType(museumTeam(b),509,73,'#fff9ed',237,380)}</g>
     ${museumType('Regular season · '+(f==='both'?'Both leagues':labels[f]),641,22,'#ffcc51')}
     ${museumType(score,708,70)}
     ${museumType(last?'Latest · '+season(last)+' W'+last.week+' · '+fixed(last.x)+' – '+fixed(last.y):'No shared games archived',743,20)}`);
