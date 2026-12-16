@@ -1,0 +1,82 @@
+/* Shared section navigation */
+.navMore{position:relative}
+.navMore summary{font-weight:750;font-size:15px;color:#d0deef;padding:24px 0;cursor:pointer;list-style:none}
+.navMore summary::-webkit-details-marker{display:none}
+.navMore summary:after{content:'';display:inline-block;width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 2px 3px 8px}
+.navMore summary:hover,.navMore[open] summary,.navMore .chosen{color:var(--gold)}
+.navMore>div{position:absolute;top:92%;right:0;z-index:12;min-width:230px;background:var(--ink);box-shadow:0 14px 24px #00163436;display:grid;padding:10px 22px 14px;border-radius:0 0 12px 12px}
+.navMore a{padding:10px 0}
+.navMore a[aria-current]{box-shadow:none}
+.quickRead{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:12px;overflow:hidden;background:white;margin-top:16px}
+.quickRead a,.jumpLinks a,.nav-action{display:flex;align-items:center;justify-content:center;font-weight:750;text-decoration:none;gap:10px;font-size:15px}
+.quickRead a{padding:15px 5px;color:var(--ink)}
+.quickRead a+a{border-left:1px solid var(--line)}
+.quickRead svg{color:var(--blue);flex-shrink:0}
+.quickRead a:hover,.jumpLinks a:hover{background:#deedff}
+.jumpLinks{display:inline-flex;gap:7px;flex-wrap:wrap;margin-bottom:18px;vertical-align:top}
+.jumpLinks a,.nav-action{border-radius:8px;padding:11px 14px;background:white;border:1px solid #ccd6e1}
+.deal-title,.issue-tools,.scope{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.deal-title{justify-content:space-between;margin-bottom:10px}
+.deal-title p{margin-bottom:0}
+.history-link{display:inline-block;margin:5px 20px 12px;font-weight:700}
+.scope .tabs{margin-right:0}
+.scope-note{margin-bottom:18px}
+.issue-tools{align-items:flex-end}
+.issue-tools .tabs{margin:0 auto 0 0}
+.issue-tools select{min-width:120px}
+.nav-action{background:var(--ink);color:white;border-color:var(--ink);min-height:45px}
+.nav-action:hover{color:var(--gold)}
+#shareStatus{font-size:14px;margin-top:12px;color:var(--blue)}
+#shareStatus textarea{display:block;width:100%;font:inherit}
+.issue-grid{display:grid;grid-template-columns:1.12fr 1fr 1fr 1fr;gap:12px;margin:18px 0 14px}
+.issue-grid a{display:block;background:white;border:1px solid var(--line);border-radius:15px;padding:22px;color:var(--ink);text-decoration:none}
+.issue-grid a:hover{border-color:#4682af;box-shadow:0 5px 12px #081b340a}
+.issue-grid .kicker{display:block;margin-bottom:20px}
+.issue-grid h3{font-size:clamp(22px,2.2vw,28px);line-height:1.12}
+.issue-grid p{font-size:15px;line-height:1.45;color:var(--muted);margin-top:14px}
+.issue-grid a:first-child{background:linear-gradient(130deg,var(--ink),#174c87);color:white}
+.issue-grid a:first-child .kicker{color:var(--gold)}
+.issue-grid a:first-child p{color:#deedff}
+.edition+.edition{margin-top:44px}
+.edition blockquote{margin:15px 0;padding:18px;font-size:18px;border-left:4px solid var(--gold)}
+.rewind summary{font-weight:700;cursor:pointer;padding:16px 20px}
+.rewind p{padding:0 20px 12px}
+@media(min-width:961px) and (max-width:1130px){nav{gap:14px}nav a,.navMore summary{font-size:14px}}
+@media(max-width:960px){
+ .quickRead a{font-size:14px;gap:6px}
+ .issue-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .navMore,.navMore[open]{grid-column:1/-1}
+ .navMore summary{border-top:1px solid #385069;padding:12px 0}
+ .navMore>div{padding:0;box-shadow:none;position:static;grid-template-columns:1fr 1fr;gap:0 16px}
+ .navMore a{padding:9px 0}
+ .issue-tools .tabs{width:100%}
+ .issue-tools .tabs a{flex:1}
+}
+@media(max-width:740px){
+ .quickRead{grid-template-columns:1fr 1fr;margin-top:12px}
+ .quickRead a{padding:13px 7px}
+ .quickRead a:nth-child(3){border-left:none}
+ .quickRead a:nth-child(n+3){border-top:1px solid var(--line)}
+ .scope{gap:8px;margin-bottom:15px}
+ .scope .tabs{margin-bottom:0}
+ .issue-tools{gap:8px}
+ .issue-tools label{flex:1}
+ .issue-tools select{min-width:0;width:100%}
+ .issue-grid a{padding:15px}
+ .issue-grid h3{font-size:21px}
+ .issue-grid p{font-size:14px}
+ .issue-grid .kicker,.issue-grid p{margin-bottom:14px}
+ .jumpLinks a{padding:9px 11px;font-size:14px}
+}
+@media(max-width:490px){
+ .quickRead a{font-size:13px;gap:4px;padding:13px 3px}
+ .quickRead svg{width:16px}
+ .issue-grid{grid-template-columns:1fr;gap:9px}
+ .issue-grid h3{font-size:22px}
+ .issue-grid .kicker,.issue-grid p{margin:4px 0}
+ .edition .line a{font-size:13px}
+ .issue-tools .nav-action{width:100%}
+ .scope .tabs a{font-size:14px}
+ .deal-title{gap:6px}
+}
+@media(max-width:370px){.quickRead svg{display:none}.quickRead a,.scope .tabs a{font-size:12px}}

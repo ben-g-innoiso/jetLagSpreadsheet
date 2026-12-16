@@ -108,22 +108,22 @@ async function collect(league,teams,previous,request,players){
   validate(s,previous);
   return s;
 }
-async function refresh(){
+async function refresh(directory){
   const [teams,previous,archive]=await Promise.all(['teams','current','leagueHistory'].map(read));
   for(const [league,id] of Object.entries(ids)){
     assert.equal(archive.find(s=>s.league===league&&s.year===2026)?.sleeperLeagueId,id);
   }
-  const players=await get('players/nfl'),seasons=[];
+  const players=directory??await get('players/nfl'),seasons=[];
   for(const league of Object.keys(ids)){
     const old=previous.seasons.find(s=>s.league===league);
     seasons.push(await collect(league,teams,old,get,players));
   }
   const asOf=new Date().toLocaleDateString('sv-SE',{timeZone:'America/Denver'});
-  const json=JSON.stringify({asOf,seasons},null,2).replace(/\[\n +(\d+),\n +([^\[\]{}]*?)\n +\]/g,(_,a,b)=>'['+a+', '+b.replace(/\n +/g,' ')+']');
+  const json=JSON.stringify({...previous,asOf,seasons},null,2).replace(/\[\n +(\d+),\n +([^\[\]{}]*?)\n +\]/g,(_,a,b)=>'['+a+', '+b.replace(/\n +/g,' ')+']');
   await writeFile('data/current.json.tmp',json+'\n');
   await rename('data/current.json.tmp','data/current.json');
   console.log('Checked both leagues. Review data/current.json before committing.');
 }
 
-export {collect,validate};
+export {collect,validate,refresh,get};
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url)await refresh();

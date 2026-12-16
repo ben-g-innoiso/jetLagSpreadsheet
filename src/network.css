@@ -1,0 +1,53 @@
+.nw-filters {display:flex;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.nw-filters .tabs {margin:0 auto 0 0}
+.nw-filters label {min-width:160px}
+.nw-filters select {margin-bottom:0}
+.nw-layout {display:grid;grid-template-columns:minmax(0,1.36fr) minmax(0,1fr);gap:20px;align-items:start}
+.nw-board {background:radial-gradient(circle at 50% 48%,#143961,#071d37 84%);border-radius:16px;overflow:hidden;padding:8px}
+.nw-board p {color:#cfe3fb;text-align:center;padding:6px 10px 14px;font-size:.875rem}
+.nw-map {display:block;width:100%;max-width:580px;margin:auto}
+.nw-edge {fill:none;stroke-linecap:round}
+.nw-edge path:last-child {stroke:#80bffc;opacity:.47}
+.nw-edge.nw-faint path:last-child {opacity:.11}
+.nw-edge.nw-focus path:last-child,.nw-edge:hover path:last-child,.nw-edge:focus-visible path:last-child {stroke:var(--gold);opacity:1}
+.nw-node {text-anchor:middle;outline:none;text-decoration:none}
+.nw-node circle {fill:#163656;stroke:#85c2ff;stroke-width:2}
+.nw-node text {fill:white;font-weight:800;font-size:19px}
+.nw-node .nw-name {font-size:16px;paint-order:stroke;stroke:#102e50;stroke-width:5;stroke-linejoin:round}
+.nw-neighbor circle {stroke:var(--gold)}
+.nw-node:is(:hover,:focus-visible,.nw-active) circle {fill:var(--gold);stroke:#fff;stroke-width:3}
+.nw-node:is(:hover,:focus-visible,.nw-active) text:not(.nw-name) {fill:var(--ink)}
+.nw-node:is(:hover,:focus-visible,.nw-active) .nw-name {fill:var(--gold)}
+.nw-summary {padding:20px 22px;background:linear-gradient(115deg,#fff 32%,#fff3cc);border-bottom:1px solid var(--line)}
+.nw-summary>p:last-child {margin-top:7px;color:var(--muted);font-size:.9rem}
+.nw-summary a,.nw-links a {font-weight:700}
+.nw-list h3 {margin:20px 22px 10px}
+.nw-links {padding:0 22px 12px}
+.nw-links a {display:grid;gap:10px;grid-template-columns:1.5fr 1fr 2em;align-items:center;text-decoration:none;min-height:46px;border-top:1px solid var(--line);font-size:.92rem}
+.nw-links a[aria-current],.nw-links a:hover {background:#edf5ff}
+.nw-links a b {text-align:right;color:var(--ink)}
+.nw-links a i {display:block;height:7px;border-radius:2px;background:#e0e9f3}
+.nw-links a i i {background:#245b9e}
+.nw-links a:hover i i,.nw-links a[aria-current] i i {background:#d59a00}
+.nw-links summary,.nw-more summary {padding:12px 0;font-size:.915rem}
+@media(max-width:900px){
+  .nw-layout {grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px}
+  .nw-links {padding-inline:14px}
+  .nw-list h3 {margin-inline:14px}
+  .nw-links a {grid-template-columns:1.8fr 1fr 1.3em;font-size:.87rem}
+  .nw-filters label {min-width:0;flex:1}
+}
+@media(max-width:770px){
+  .nw-layout {grid-template-columns:1fr}
+  .nw-filters {gap:10px}
+  .nw-filters .tabs {width:100%}
+  .nw-filters .tabs a {flex:1}
+  .nw-board {padding:3px}
+  .nw-board p {font-size:.8rem}
+  .nw-links a {grid-template-columns:minmax(135px,1fr) 1fr 1.4em}
+  .nw-node .nw-name {font-size:17px}
+}
+
+/* Intersecting curves are ambiguous until one owner has been selected. */
+.nw-edge:not(.nw-focus){pointer-events:none}
+@media(max-width:560px){.nw-filters label{min-width:115px}.nw-filters label:last-child:nth-of-type(3){flex-basis:100%}}

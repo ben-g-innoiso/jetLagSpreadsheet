@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 const read=p=>readFileSync(p,'utf8');
-const data=Object.fromEntries(['teams','leagueHistory','current','archive'].map(k=>[k,JSON.parse(read(`data/${k}.json`))]));
+const data=Object.fromEntries(['teams','leagueHistory','current','archive','lineups','postseason'].map(k=>[k,JSON.parse(read(`data/${k}.json`))]));
 const node=()=>({value:'',focus(){},classList:{toggle(){}},setAttribute(){},getAttribute(){return 'false'}});
 const ids=['content','menu','nav','freshness','year','first','second','results','filterOwner','search','snapshot'];
 const nodes=Object.fromEntries(ids.map(k=>[k,node()]));
 nodes.snapshot.textContent=JSON.stringify(data);
 const ctx=vm.createContext({location:{hash:''},window:{scrollTo(){},addEventListener(){}},document:{getElementById:id=>nodes[id]},console});
-vm.runInContext(read('src/app.js'),ctx);
+for(const [,file] of read('src/index.html').matchAll(/<script src="\.\/([\w.]+)"><\/script>/g))vm.runInContext(read('src/'+file),ctx);
 const render=hash=>{
   ctx.location.hash='#'+hash;
   nodes.filterOwner.value=nodes.year.value='all';nodes.search.value='';
@@ -124,4 +124,53 @@ test('weekly results link to the correct rivalry in the selected league',()=>{
       }
     }
   }
+});
+
+test('each recap stops at the selected week and ends on the verified season record',()=>{
+  for(const raw of [...data.archive,...data.current.seasons]){
+    const s=ctx.officialScores(raw);
+    const final=data.leagueHistory.find(t=>t.league===s.league&&t.year===s.year);
+    for(let w=1;w<=s.through;w++){
+      const {board,lines}=ctx.issue(s,w);
+      assert.equal(board.length,12);
+      assert.ok(lines.length>=3);
+      assert.ok(board.every(r=>r.w+r.l+r.t===w));
+      const played=s.games.filter(g=>g[0]<=w);
+      assert.equal(board.reduce((a,b)=>a+b.pts,0),played.reduce((a,g)=>a+Math.round(g[3]*100)+Math.round(g[4]*100),0));
+      const page=render(`recaps/${s.league}/${s.year}/${w}`);
+      assert.ok(page.includes(`Standings after Week ${w}`));
+      if(w===s.through)for(const r of board){
+        const v=final.results.find(t=>t.teamId===r.id)||s.standings.find(t=>t.id===r.id);
+        assert.deepEqual([r.w,r.l],[v.wins??v.w,v.losses??v.l],`${s.year} ${s.league} ${r.id}`);
+      }
+    }
+  }
+  const season=data.archive.find(s=>s.league==='redraft'&&s.year===2024);
+  assert.equal(season.adjustments.length,6);
+  assert.ok(render('about').includes('Original'));
+});
+test('combined rivalries only add completed championship bracket games',()=>{
+  const expected=data.postseason.seasons.flatMap(s=>s.winners.filter(g=>g.winner));
+  let count=0;
+  const ids=data.teams.filter(t=>t.dynastyActive||t.redraftActive).map(t=>t.id);
+  for(const a of ids)for(const b of ids)if(a<b){
+    const po=ctx.pair(a,b,'both','playoffs');
+    const all=ctx.pair(a,b,'both','all');
+    assert.equal(all.length,ctx.pair(a,b,'both').length+po.length);
+    assert.ok(po.every(g=>g.playoff&&g.winner&&g.a===a&&g.b===b));
+    count+=po.length;
+  }
+  assert.equal(count,expected.length);
+});
+test('public deep links open their intended views, including the mobile partner filter',()=>{
+  for(const hash of ['playoffs/both/2026','lineups/both','hall/both','assets/redraft/grades/2026/bennyg',
+    'assets/dynasty/tree/873684896168816640','assets/dynasty/player/pick-2023-1-jeremy','compare/bennyg/noah/both/all']){
+    assert.ok(render(hash).includes('<h1>'),hash);
+  }
+  assert.match(render('analytics/redraft/swap/2026/bennyg~noah'),/Simulated<\/small><b>8–6/);
+  assert.match(render('analytics/redraft/swap/2026/bennyg~tom'),/Simulated<\/small><b>4–10/);
+  nodes.nwOwner=node();nodes.nwYear=node();nodes.nwPartner=node();
+  assert.match(render('network/both/all/bennyg~jaylos'),/nwPartner/);
+  nodes.nwPartner.value='noah';nodes.nwPartner.onchange();
+  assert.equal(ctx.location.hash,'network/both/all/bennyg~noah');
 });

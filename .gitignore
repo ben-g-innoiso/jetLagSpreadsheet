@@ -3,4 +3,4 @@
 *.log
 /site/
 /preview.html
-/data/current.json.tmp
+/data/*.tmp

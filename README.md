@@ -1,52 +1,45 @@
 # THIS LEAGUE.
 
-The [Jet Lag record book](https://jetlagspreadsheet.com/) covers **Rome Odunze Breakout Year?** (Dynasty) and **Jet lag so no** (Redraft). League names change over time. Use the IDs in the archive to identify each season. The current importer accepts just those two leagues.
+[Open Jet Lag Football](https://bgriff26.github.io/jetLagSpreadsheet/). The record book covers **Rome Odunze Breakout Year?** (Dynasty) and **Jet lag so no** (Redraft). The two league IDs in `scripts/refresh.mjs` identify the current Sleeper leagues even if the display names change.
 
-## Try it
+GitHub Pages serves a standalone HTML file from Ben’s fork. The build embeds the scores, charts, CSS and JavaScript. Visitors make no calls to Sleeper. Deep links use the hash, so they also work under the repository subdirectory. The Pages workflow deploys only the generated `site/` directory. This fork has no custom domain. The original root CNAME belongs to Noah and stays out of this fork’s build.
 
-Use Node 22 or later. There are no packages to install. From the repository root, run the following commands.
+## Make a change
+
+1. Start from the latest `bgriff26/jetLagSpreadsheet` main. Use a short feature branch on this fork. Keep `ben-first-commit` as the archive. It inspired the all-play analysis, scoring charts, schedule comparisons and trade network.
+2. Describe the change to Codex or work in VS Code. Edit `src/`, the snapshots in `data/` or the scripts. Use Node 22. No dependencies or API keys are required.
+3. Run the following commands from the repository root. Open `preview.html` directly or share the same file through a private review site.
 
 ```sh
 node --test tests/*.test.mjs
 node scripts/build.mjs preview.html
 ```
 
-Open `preview.html` directly for a self-contained copy with all four data files embedded. For the deployed layout and relative URLs, run these commands and visit [the local preview](http://127.0.0.1:8000/).
+4. Check both league filters, a phone layout, an owner profile and browser Back. Try a playoff pick and a schedule swap. For a local HTTP check run `node scripts/build.mjs` then `python3 -m http.server 8000 --bind 127.0.0.1 --directory site`.
+5. After review, merge the change into **Ben’s main**. Check [the Pages run](https://github.com/bgriff26/jetLagSpreadsheet/actions/workflows/deploy.yml) and the public link. To roll back, revert the offending commit on this fork and wait for the new deployment. There is no need to open a pull request against Noah’s repository.
+
+## Update the scores
+
+GitHub Actions schedules a refresh on Tuesdays at 16:17 UTC (9:17 a.m. Denver in winter and 10:17 a.m. in summer). To run early, open **Actions → Jet Lag Pages → Run workflow** on main and tick the refresh box. Leave it unchecked to rebuild from the saved data. The workflow runs the tests and build before committing any refreshed snapshots. A failed refresh leaves the last published site in place. Review the failed step for league changes, official score corrections or missing games.
+
+For a local import on a branch, run these commands. The [Sleeper API](https://docs.sleeper.com/) player directory is large. The importer loads it once for both leagues. Avoid repeated imports on the same day.
 
 ```sh
-node scripts/build.mjs
-python3 -m http.server 8000 --bind 127.0.0.1 --directory site
-```
-
-## Work together
-
-1. Check the latest upstream main and sync the fork before starting a feature. Keep the old `ben-first-commit` branch as the original archive.
-2. Create a small branch in Ben's fork. Describe one change in Codex and use VS Code for manual edits if you like.
-3. Run the tests and build a preview. On desktop and a phone, check the standings, both league filters, an owner page and a comparison link such as `#compare/bennyg/noah/redraft`. Verify that filters change the numbers and that Back works.
-4. After Ben reviews the preview, open a pull request to Noah's main with a summary and test results. A merge to Noah's main triggers the existing GitHub Pages deployment. Verify the live link after deployment. Revert that pull request if necessary.
-
-Keep the custom domain on Noah's production repo. A fork preview should use its own github.io address, leave the custom domain unset, and exclude the production CNAME. All in-app paths work below a project subdirectory.
-
-## Data and refreshes
-
-- `data/teams.json` and `data/leagueHistory.json` are the curated sources. Empty results represent unfinished seasons. Add confirmed placements and Finals MVPs by hand after the playoffs.
-- `data/archive.json` contains the 2022–25 Dynasty and 2023–25 Redraft weekly scores, trades and picks recovered from [the December 2025 branch](https://github.com/bgriff26/jetLagSpreadsheet/tree/90d3331de79bc823ced8e7a26a6a7a7f7e6fa62c/src/data).
-- `data/current.json` contains a separate 2026 snapshot. Regular-season standings are independent of playoff placements. Initial data came from the two connected Sleeper leagues via Flaim on December 15, 2026. Both drafts are complete.
-- Each weekly game holds week, two owner keys and the two scores. Draft picks hold overall pick, round, selecting owner, player name and position. Each trade groups received assets by owner. Pick arrays hold year, round and original owner. The original import stored the pick of origin under `fromTeamId`. New imports read Sleeper’s `roster_id` for origin, `previous_owner_id` for sender and `owner_id` for recipient.
-
-For a manual update, run this on a new branch after weekly scoring settles. The player directory is large, so run it at most once per day.
-
-```sh
-node scripts/refresh.mjs
+node scripts/update.mjs
 node --test tests/*.test.mjs
 node scripts/build.mjs preview.html
 git diff --stat
 ```
 
-The [Sleeper API](https://docs.sleeper.com/) is used only by the refresh script. It validates league IDs, owner assignments, full weeks, matchups, wins, losses, ties, points for and against, existing trades and completed drafts before replacing the snapshot. A failed import leaves the last working file intact. Check any commissioner scoring overrides before changing an expected total. Review the diff before publishing. No periodic job runs from this branch.
+## What the numbers mean
 
-At rollover, freeze the completed weekly data in the archive, add the next two season IDs to the history and update the importer, draft baseline and tests. Confirm the new league names and owner mappings. Keep both final tables separate.
+- `data/teams.json` maps league members. The public page omits Sleeper account IDs. `data/leagueHistory.json` holds completed seasons starting in 2015, team names and confirmed Finals MVPs. Empty final tables stay out of career rankings.
+- `data/archive.json` contains weekly scores, trades and picks from 2022–25 Dynasty and 2023–25 Redraft. `data/current.json` holds 2026. The recaps use only games through the selected week. Optional commissioner notes can go in the top-level `notes` array of current.json with fields `league`, `year`, `week`, `text` and `author`.
+- Each game stores week, both owners and both scores. Six verified 2024 Redraft commissioner adjustments are stored separately from the original starter scores. Two changed game outcomes. Noah’s 2023 Redraft weekly scores total one point more than his official season total. Both sources are preserved.
+- `data/postseason.json` uses actual championship and consolation brackets. The simulator changes only on-screen picks. Combined rivalry records add completed championship-bracket games. The weekly record book covers the regular season.
+- `data/lineups.json` contains starter and optimized totals plus draft-season production. Historical reserve and taxi designations are incomplete, so the model measures full-roster potential. Draft grades use same-position peers and require enough scored weeks. They exclude future dynasty value.
+- Each draft pick stores overall pick, round, selecting owner, name, position and original slot owner. Traded pick arrays store year, round and original owner. Two ownership gaps in the Dynasty archive are labeled in the trade trees.
 
-## Known historical discrepancy
+## Season rollover
 
-The saved 2024 Redraft weekly scores yield different win totals for David, Noah and Jeremy than the original standings. Review Weeks 3 and 11 and any commissioner adjustments before editing the data. Owner careers use the curated final archive. Comparisons, records and schedule luck use the saved weekly results. The app labels affected views.
+After the playoffs, confirm placements and Finals MVPs in the history file. Freeze both completed regular seasons in the archive before replacing the current data. Add the new league IDs and owner mappings, verify draft slots and playoff rules, and update the importer and season-specific tests together. Review any change to settled games before publishing. The weekly job never invents a final table or switches leagues on its own.

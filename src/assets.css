@@ -1,0 +1,68 @@
+.ax-page{overflow-wrap:anywhere}
+.ax-page summary{cursor:pointer;font-weight:700}
+.ax-link{font-weight:600;text-decoration:none}
+.ax-tree-link{font-size:14px;font-weight:700;letter-spacing:0;text-transform:none}
+.ax-choice label,.ax-history label{display:block;width:100%}
+.ax-choice{max-width:640px}
+.ax-page select{max-width:100%;text-overflow:ellipsis}
+.ax-two,.ax-classes,.ax-history{display:grid;gap:20px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.ax-two{max-width:640px}
+.ax-hero{background:radial-gradient(ellipse at top right,#20558a,transparent 62%),var(--ink);color:white;border-radius:16px;padding:24px;margin:14px 0 18px}
+.ax-hero .kicker,.ax-hero h2 span{color:var(--gold)}
+.ax-hero p:last-child{color:#d6e5f9;font-size:15px;margin-top:9px}
+.ax-page .box h3{padding:18px 20px;border-bottom:1px solid var(--line)}
+.ax-tree{align-items:start;margin-bottom:14px}
+.ax-tree ul{list-style:none;padding:14px 18px}
+.ax-tree li+li{margin-top:10px}
+.ax-tree ul ul{padding:4px 0 6px 18px;border-left:2px solid #afc5db;margin-left:6px}
+.ax-tree ul ul li{position:relative}
+.ax-tree ul ul li:before{content:'';position:absolute;left:-18px;top:19px;width:18px;border-top:2px solid #afc5db}
+.ax-tree summary{font-size:.9rem;color:var(--blue);padding:7px 0}
+.ax-node{background:var(--paper);border-left:4px solid #7599bd;border-radius:7px;padding:12px}
+.ax-tree section>ul>li>.ax-node{background:#fff9e5;border-left-color:var(--gold)}
+.ax-node>.ax-link{font-weight:800}
+.ax-node .ax-tree-link{font-size:13px}
+.ax-page .ax-method{margin-top:12px}
+.ax-method summary{padding:14px 18px}
+.ax-method p{font-size:15px;margin:0 18px 14px}
+.ax-classes{grid-template-columns:minmax(290px,2fr) minmax(335px,3fr)}
+.ax-owners a,.ax-pick summary{display:grid;align-items:center;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;text-decoration:none;padding:12px 18px}
+.ax-owners a+a,.ax-pick+.ax-pick{border-top:1px solid var(--line)}
+.ax-owners a:hover,.ax-pick summary:hover{background:var(--paper)}
+.ax-owners a[aria-current],.ax-pick[open] summary{background:#fff9e5;box-shadow:inset 4px 0 var(--gold)}
+.ax-pick summary{grid-template-columns:40px minmax(0,1fr) auto 16px;list-style:none}
+.ax-pick summary::-webkit-details-marker{display:none}
+.ax-pick summary:after{content:'+';color:var(--blue);font-size:20px}
+.ax-pick[open] summary:after{content:'−'}
+.ax-pick summary div:last-of-type{text-align:right}
+.ax-classes .ax-grade{display:grid;place-items:center;font-size:18px;color:var(--muted);background:var(--paper);font-weight:850;height:36px;width:36px;border-radius:10px}
+.ax-classes .ax-A{background:#d6f3e6;color:#08553d}
+.ax-classes .ax-B{background:var(--light);color:var(--blue)}
+.ax-classes .ax-D,.ax-classes .ax-F{background:#ffe2df;color:#962c25}
+.ax-detail{background:#f7fafe;padding:14px 18px;font-size:.93rem}
+.ax-detail ul{margin-top:8px;padding-left:20px}
+.ax-history{margin-top:6px}
+.ax-events ol{list-style:none}
+.ax-events li,.ax-events .fine{padding:18px 20px}
+.ax-events li+li,.ax-events .fine{border-top:1px solid var(--line)}
+.ax-page .ax-events li h3,.ax-page .ax-production h3{padding:0;border:none;font-size:18px;margin-bottom:4px}
+#axMatches{max-height:250px;overflow:auto}
+#axMatches .ax-link{display:inline-block;background:white;border:1px solid var(--line);border-radius:8px;margin:4px;padding:8px 10px;font-size:14px}
+.ax-production{padding:16px;margin-top:12px}
+.ax-chart{display:flex;gap:3px;align-items:end;margin:16px 0 8px;background:linear-gradient(transparent 49%,var(--line) 49% 50%,transparent 50%)}
+.ax-chart div{flex:1;min-width:0;text-align:center}
+.ax-chart i{display:block;margin:4px auto;background:var(--blue);border-radius:4px 4px 0 0;max-width:24px}
+.ax-chart small{font-size:12px}
+@media(max-width:760px){
+ .ax-history,.ax-classes,.ax-tree{grid-template-columns:minmax(0,1fr)}
+ .ax-two{gap:8px}
+ .ax-tabs .tabs a{font-size:.85rem;flex:auto}
+ .ax-tree ul{padding:12px}
+ .ax-tree ul ul{padding-left:10px;margin-left:3px}
+ .ax-tree ul ul li:before{width:10px;left:-10px}
+ .ax-owners a,.ax-pick summary{gap:7px;padding:11px 10px;font-size:.9rem}
+ .ax-owners{max-height:310px;overflow:auto}
+ .ax-production{padding:12px}
+ .ax-hero{padding:18px}
+ .ax-chart small{font-size:10px}
+}

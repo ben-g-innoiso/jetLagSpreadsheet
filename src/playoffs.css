@@ -1,0 +1,100 @@
+.po-controls,.po-top,.po-side,.po-game,.po-round-head,.po-foot,.po-rival,.po-history h3,.po-foot strong{display:flex;align-items:center;gap:9px}
+.po-controls,.po-top,.po-round-head,.po-foot,.po-game{justify-content:space-between}
+.po-controls{flex-wrap:wrap;gap:12px;margin-bottom:16px}
+.po-controls .tabs{margin:0}
+.po-controls label{display:flex;align-items:center;gap:12px;margin-left:auto}
+.po-controls select{margin:0}
+.po-hint{font-weight:650;font-size:.94rem;margin-bottom:4px}
+.po .po-help{margin-bottom:18px}
+.po-bracket{--po-gap:clamp(20px,2.8vw,42px);margin:0 0 22px;background:linear-gradient(165deg,#fff,#e6edf7)}
+.po-top{padding:19px 2.25%;background:white;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.po-top h2{font-size:clamp(1.35rem,2.2vw,1.75rem);margin-top:5px}
+.po-top>div:last-child{font-size:.9rem;text-align:right}
+.po-caveat{background:#fff4cf;color:#5f4400;padding:10px 2.25%;font-size:.9rem}
+.po-grid,.po-extra>div,.po-history,.po-history-grid{display:grid;gap:var(--po-gap);grid-template-columns:repeat(var(--po-rounds,2),minmax(0,1fr))}
+.po-grid{padding:22px 2.25% 18px}
+.po-round,.po-stack{display:flex;flex-direction:column;gap:14px}
+.po-round-head h3{font-size:1.12rem;letter-spacing:-.025em}
+.po-stack{flex:1;justify-content:center}
+.po-card{position:relative;background:white;border-radius:12px;border:1px solid #cbd6e3;box-shadow:0 3px 7px #0a213907}
+.po-round:not(:last-child) .po-card:after{position:absolute;content:"";height:2px;background:#abc1d9;top:50%;left:100%;width:var(--po-gap)}
+.po-round:nth-last-child(2) .po-stack:has(>:nth-child(2)){position:relative}
+.po-round:nth-last-child(2) .po-stack:has(>:nth-child(2)):before{content:"";position:absolute;left:calc(100% + var(--po-gap)/2 - 1px);top:calc(25% - 4px);bottom:calc(25% - 4px);width:2px;background:#abc1d9}
+.po-round:nth-last-child(2) .po-stack:has(>:nth-child(2)) .po-card:after{width:calc(var(--po-gap)/2 + 1px)}
+.po-round:last-child .po-stack:has(>:only-child) .po-card:before{content:"";position:absolute;top:50%;right:100%;height:2px;width:calc(var(--po-gap)/2 + 1px);background:#abc1d9}
+.po-game{color:var(--muted);background:#f4f7fa;line-height:1.2;padding:9px 14px;font:700 12px/1.35 ui-monospace,Menlo,monospace;border-radius:11px 11px 0 0}
+.po-final{border-color:#153763}
+.po-final .po-game{background:var(--ink);color:white}
+.po-final .po-game b{color:var(--gold)}
+.po-side{padding:8px 14px;width:100%;min-height:43px;border:none;border-top:1px solid #e4eaf2;font-size:.95rem;font-weight:650;text-align:left;background:white;color:var(--ink)}
+.po-side:last-child{border-radius:0 0 11px 11px}
+.po-side b{margin-left:auto}
+.po-side.po-picked{background:#fff4c8}
+.po-rank{color:var(--muted);font-size:.8rem;width:24px}
+.po-mark{color:#365779;min-width:16px;text-align:right;font-weight:900}
+.po-await{color:var(--muted);font-weight:450}
+button.po-side:hover{background:#e6f1ff}
+button.po-side:focus-visible{outline-offset:-3px}
+.po-rival{justify-content:center;padding:8px;color:var(--blue);border-top:1px solid #ebf0f6;font-size:.84rem;font-weight:700;text-decoration:none}
+.po-card:has(.po-await){padding-bottom:37px}
+.po-foot:not(:has(strong:empty)){padding:0 2.25% 16px}
+.po-foot svg,.po-history svg{color:#825500;fill:var(--gold)}
+.po-foot button{background:white;border:1px solid #b8c8dc;border-radius:7px;color:var(--blue);font-weight:650;padding:9px 14px;font-size:.875rem;white-space:nowrap}
+.po-extra{background:#fff9;border-top:1px solid var(--line)}
+.po-extra summary,.po-extra>div{padding:14px 2.25%}
+.po-extra summary{font-size:.9rem}
+.po-extra>div{padding-top:0}
+.po-history{padding:22px 4%;align-items:center}
+.po-history h3{font-size:1.8rem;margin-bottom:6px}
+.po-history small{margin-top:8px}
+.po-history .po-rival{justify-content:start;padding-inline:0}
+.po-history ol{padding-left:26px}
+.po-history li{padding:6px 0;border-bottom:1px solid var(--line)}
+.po-history li small{display:inline;float:right;margin:0}
+.po-history-grid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start;gap:18px}
+.po-history-grid h3{padding:20px}
+.po-upsets h3{padding-bottom:5px}
+.po-upsets summary,.po-upsets p,.po-stats>small{padding:16px 20px}
+.po-upsets>small{margin:0 20px 14px}
+.po-upsets a small{margin-bottom:4px}
+.po-stats :is(td,th){padding:10px clamp(5px,1vw,14px)}
+.po-stats td:first-child,.po-stats th:first-child{padding-left:18px}
+.po-stats td:last-child,.po-stats th:last-child{padding-right:18px}
+@media(max-width:1050px){
+  .po-history-grid{grid-template-columns:minmax(0,1fr)}
+  .po-controls .tabs a{padding:10px 15px}
+  .po-side,.po-game{padding-inline:10px;gap:6px}
+}
+@media(max-width:800px){
+  .po-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+  .po-controls .tabs{width:100%}
+  .po-controls .tabs a{padding-inline:4px;flex:1}
+  .po-controls .tabs:nth-child(2){grid-row:2;grid-column:1/-1}
+  .po-grid,.po-history,.po-extra>div{grid-template-columns:minmax(0,1fr)}
+  .po-grid,.po-top,.po-caveat,.po-foot,.po-extra summary,.po-extra>div{padding-inline:14px}
+  .po-round{gap:10px}
+  .po-stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .po-stack>.po-card:only-child{grid-column:1/-1}
+  .po-bracket .po-stack:before,.po-bracket .po-card:before,.po-bracket .po-card:after{display:none}
+  .po-top>div:last-child{display:flex;align-items:center;gap:9px;flex-wrap:wrap;text-align:left;font-size:.83rem}
+  .po-card:has(.po-await){padding-bottom:0}
+  .po-side{min-height:44px}
+  .po-card .po-rival{padding-block:10px}
+}
+@media(max-width:560px){
+  .po-controls label{font-size:0;gap:0}
+  .po-controls select{padding-left:8px;padding-right:29px;background-position:right 14px center,right 8px center}
+  .po-controls .tabs a{font-size:.875rem;padding-inline:2px}
+  .po-stack{grid-template-columns:minmax(0,1fr)}
+  .po-caveat,.po-hint{font-size:.875rem}
+  .po-stats :is(th,td){padding-inline:4px;font-size:.8rem}
+  .po-stats th{font-size:.75rem;text-transform:none}
+  .po-stats :is(th,td):first-child{padding-left:8px;white-space:normal}
+  .po-stats :is(th,td):last-child{padding-right:7px}
+  .po-foot{font-size:.9rem}
+}
+@media(max-width:380px){
+  .po-controls .tabs a{font-size:.8rem}
+  .po-stats :is(td,th){font-size:.75rem;padding-inline:2px}
+}
+.po-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
