@@ -192,24 +192,28 @@ function home(f='both',week){
   const lastWeek=Math.min(...show.map(s=>s.through));
   const number=Number.isInteger(week)&&week>=1&&week<=lastWeek?week:lastWeek;
   const champs=formats.filter(l=>f==='both'||f===l).map(l=>completed.find(s=>s.league===l)).filter(Boolean);
-  return frontPage(f)+`<div id="ds-home">${deskHome(f)}</div>
-    <div class="quickRead"><a href="#playoffs/${f}/${year}">${icon('trophy')} Playoff Central</a>
-      <a id="recapLink" href="#recaps/${f}/${year}/${number}">${icon('clock')} Week ${number} recap</a>
-      <a href="#club/${f}/picks">${icon('medal')} Pick ’em</a>
-      <a href="#office/${f}">${icon('flip')} Front office</a></div>
-    <div class="sectionbar"><div><h2>${year} standings</h2><p class="fine">Through Week ${lastWeek} · Updated ${day(current.asOf)}</p></div>
-    ${formatTabs('home',f,'/'+number)}</div>
+  return `<div id="ds-home">${deskHome(f)}</div>
+    ${frontPage(f)}
+    <div class="sectionbar home-tools"><div><h2>League desk</h2><p class="fine">Updated ${day(current.asOf)}</p></div>
+      ${formatTabs('home',f,week?'/'+number:'')}</div>
+    <details class="home-fold box" id="home-standings"><summary>${year} standings <small>Through Week ${lastWeek}</small></summary>
     <div class="split ranks">${show.map(s=>`<section id="rank-${s.league}" class="box standings">${standings(s)}</section>`).join('')}</div>
-    <p class="tableNote">PF = points for &nbsp; · &nbsp; PA = points against &nbsp; · &nbsp; Last five games run from oldest to newest.</p>
-    <div class="sectionbar"><div><h2>Weekly scores</h2><p class="fine">Select a game to open Matchup Center. <a id="homeBox" href="#box/${f}/${year}/${number}">See box scores →</a></p></div>
+    <p class="tableNote">PF = points for &nbsp; · &nbsp; PA = points against &nbsp; · &nbsp; Last five games run from oldest to newest.</p></details>
+    <details class="home-fold box" id="home-scores"${week===number?' open':''}><summary>Weekly scores <small id="week-label">Week ${number}</small></summary>
+    <div class="sectionbar"><div><a id="recapLink" href="#recaps/${f}/${year}/${number}">Week ${number} recap</a> · <a id="homeBox" href="#box/${f}/${year}/${number}">Box scores →</a></div>
     ${choose('Week','week',Array.from({length:lastWeek},(_,i)=>[lastWeek-i,'Week '+(lastWeek-i)]),number)}</div>
     <div id="slates">${show.map(s=>weekly(s,number)).join('')}</div>
-    ${deskExplore(f)}
+    </details>
+    <details class="home-fold box" id="home-honors"><summary>Champions &amp; league honors</summary>
     ${section('Reigning champions','history/'+f,'Season history')}<div class="split">${champs.map(s=>{
       const r=s.results.find(r=>r.place===1);
       return `<div class="box champion">${icon('trophy')}${kicker(season(s))}<h2>${owner(r.teamId,s.league)}</h2><p>${esc(r.teamName)}</p><small>Finals MVP · ${esc(r.finalsMVP)}</small></div>`;
     }).join('')}</div>
-    ${section('League honors','owners/'+f,'All owners')}${awards(f)}`;
+    ${section('League honors','owners/'+f,'All owners')}${awards(f)}</details>
+    <details class="home-fold box" id="home-explore"><summary>More to explore</summary>
+      <div class="jumpLinks"><a href="#club/${f}/picks">Pick ’em</a><a href="#office/${f}">Front office</a>
+      <a href="#owners/${f}">Owners</a><a href="#records/${f}">Records</a></div>
+      ${deskExplore(f)}</details>`;
 }
 
 function bindHome(f){
@@ -219,7 +223,8 @@ function bindHome(f){
     const n=Number(weekSelect.value);
     $('homeBox').href=`#box/${f}/${year}/${n}`;
     $('recapLink').href=`#recaps/${f}/${year}/${n}`;
-    $('recapLink').innerHTML=icon('clock')+' Week '+n+' recap';
+    $('recapLink').textContent='Week '+n+' recap';
+    $('week-label').textContent='Week '+n;
     $('slates').innerHTML=current.seasons.filter(s=>inFormat(s,f)).map(s=>weekly(s,n)).join('');
     window.history.replaceState(null,'',`#home/${f}/${n}`);
     document.querySelectorAll('.sectionbar .tabs a').forEach(el=>{el.hash=el.hash.split('/').slice(0,2).join('/')+'/'+n;});
@@ -385,11 +390,14 @@ function navigation(page,f){
   const activePage=page==='team'?'owners':page;
   const link=k=>`<a href="#${k}${k==='about'?'':'/'+f}"${k===activePage?' aria-current="page"':''}>${esc(k==='match'?'Matchups':pages[k])}</a>`;
   const extras=(k,items)=>items.map(([path,title])=>`<a href="#${k}/${f}/${path}">${title}</a>`).join('');
+  const topic=(title,links)=>`<details name="nav-topic"><summary>${title}</summary><div>${links}</div></details>`;
   return main.map(link).join('')+`<details class="navMore"><summary${main.includes(activePage)?'':' class="chosen"'}>More</summary>
-    <div><div><b>Game day</b>${['preview','double','box','race','rewind'].map(link).join('')}${extras('club',[['picks','Pick ’em'],['belt','Traveling belt'],['survival','Survival'],['awards','Awards']])}</div>
-    <div><b>Stats &amp; charts</b>${['charts','compare','lineups','players'].map(link).join('')}${extras('charts',[['schedule','Schedule grid'],['career','Career trends'],['activity','Activity']])}<a href="#analytics/${f}/swap">Swap schedules</a>${link('about')}</div>
-    <div><b>Roster moves</b>${['offseason','office','draft','trades','network'].map(link).join('')}${extras('assets',[['grades','Draft grades'],['tree','Trade trees'],['player','Player history']])}<a href="#offseason/redraft/board">Redraft board</a></div>
-    <div><b>League history</b>${['wrapped','legends','history','records','hall'].map(link).join('')}${extras('museum',[['yearbook','Yearbooks'],['cards','Owner cards'],['posters','Rivalry posters'],['trophies','Trophy case'],['names','Team names'],['timeline','Timeline'],['trivia','Trivia']])}</div></div></details>`;
+    <div>
+      ${topic('Game day',['preview','double','box','race','rewind'].map(link).join('')+extras('club',[['picks','Pick ’em'],['belt','Traveling belt'],['survival','Survival'],['awards','Awards']]))}
+      ${topic('Stats &amp; charts',['charts','compare','lineups','players'].map(link).join('')+extras('charts',[['schedule','Schedule grid'],['career','Career trends'],['activity','Activity']])+`<a href="#analytics/${f}/swap">Swap schedules</a>`+link('about'))}
+      ${topic('Roster moves',['offseason','office','draft','trades','network'].map(link).join('')+extras('assets',[['grades','Draft grades'],['tree','Trade trees'],['player','Player history']])+'<a href="#offseason/redraft/board">Redraft board</a>')}
+      ${topic('League history',['wrapped','legends','history','records','hall'].map(link).join('')+extras('museum',[['yearbook','Yearbooks'],['cards','Owner cards'],['posters','Rivalry posters'],['trophies','Trophy case'],['names','Team names'],['timeline','Timeline'],['trivia','Trivia']]))}
+    </div></details>`;
 }
 function route(){
   const [raw,x,y,z,q]=location.hash.slice(1).split('/');
@@ -425,6 +433,8 @@ function route(){
     network:()=>networkView(f,y,z),lineups:()=>lineupView(f,y)
   };
   menu(false);
+  const openFolds=page==='home'&&$('ds-home')&&document.querySelectorAll
+    ?Array.from(document.querySelectorAll('.home-fold[open]'),el=>el.id).filter(Boolean):[];
   $('nav').innerHTML=navigation(page,f);
   $('content').innerHTML=content[page]();
   document.title=(page==='team'?(owners[x]?.owner||'Owners'):pages[page]||'Players & picks')+' · THIS LEAGUE.';
@@ -444,7 +454,10 @@ function route(){
   if(page==='club')bindClub(f,y,z,q);
   if(page==='museum')bindMuseum(f,y,z,q);
   if(page==='preview')bindPreview(f,y,z,q);
-  if(page==='home')bindHome(f);
+  if(page==='home'){
+    for(const id of openFolds)$(id).open=true;
+    bindHome(f);
+  }
   if(page==='compare'){
     bindDeskCompare(a,b,f);
     const run=()=>{location.hash=`compare/${$('first').value}/${$('second').value}/${f}/${scope}`;};
@@ -484,7 +497,11 @@ async function boot(){
     document.addEventListener('keydown',e=>{
       if(e.key!=='Escape')return;
       const more=document.querySelector('.navMore');
-      if(more?.open){more.open=false;more.querySelector('summary').focus();}
+      if(more?.open){
+        const panel=more.querySelector('details[open]')||more;
+        panel.open=false;
+        panel.querySelector('summary').focus();
+      }
       else if($('menu').getAttribute('aria-expanded')==='true'){menu(false);$('menu').focus();}
     });
   }

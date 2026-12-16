@@ -342,3 +342,32 @@ test('career radar rewards better finishes and paired scoring charts use shared 
   }
   assert.doesNotMatch(render('compare/fuzzy/tom/both'),/ds-chart-year/);
 });
+
+test('first visit offers an owner before the cover and My week never assumes a team',()=>{
+  const home=render('home');
+  assert.ok(home.indexOf('id="ds-team"')>0 && home.indexOf('id="ds-team"')<home.indexOf('class="hero'));
+  assert.equal((home.match(/class="home-fold/g)||[]).length,4);
+  assert.match(render('home/both/3'),/id="home-scores" open/);
+  const menu=nodes.nav.innerHTML;
+  assert.equal((menu.match(/name="nav-topic"/g)||[]).length,4);
+  assert.equal((menu.match(/<a href=/g)||[]).length,46);
+  const first=render('cross/both/2026/15');
+  assert.match(first,/Choose your team/);
+  assert.doesNotMatch(first,/value="bennyg" selected|class="cr-head"/);
+  assert.match(render('cross/both/2026/14/jeremy'),/value="jeremy" selected/);
+  assert.match(render('cross/both/2026/14/missing'),/Choose your team/);
+});
+
+test('opening-round home shows the confirmed field in both and single league views',()=>{
+  if(ctx.recapState('both',2026).w!==14)return;
+  for(const format of ['both','dynasty','redraft']){
+    const home=render('home/'+format);
+    const links=[...home.matchAll(/class="wk-fixture" href="([^"]+)"/g)].map(m=>m[1]);
+    const expected=data.postseason.seasons.filter(s=>s.year===2026&&(format==='both'||s.league===format))
+      .flatMap(s=>s.winners.filter(g=>g.week===15).map(g=>'#match/'+s.league+'/2026/15/'+g.a));
+    assert.deepEqual(links.sort(),expected.sort());
+    assert.equal(home.includes('17.74 points ahead of Noah'),format!=='redraft');
+    assert.equal(home.includes('25.18 points ahead of Benny G'),format!=='dynasty');
+    assert.match(home,/top five/i);
+  }
+});

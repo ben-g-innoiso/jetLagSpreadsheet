@@ -119,3 +119,7 @@
   .cr-grid>b:has(a),.cr-grid>b:first-child {position:sticky;left:0;background:#fff;min-height:32px;line-height:32px}
   .cr-grid>b.cr-current {background:#fff0d7}
 }
+
+.cr-pick-team{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));gap:1px;background:var(--line)}
+.cr-pick-team a{background:white;display:block;text-decoration:none;font-weight:700;text-align:center;padding:18px 10px}
+.cr-pick-team a:hover,.cr-pick-team a:focus-visible{background:#deedff;outline-offset:-3px}

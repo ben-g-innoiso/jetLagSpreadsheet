@@ -1,7 +1,10 @@
 /* League desk, the team picker and the two-game replay */
-@media(min-width:961px){.navMore>div{grid-template-columns:repeat(4,minmax(0,1fr));width:min(810px,91vw)}}
+
 .ds-start,.ds-band,.ds-top,.ds-tools,#ds-choose>div,.ds-links{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.ds-start,.ds-personal{margin:16px 0}
+.ds-start,.ds-personal{margin:0 0 16px}
+.ds-start select{width:auto;background-color:var(--ink);color:white;border:0;border-radius:8px;font-weight:700;font-size:16px;min-height:44px;padding:9px 36px 9px 12px;margin:0;max-width:100%;color-scheme:dark}
+.ds-start>div{flex:1;min-width:170px}
+.ds-start b{font-size:18px}
 .ds-start,.ds-band{padding:14px 22px;justify-content:space-between}
 .ds-start{background:#e2ecf7;border-left:5px solid var(--blue);border-radius:4px 12px 12px 4px}
 .ds-start small{font-size:14px}
@@ -93,8 +96,11 @@
 }
 @media(max-width:560px){
  .ds-start,.ds-band,.ds-clubs>*,.ds-links{padding:14px 16px}
- .ds-start{margin:11px 0}
- .ds-start #ds-choose summary{margin:0}
+ .ds-start{margin:0 0 11px;gap:6px;padding:10px 12px}
+ .ds-start>div{min-width:0}
+ .ds-start small{display:none}
+ .ds-start b{font-size:15px}
+ .ds-start select{padding:8px 32px 8px 10px;font-size:16px}
  .ds-band svg{width:55px;height:45px}
  .ds-band h2 span{display:none}
  .ds-tools{gap:9px;width:100%}

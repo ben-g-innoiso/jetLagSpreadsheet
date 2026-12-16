@@ -338,18 +338,23 @@ function crossState(y,w,id){
   const years=yearOptions('both').filter(([n])=>snapshots.some(s=>s.year===n&&s.through));
   const sheet=crossSheet(years.some(([n])=>n===+y)?+y:years[0]?.[0],w);
   if(!sheet?.people.length)return;
-  const r=sheet.people.find(p=>p.id===id)||sheet.people.find(p=>p.id==='bennyg')||sheet.people[0];
+  const r=sheet.people.find(p=>p.id===id);
   return {years,sheet,r};
 }
 function crossView(f,y,w,id){
   const state=crossState(y,w,id);
   if(!state)return title('Jet Lag Football','My week')+empty('No regular-season scores available yet.');
   const {years,sheet,r}=state,{people,last,week}=sheet;
-  const combined=r.teams.length===2;
   const who=people.map(t=>[t.id,owners[t.id]?.owner||t.id]);
   const done=typeof recapState==='function'?recapState('both',sheet.y).last:last;
   const limit=typeof wkOwnerPost==='function'&&done>=14?Math.min(17,done+1):done;
   const n=Number.isInteger(+w)&&+w>=1&&+w<=limit?+w:done;
+  if(!r){
+    return `<section class="cr-page">${title(sheet.y+' · Week '+n,'My week','Choose your team to see your scores and matchups.')}
+      <div class="cr-pick-team box">${who.map(([key,label])=>`<a href="${crossPath(sheet.y,n,key)}">${esc(label)}</a>`).join('')}</div>
+      <p class="tableNote">Want to skip this step next time? Save your team on <a href="#home">Home</a>.</p></section>`;
+  }
+  const combined=r.teams.length===2;
   if(n>14)return wkOwnerPost(state,n,done);
   const weeks=Array.from({length:limit},(_,i)=>[limit-i,'Week '+(limit-i)+(limit-i>done?' preview':'')]);
   const outcome=combined?({'2':'A sweep','1':'A split','0':'Two losses',T:'A tie on the board'})[r.series[week-1]]:labels[r.teams[0].s.league];
@@ -370,10 +375,13 @@ function bindCross(f,y,w,id){
   const who=$('cr-owner'),season=$('cr-year'),week=$('cr-week');
   if(!who||!season||!week)return;
   const state=crossState(y,w,id);
-  if(!state)return;
+  if(!state?.r)return;
   who.onchange=season.onchange=week.onchange=()=>{
     const next=crossState(season.value,week.value,who.value);
-    if(next)location.hash=crossPath(next.sheet.y,+week.value>14?week.value:next.sheet.week,next.r.id);
+    if(next){
+      const n=+week.value>14?week.value:next.sheet.week;
+      location.hash=next.r?crossPath(next.sheet.y,n,next.r.id):`#cross/both/${next.sheet.y}/${n}/choose`;
+    }
   };
   bindDoubleReplay(state.sheet.y,state.sheet.week,state.r.id);
 }

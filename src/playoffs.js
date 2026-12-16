@@ -135,20 +135,37 @@ function poArchive(s,history,side){
     <small>Round-by-round results are unavailable for this bracket.</small></div>
     <ol>${finishers.map(r=>`<li value="${r.place}">${owner(r.teamId,s.league)} <small>Regular season #${r.regularSeasonRank}</small></li>`).join('')}</ol></div>`;
 }
+// Explain only a points berth that agrees with a real opening-round matchup.
+function poBerth(s){
+  if(!s?.winners?.length)return null;
+  const season=current.seasons.find(t=>t.year===s.year&&t.league===s.league);
+  if(!season||season.through!==14)return null;
+  const [winner,next]=season.standings.filter(r=>r.rank>5).sort((a,b)=>b.pf-a.pf||a.rank-b.rank);
+  if(!next||!s.winners.some(g=>g.round===1&&g.a&&g.b&&[g.a,g.b].includes(winner.id)))return null;
+  const gap=Math.round(winner.pf*100)-Math.round(next.pf*100);
+  const text=gap?`${name(winner.id)} earned the sixth spot, ${fixed(gap/100)} points ahead of ${name(next.id)}.`
+    :`${name(winner.id)} tied ${name(next.id)} on points and earned the sixth spot on regular-season rank.`;
+  return {winner,text};
+}
 function poBracket({s,history,mock,games,side}){
   const source=mock?'Projection':games.length?'Sleeper bracket':'Archive';
   const type=s.toilet&&side==='losers'?' · Toilet bowl':'';
   const date=games.length&&!mock&&postseason?.asOf?day(postseason.asOf):'';
   const notes=[];
+  const berth=poBerth(s);
   if(mock)notes.push('Sample six-team bracket from regular-season ranks. Official matchups may differ.');
   if(type)notes.push('The lower score advances in this bracket. Checkmarks identify the losing team.');
   for(const g of games){
     for(const [before,after] of [[g.originalA,g.a],[g.originalB,g.b]]){
+      // Sleeper records this same exchange on both sides of the bracket.
+      if(berth&&g.round===1&&(side==='winners'?after:before)===berth.winner.id&&
+        poRank(s,side==='winners'?before:after)===6)continue;
       if(before&&after&&before!==after)notes.push(`Sleeper lists ${name(after)} in place of ${name(before)} in game ${g.match}.`);
     }
   }
   return `<section class="box po-bracket">
     <div class="po-top"><div>${badge(s.league)}<h2>${leagueNames[s.league]}</h2></div><div><b>${s.year} · ${source}${type}</b><small>${date}</small></div></div>
+    ${berth?`<p class="po-berth">${berth.text} <a href="#rewind/${s.league}/${s.year}/14">Replay the race →</a></p>`:''}
     ${notes.length?`<p class="po-caveat">${notes.join(' ')}</p>`:''}
     ${games.length?`<div id="po-${s.league}">${poRounds(s,games,new Map(),side)}</div>`:poArchive(s,history,side)}
     </section>`;
@@ -257,7 +274,7 @@ function playoffView(f,seasonYear,sub){
     </div>
     ${yearOptions(f).some(([k])=>k===y)?`<div class="jumpLinks"><a href="#race/${f}/${y}">Playoff odds</a><a href="#rewind/${f}/${y}">Playoff rewind</a><a href="#match/${f}/${y}">Matchup Center</a><a href="#preview/${f}/${y}">Game previews</a><a href="#club/${f}/picks/${y}">Pick ’em</a><a href="#recaps/${f}/${y}">Weekly</a></div>`:''}
     ${pickable?'<p class="po-hint">Tap a team to project the next round. Your picks reset when you leave or switch brackets.</p>':''}
-    <p class="fine po-help">Numbers show regular-season ranks. Head-to-head links show regular-season records in this league.</p>
+    <p class="fine po-help">Numbers show regular-season ranks. The top five qualify by record. The highest scorer outside that group gets the sixth spot.</p>
     ${brackets.map(poBracket).join('')}${poHistory(f)}
   </div>`;
 }

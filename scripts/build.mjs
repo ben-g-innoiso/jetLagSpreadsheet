@@ -23,6 +23,7 @@ await mkdir(dirname(resolve(target)),{recursive:true});
 await writeFile(target,out);
 if(!process.argv[2]){
   await writeFile('site/.nojekyll','');
+  await cp('src/jet-lag.jpg','site/jet-lag.jpg');
   if(process.env.GITHUB_REPOSITORY?.toLowerCase()==='noahchrist/jetlagspreadsheet')await cp('CNAME','site/CNAME');
 }
 console.log(`Created ${target} (${Buffer.byteLength(out)} bytes)`);

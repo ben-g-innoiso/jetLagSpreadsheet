@@ -4,6 +4,14 @@
 
 GitHub Pages serves a standalone HTML file from Ben’s fork. The build embeds the scores, charts, CSS and JavaScript. Visitors make no calls to Sleeper. Deep links use the hash, so they also work under the repository subdirectory. The Pages workflow deploys only the generated `site/` directory. This fork has no custom domain. The original root CNAME belongs to Noah and stays out of this fork’s build.
 
+## Home and sharing
+
+Choose your team above the cover to personalize Home in this browser. Use **Change team** to switch or reset. With no saved team, **My week** offers the owners available for that season. A shared link with an owner goes straight to that report without changing the saved team.
+
+The opening round shows the championship matchups for the selected leagues. The points explanation appears only when the final regular-season standings and the official opening games agree. A new issue replaces the opening-round cover automatically. Open the sections below the cover for standings, weekly scores, honors and more features. A direct link such as [Week 8 scores](https://bgriff26.github.io/jetLagSpreadsheet/#home/both/8) opens the scores section.
+
+**More** groups links into four expandable topics. Escape closes the topic, then the menu. The standard Pages build copies `src/jet-lag.jpg` for link previews. All hash links share the same image and description. Use a weekly share card for a specific matchup or story.
+
 ## Weekly desk
 
 Start at [Jet Lag Weekly](https://bgriff26.github.io/jetLagSpreadsheet/#recaps/both). Choose a season and week for the edition. **Copy recap** includes the permanent link for the chat. **Share card** makes an image on your device. Open a matchup for the starters, then follow the box score for the bench. The issue links to the next preview. [My week](https://bgriff26.github.io/jetLagSpreadsheet/#cross/both) combines the two formats for shared owners and follows playoff games and byes separately.
@@ -18,7 +26,7 @@ Tuesday’s scheduled refresh uses one player directory and caches each league r
 
 ## Matchups, charts and owner stories
 
-On Home, **Choose your team** remembers a public owner key in the current browser. **Change team** lets a visitor reset it. A shared link for a specific owner always wins. Storage failures leave a temporary choice in the tab. There is no sign-in or server-side profile.
+If browser storage is unavailable, the chosen team lasts for the tab session. There is no sign-in or server-side profile.
 
 - [Matchup Center](https://bgriff26.github.io/jetLagSpreadsheet/#match/dynasty/2026/15/jeremy) opens from weekly scores, previews and box scores. Rankings and radar use earlier regular-season games. The form and position comparison can also include earlier postseason games. Use **Compare** for any two owners and their career radar.
 - [Doubleheader](https://bgriff26.github.io/jetLagSpreadsheet/#double/both/2026/15/joemass) compares the two scheduled opponents against earlier scores from the same NFL week. Byes have no replay. The higher score wins the comparison, including on the lower side of a bracket. Ties stay separate. [Playoff rewind](https://bgriff26.github.io/jetLagSpreadsheet/#rewind/dynasty/2026/14/chris) shows model estimates and confirmed brackets as of each selected week.

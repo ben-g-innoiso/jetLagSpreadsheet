@@ -73,8 +73,11 @@ test('bracket picks propagate to later rounds and invalidate changed matchups wi
 
 test('2026 matchups preserve Sleeper overrides and the year selector preserves bracket and league',()=>{
   const main=ctx.playoffView('both',2026);
-  assert.match(main,/Sleeper lists Jeremy in place of Benny G/);
-  assert.match(main,/Sleeper lists Chris in place of Connor/);
+  assert.match(main,/Jeremy.*25\.18 points ahead of Benny G/);
+  assert.match(main,/Chris.*17\.74 points ahead of Noah/);
+  assert.doesNotMatch(main,/Sleeper lists/);
+  assert.match(main,/#9[\s\S]+Chris/);
+  assert.match(main,/#10[\s\S]+Jeremy/);
   ctx.bindPlayoffs('redraft',2026,'consolation');
   nodes['po-year'].value='2023';
   nodes['po-year'].onchange();
@@ -109,4 +112,19 @@ test('interactive picks progress from both openers to a champion, then reset cle
   }finally{
     data.postseason.seasons=original;
   }
+});
+
+test('the points explanation needs a confirmed qualifier and handles ties',()=>{
+  const s=data.postseason.seasons.find(s=>s.year===2026&&s.league==='dynasty');
+  assert.equal(ctx.poBerth({...s,winners:[]}),null);
+  const rows=data.current.seasons.find(t=>t.league==='dynasty').standings;
+  const chris=rows.find(r=>r.id==='chris'),noah=rows.find(r=>r.id==='noah');
+  const before=chris.pf;
+  try{
+    chris.pf=noah.pf;
+    assert.match(ctx.poBerth(s).text,/tied.*Noah/i);
+    chris.pf-=1;
+    assert.equal(ctx.poBerth(s),null);
+    assert.match(ctx.playoffView('dynasty',2026),/Sleeper lists Chris in place of Connor/);
+  }finally{chris.pf=before;}
 });

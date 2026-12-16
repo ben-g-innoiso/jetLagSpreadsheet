@@ -322,12 +322,14 @@ function deskHomeGame(s,id){
 }
 function deskHome(f){
   const id=deskFavorite(),st=recapState('both',year);
-  const chooseTeam=`<details id="ds-choose"><summary>${id?'Change team':'Choose your team'}</summary>
-    <div>${choose('Owner','ds-team',[['','Select a team'],...ownerChoices()],id)}
-    <button id="ds-save">Save</button>${id?'<button id="ds-clear">Reset</button>':''}
-    <small>Remembered on this browser only.</small></div></details>`;
   const message='<span class="ds-message" id="ds-message" role="status"></span>';
-  if(!id)return `<div class="ds-start"><div><b>Make this your front page</b><small>Get your scores, stories and next matchups in one place.</small></div>${chooseTeam}${message}</div>`;
+  if(!id)return `<div class="ds-start"><div><b>Your week</b><small>Choose a team to see your scores and next matchup. Saved in this browser.</small></div>
+    <select id="ds-team" aria-label="Choose your team"><option value="">Choose your team</option>
+    ${ownerChoices().map(([key,label])=>`<option value="${esc(key)}">${esc(label)}</option>`).join('')}</select>${message}</div>`;
+  const chooseTeam=`<details id="ds-choose"><summary>Change team</summary>
+    <div>${choose('Owner','ds-team',ownerChoices(),id)}
+    <button id="ds-save">Save</button><button id="ds-clear">Reset</button>
+    <small>Remembered on this browser only.</small></div></details>`;
   const list=st.selected.filter(s=>inFormat(s,f)&&s.standings.some(r=>r.id===id));
   const withTwo=st.w<17&&deskDoubles({...st,w:st.w+1}).some(t=>t.id===id);
   return `<section class="ds-personal box" style="${deskTheme(id)}">
@@ -341,20 +343,18 @@ function deskHome(f){
 }
 function bindDeskHome(f){
   const panel=$('ds-home');
-  if(!panel||!$('ds-save'))return;
+  if(!panel||!$('ds-team'))return;
   const remember=id=>{
     if(id&&!valid(id))return;
     const saved=clubSave('favorite',id);
     panel.innerHTML=deskHome(f);
     bindDeskHome(f);
     $('ds-message').textContent=saved?(id?'Team saved.':'Preference cleared.'):'Browser storage unavailable. Only this tab changed.';
-    $('ds-choose').querySelector('summary').focus({preventScroll:true});
+    const focus=$('ds-choose')?.querySelector('summary')||$('ds-team');
+    focus.focus({preventScroll:true});
   };
-  $('ds-save').onclick=()=>{
-    const id=$('ds-team').value;
-    if(id)remember(id);
-    else $('ds-message').textContent='Select an owner first.';
-  };
+  if($('ds-save'))$('ds-save').onclick=()=>remember($('ds-team').value);
+  else $('ds-team').onchange=()=>{if(valid($('ds-team').value))remember($('ds-team').value);};
   if($('ds-clear'))$('ds-clear').onclick=()=>remember('');
 }
 function deskExplore(f){

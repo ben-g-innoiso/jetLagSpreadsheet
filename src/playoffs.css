@@ -10,6 +10,8 @@
 .po-top{padding:19px 2.25%;background:white;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .po-top h2{font-size:clamp(1.35rem,2.2vw,1.75rem);margin-top:5px}
 .po-top>div:last-child{font-size:.9rem;text-align:right}
+.po-berth{background:#e6f1fc;color:var(--ink);padding:12px max(14px,2.25%);font-size:15px}
+.po-berth a{display:inline-block;font-weight:700;margin-left:4px}
 .po-caveat{background:#fff4cf;color:#5f4400;padding:10px 2.25%;font-size:.9rem}
 .po-grid,.po-extra>div,.po-history,.po-history-grid{display:grid;gap:var(--po-gap);grid-template-columns:repeat(var(--po-rounds,2),minmax(0,1fr))}
 .po-grid{padding:22px 2.25% 18px}

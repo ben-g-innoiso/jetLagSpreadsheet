@@ -97,15 +97,51 @@ function wkLead(st){
     deck:`${fixed(g.x)}–${fixed(g.y)} in the closest finish of Week ${w}. ${note}`,url};
 }
 function wkHeadline(lead){return `${esc(lead.headline)} <em>${esc(lead.tail)}</em>`;}
+function wkUpcoming({f,y,w,selected}){
+  const week=w+1;
+  if(week>17)return '';
+  const cards=selected.map(s=>{
+    const games=wkGames(s,week,true).filter(g=>g.side!=='consolation'&&(!g.place||g.place===1));
+    if(!games.length)return '';
+    const berth=week===15?poBerth(wkPost(s)):null;
+    return `<article class="box wk-slate">
+      <h3>${badge(s.league)}</h3>
+      ${games.map(g=>`<a class="wk-fixture" href="${deskLink(g)}">${name(g.a)} <i>vs</i> ${name(g.b)}</a>`).join('')}
+      ${wkByes(s,week,false)}
+      ${berth?`<p class="wk-cut">${berth.text}</p>`:''}
+    </article>`;
+  }).filter(Boolean);
+  if(!cards.length)return '';
+  return `<section class="wk-upcoming">
+    ${section(wkRound(week),`preview/${f}/${y}/${week}`,`Week ${week} previews →`)}
+    <div class="wk-slates">${cards.join('')}</div>
+    ${week===15?'<p class="fine">The top five qualify by record. The highest scorer left in each league takes the sixth spot.</p>':''}
+  </section>`;
+}
 function frontPage(f){
   const st=recapState(f,year),{y,w,selected}=st,lead=wkLead(st);
-  const next=selected.flatMap(s=>wkGames(s,w+1,true)).filter(g=>g.side!=='consolation'&&(!g.place||g.place===1));
-  const url=`#recaps/${f}/${y}/${w}`;
+  const url=`#recaps/${f}/${y}/${w}`,bracket=`#playoffs/${f}/${y}`;
+  const upcoming=wkUpcoming(st);
+  // Feature the points race only during the opening round, with both slots confirmed.
+  const berths=w===14&&f==='both'?selected.map(s=>poBerth(wkPost(s))):[];
+  if(berths.length===2&&berths.every(b=>b&&b.winner.rank>6)){
+    const ranks=['','First','Second','Third','Fourth','Fifth','Sixth','Seventh','Eighth','Ninth','Tenth','Eleventh','Twelfth'];
+    const headline=berths.map(b=>ranks[b.winner.rank]+'.').join(' ');
+    const deck=berths.map(({winner},i)=>`${name(winner.id)} finished ${ranks[winner.rank].toLowerCase()} in ${labels[selected[i].league]}.`).join(' ');
+    return `<section class="hero wk-home wk-opening"><div class="lead">${kicker(`Jet Lag &nbsp; / &nbsp; ${y} · Week 15`)}
+      <h1><a href="${bracket}">${headline} <em>Both in.</em></a></h1>
+      <p>${deck} Both made the playoffs on points.</p>
+      <div class="heroLinks"><a class="cta" href="${bracket}">See the bracket →</a>
+      <a class="more" href="#rewind/${f}/${y}/14">Replay the race</a></div></div>${stadium()}</section>
+      ${upcoming}
+      <a class="box wk-latest" href="${url}">${kicker(`Jet Lag Weekly · Week ${w}`)}
+        <strong>${wkHeadline(lead)}</strong><span>Read the issue →</span></a>`;
+  }
   return `<section class="hero wk-home"><div class="lead">${kicker(`Jet Lag Weekly &nbsp; / &nbsp; ${y} · Week ${w}`)}
     <h1><a href="${url}">${wkHeadline(lead)}</a></h1>
     <div class="heroLinks"><a class="cta" href="${url}">Read the issue →</a>
-    <a class="more" href="#cross/both/${y}/${w}">My week</a></div></div>${stadium()}</section>
-    ${next.length?`<div class="wk-strip"><a href="#preview/${f}/${y}/${w+1}"><small>Week ${w+1} previews</small>${wkRound(w+1)} →</a>${next.slice(0,4).map(g=>`<a href="${deskLink(g)}"><small>${labels[g.league]}</small>${name(g.a)} <i>vs</i> ${name(g.b)}</a>`).join('')}</div>`:''}`;
+    <a class="more" href="${bracket}">Playoffs</a></div></div>${stadium()}</section>
+    ${upcoming}`;
 }
 function wkTools(st){
   const {f,y,w,years,limit,preview}=st;
