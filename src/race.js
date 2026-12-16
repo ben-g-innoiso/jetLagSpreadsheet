@@ -345,7 +345,7 @@ function raceView(f,y,w,id){
       ${choose('Season','race-year',c.choices.map(v=>[v.year,v.year]),s.year)}
       ${choose('Through','race-week',weeks,week)}
       ${choose('Owner','race-owner',picks,focus)}
-      <button type="button" id="race-jump">Edit scores ↓</button>
+      <a href="#rewind/${league}/${s.year}/${week}/${focus}">Playoff rewind</a><button type="button" id="race-jump">Edit scores ↓</button>
     </div>
     <p class="fine race-note">${season(s)} · Through Week ${week} · Both leagues take the top five by record plus the highest remaining points total. Sleeper’s published bracket takes priority.</p>
     <div id="race-output" tabindex="-1">${raceResults(c,new Map(),false)}</div>

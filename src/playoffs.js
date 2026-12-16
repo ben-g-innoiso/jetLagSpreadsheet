@@ -255,7 +255,7 @@ function playoffView(f,seasonYear,sub){
     <div class="po-controls">${formatTabs('playoffs',f,'/'+y+'/'+view)}
       <div class="tabs">${bracketLinks}</div>${choose('Season','po-year',years.map(v=>[v,v]),y)}
     </div>
-    ${yearOptions(f).some(([k])=>k===y)?`<div class="jumpLinks"><a href="#race/${f}/${y}">Playoff odds</a><a href="#preview/${f}/${y}">Game previews</a><a href="#club/${f}/picks/${y}">Pick ’em</a><a href="#recaps/${f}/${y}">Weekly</a></div>`:''}
+    ${yearOptions(f).some(([k])=>k===y)?`<div class="jumpLinks"><a href="#race/${f}/${y}">Playoff odds</a><a href="#rewind/${f}/${y}">Playoff rewind</a><a href="#match/${f}/${y}">Matchup Center</a><a href="#preview/${f}/${y}">Game previews</a><a href="#club/${f}/picks/${y}">Pick ’em</a><a href="#recaps/${f}/${y}">Weekly</a></div>`:''}
     ${pickable?'<p class="po-hint">Tap a team to project the next round. Your picks reset when you leave or switch brackets.</p>':''}
     <p class="fine po-help">Numbers show regular-season ranks. Head-to-head links show regular-season records in this league.</p>
     ${brackets.map(poBracket).join('')}${poHistory(f)}

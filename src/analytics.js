@@ -206,6 +206,7 @@ function analyticsView(f,sub='',param='',extra=''){
   const yearLabel=yearOptions(f);
   return `<div class="an-wrap">${heading}
     <div class="an-modes">${tabs.map(([k,label])=>`<a href="${analyticsLink(f,k,y,id,schedule)}"${mode===k?' aria-current="page"':''}>${label}</a>`).join('')}
+      <a href="#charts/${f}/schedule/${y}/${id}">Schedule grid</a><a href="#charts/${f}/matrix/${y}/${id}">Chart room</a>
       <a href="#lineups/${f}/${y}">Lineup efficiency <span aria-hidden="true">↗</span></a></div>
     <div class="an-filters">${formatTabs('analytics',f,`/${mode}/${y}/${id}~${schedule}`)}
       ${choose('Season','anYear',yearLabel,y)}

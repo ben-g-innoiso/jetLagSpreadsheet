@@ -132,7 +132,7 @@ function boxView(f,y,z,q){
     <section class="bx-score"><a href="#${recap}">${bxGameLabel(game)} · Week ${w} ${side?'bracket':'recap'} ›</a>
       <div>${left.head}<b>FINAL</b>${right.head}</div>
       <p>${x===other?'Level scores':fixed(Math.abs(x-other))+' point margin'}${side==='losers'?' · Lower score advances in the Toilet Bowl':''}</p>
-      <a href="#compare/${a}/${b}/${league}">Head to head · ${name(a)} ${wl(record)} in regular-season meetings through this week ›</a></section>
+      <a href="#match/${league}/${s.year}/${w}/${focus}">Matchup Center</a> · <a href="#compare/${a}/${b}/${league}">Head to head · ${name(a)} ${wl(record)} in regular-season meetings through this week ›</a></section>
     ${left.note}${right.note}
     ${section('Lineup decisions','players/'+league,'Player logs ›')}
     <div class="split">${left.analysis}${right.analysis}</div>

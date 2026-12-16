@@ -16,6 +16,17 @@ Tuesday’s scheduled refresh uses one player directory and caches each league r
 - For a rivalry story, append an approved object to `rivalries` with `league`, `a`, `b`, `title` and `story`. Use owner keys for both sides. The [Museum](https://bgriff26.github.io/jetLagSpreadsheet/#museum/both/trophies) automatically links the series and a printable poster. The belt, survival, combined standings and museum awards are unofficial side competitions.
 - After the three playoff issues, ask in the group chat which pieces people shared and who wants to make next season’s first picks. No chat messages are sent by the site.
 
+## Matchups, charts and owner stories
+
+On Home, **Choose your team** remembers a public owner key in the current browser. **Change team** lets a visitor reset it. A shared link for a specific owner always wins. Storage failures leave a temporary choice in the tab. There is no sign-in or server-side profile.
+
+- [Matchup Center](https://bgriff26.github.io/jetLagSpreadsheet/#match/dynasty/2026/15/jeremy) opens from weekly scores, previews and box scores. Rankings and radar use earlier regular-season games. The form and position comparison can also include earlier postseason games. Use **Compare** for any two owners and their career radar.
+- [Doubleheader](https://bgriff26.github.io/jetLagSpreadsheet/#double/both/2026/15/joemass) compares the two scheduled opponents against earlier scores from the same NFL week. Byes have no replay. The higher score wins the comparison, including on the lower side of a bracket. Ties stay separate. [Playoff rewind](https://bgriff26.github.io/jetLagSpreadsheet/#rewind/dynasty/2026/14/chris) shows model estimates and confirmed brackets as of each selected week.
+- [League charts](https://bgriff26.github.io/jetLagSpreadsheet/#charts/both) links each schedule cell to the weekly replay. Career and transaction charts explain which seasons and scores they count. [Offseason HQ](https://bgriff26.github.io/jetLagSpreadsheet/#offseason/dynasty/window) switches between the dynasty roster and the redraft draft board.
+- [Legends](https://bgriff26.github.io/jetLagSpreadsheet/#legends/both) includes all-time starters, title runs, rivalries and record chases. [Wrapped](https://bgriff26.github.io/jetLagSpreadsheet/#wrapped/both) supports chapter links and individual downloads in PNG and SVG. Older years without weekly results get a shorter edition.
+- **The back page** uses the records available at the selected week. Butterfly Effect looks backward for a single modeled bench substitution that would change the field, keeping every other score fixed. Fraud Watch requires a winning record at least one win above all-play expectation. Pain Index explains its weights beside each edition.
+- Approved, attributed paragraphs in `current.notes` appear in Commissioner’s Corner. For optional preseason playoff predictions add reviewed entries to the `preseason` array in `data/community.json`. Each needs `league`, `year`, a public `name`, an ISO timestamp `lockedAt` and a `field` of six unique owner keys. The site grades these from Week 14 and uses the same conservative first-Thursday deadline as the weekly publisher. Check for earlier kickoffs before accepting entries. Leave the array absent when nobody submitted picks.
+
 ## Make a change
 
 1. Start from the latest `bgriff26/jetLagSpreadsheet` main. Use a short feature branch on this fork. Keep `ben-first-commit` as the archive. It inspired the all-play analysis, scoring charts, schedule comparisons and trade network.

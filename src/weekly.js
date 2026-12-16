@@ -105,7 +105,7 @@ function frontPage(f){
     <h1><a href="${url}">${wkHeadline(lead)}</a></h1>
     <div class="heroLinks"><a class="cta" href="${url}">Read the issue →</a>
     <a class="more" href="#cross/both/${y}/${w}">My week</a></div></div>${stadium()}</section>
-    ${next.length?`<div class="wk-strip"><a href="#preview/${f}/${y}/${w+1}"><small>Week ${w+1} previews</small>${wkRound(w+1)} →</a>${next.slice(0,4).map(g=>`<a href="#preview/${g.league}/${y}/${w+1}"><small>${labels[g.league]}</small>${name(g.a)} <i>vs</i> ${name(g.b)}</a>`).join('')}</div>`:''}`;
+    ${next.length?`<div class="wk-strip"><a href="#preview/${f}/${y}/${w+1}"><small>Week ${w+1} previews</small>${wkRound(w+1)} →</a>${next.slice(0,4).map(g=>`<a href="${deskLink(g)}"><small>${labels[g.league]}</small>${name(g.a)} <i>vs</i> ${name(g.b)}</a>`).join('')}</div>`:''}`;
 }
 function wkTools(st){
   const {f,y,w,years,limit,preview}=st;
@@ -126,8 +126,7 @@ function wkPlayers(g,id){
 }
 function wkMatch(g,copy){
   const {league:l,year:y,week:w,a,b,x,y:other}=g;
-  const star=wkStar(g,a),line=star?`${esc(playerName(star[0]))} led ${name(a)} with ${fixed(star[1])}.`:'';
-  let hook=esc(copy?.games?.[l]?.[a])||line;
+  let hook=esc(copy?.games?.[l]?.[a])||deskGameLine(g);
   if(g.side!=='regular'){
     const result=g.lower?(g.place===1?`${name(a)} finishes last.`:`${name(a)} takes the lower-score side of the bracket.`):
       g.place===1?`${name(a)} wins the ${g.side==='championship'?'title':'consolation final'}.`:g.place?`${name(a)} takes the placement game.`:`${name(a)} advances.`;
@@ -136,7 +135,7 @@ function wkMatch(g,copy){
   const team=(id,score)=>`<span>${name(id)} <b>${fixed(score)}</b></span>`;
   return `<details class="wk-game"><summary>${g.side!=='regular'?`<small>${wkKind(g)}</small>`:''}
     <strong>${team(a,x)}${team(b,other)}</strong><span>${hook}</span></summary>
-    <div class="wk-details"><p>Margin <b>${fixed(g.margin)}</b> · <a href="${wkBox(g)}">Full box score</a> · <a href="#compare/${a}/${b}/${l}">Rivalry</a></p>
+    <div class="wk-details"><p>Margin <b>${fixed(g.margin)}</b> · <a href="${wkBox(g)}">Full box score</a> · <a href="${deskLink(g)}">Matchup Center</a> · <a href="#compare/${a}/${b}/${l}">Rivalry</a></p>
     <div class="wk-lineups">${[a,b].map(id=>`<div><h4>${owner(id,l)}</h4>${wkPlayers(g,id)}</div>`).join('')}</div></div></details>`;
 }
 
@@ -181,7 +180,7 @@ function wkPanel(s,w,edition){
   const belt=regular?clubBelt(l,y).find(r=>r.week===w):null;
   return `<section class="wk-panel"><div class="wk-label">${badge(l)} <a href="#box/${l}/${y}/${w}">Box scores →</a></div>
     ${(s.adjustments||[]).some(([v])=>v===w)?review([s]):''}
-    ${notes.map(n=>`<blockquote>${esc(n.text)}<small>— ${esc(n.author)}</small></blockquote>`).join('')}
+    ${notes.map(n=>`<blockquote>${kicker('Commissioner’s Corner')}${esc(n.text)}<small>— ${esc(n.author)}</small></blockquote>`).join('')}
     ${wkByes(s,w,false)}${rows.filter(g=>g.side!=='consolation').map(match).join('')}
     ${!regular?`<h3>Consolation</h3>${wkByes(s,w,true)}
       ${wkPost(s)?.toilet?'<p class="fine">The lower score advances toward last place. The first team listed took that side of the bracket.</p>':''}
@@ -288,9 +287,10 @@ function wkPreviewGame(s,g,short){
     ${meeting?`<p>Week ${meeting.week} · ${name(a)} ${fixed(meeting.x)}, ${name(b)} ${fixed(meeting.y)}</p>`:'<p>First meeting this season.</p>'}
     ${scores.length?`<div class="wk-bars" role="img" aria-label="${name(a)} vs ${name(b)}, weekly scores ${wl(field)}">${scores.map(([x,y],i)=>`<i class="${x===y?'even':x>y?'ahead':'back'}" title="Week ${i+1} · ${fixed(x)} – ${fixed(y)}"></i>`).join('')}</div>
       <p class="wk-key"><b>${name(a)}</b> ${wl(field)} <b>${name(b)}</b><small>Weekly scores head to head · through W${scores.length}</small></p>`:''}
+    <p><a href="${deskLink(g)}">Open Matchup Center ↗</a></p>
     ${short?'':`<p>Regular-season series · ${name(a)} ${wl(sides)}</p>
       ${g.model?`<p>Model pick · <b>${name(g.model)}</b>${g.guest?` &nbsp; ${esc(g.guestName)} picks ${name(g.guest)}`:''}</p>`:''}
-      <div class="wk-actions"><a href="#compare/${a}/${b}/${l}">Full history</a><a href="#museum/${l}/posters/${a}/${b}">Matchup poster</a></div>`}</article>`;
+      <div class="wk-actions"><a href="#compare/${a}/${b}/${l}">Full history and career radar</a></div>`}</article>`;
 }
 function wkPreview(st,w,short){
   const {selected,y,f}=st;
@@ -316,16 +316,23 @@ function previewView(f,y,w){
   const st=recapState(f,y,w,true);
   return title(`${st.y} · ${wkRound(st.w)}`,`Week ${st.w} preview`,'Each bar shows who would have won that week, even when the teams played someone else.')+
     wkTools(st)+`<div class="jumpLinks">${st.w<=st.last?`<a href="#recaps/${f}/${st.y}/${st.w}">Read the recap →</a>`:''}
-      <a href="#cross/both/${st.y}/${st.w}">My week</a><a href="#club/${f}/picks/${st.y}/${st.w}">Pick ’em</a><a href="#playoffs/${f}/${st.y}">Bracket</a></div>`+
+      <a href="#cross/both/${st.y}/${st.w}">My week</a>${st.selected.length===2?`<a href="#double/both/${st.y}/${st.w}">Doubleheader</a>`:''}<a href="#club/${f}/picks/${st.y}/${st.w}">Pick ’em</a><a href="#playoffs/${f}/${st.y}">Bracket</a></div>`+
     wkPreview(st,st.w,false)+wkJump(st);
 }
 function wkReceipts(rows){
-  const picks=rows.filter(g=>g.model&&g.high);
-  if(!picks.length)return '';
-  const guest=picks.filter(g=>g.guest),miss=picks.find(g=>g.model!==g.high);
-  return `<div class="wk-receipts">${kicker('The Receipts')}<h3>Model · ${picks.filter(g=>g.model===g.high).length} of ${picks.length} correct${guest.length?` &nbsp; Guests · ${guest.filter(g=>g.guest===g.high).length} of ${guest.length}`:''}</h3>
+  const picks=rows.filter(g=>g.model&&g.high),guest=rows.filter(g=>g.guest&&g.high);
+  const sample=picks[0]||guest[0];
+  if(!sample)return '';
+  const miss=picks.find(g=>g.model!==g.high);
+  const grades=[];
+  if(picks.length)grades.push(`Model · ${picks.filter(g=>g.model===g.high).length} of ${picks.length} correct`);
+  for(const author of new Set(guest.map(g=>g.guestName))){
+    const calls=guest.filter(g=>g.guestName===author);
+    grades.push(`${esc(author)} · ${calls.filter(g=>g.guest===g.high).length} of ${calls.length} correct`);
+  }
+  return `<div class="wk-receipts">${kicker('The Receipts')}<h3>${grades.join(' &nbsp; / &nbsp; ')}</h3>
     ${miss?`<p>${name(miss.high)} outscored the model’s pick, ${name(miss.model)}, by ${fixed(miss.margin)} in ${labels[miss.league]}.</p>`:''}
-    <a href="#club/both/picks/${picks[0].year}/${picks[0].week}">Check the calls →</a></div>`;
+    <a href="#club/both/picks/${sample.year}/${sample.week}">Check the calls →</a></div>`;
 }
 function recapsView(f,seasonYear,week){
   const st=recapState(f,seasonYear,week),{y,w,selected}=st;
@@ -341,11 +348,11 @@ function recapsView(f,seasonYear,week){
       ${w<=14?`<a href="#cross/both/${y}/${w}">Find my week →</a>`:`<a href="#cross/both/${y}/${w}">My week →</a><a href="#playoffs/${f}/${y}">See bracket →</a>`}
       ${w<17?`<a href="#preview/${f}/${y}/${w+1}">Week ${w+1} preview →</a>`:''}</div></div>
       ${replay||wkHindsight(rows)}</div>
-    ${wkReceipts(rows)}
+    ${wkReceipts(rows)}${deskPreseason(st)}
     ${w<=14?`<section>${section('The sixth spot',`race/${f}/${y}/${w}`,'Playoff odds →')}
       <p class="fine">Five qualify by record. The highest-scoring team outside that group gets the last spot.${w>1?' Gaps compare the same two contenders across both weeks.':''}</p>
       <div class="wk-race">${selected.map(s=>wkTurn(s,w)).join('')}</div></section>`:''}
-    ${wkColumns(st,rows)}
+    ${wkColumns(st,rows)}${deskReports(st,rows)}
     ${section('Around the league'+(selected.length>1?'s':''),`preview/${f}/${y}/${w}`,'Pregame preview →')}
     <p class="fine">Open any game for both starting lineups and the final margin.</p>
     <div class="wk-split">${selected.map(s=>wkPanel(s,w,edition)).join('')}</div>

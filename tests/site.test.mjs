@@ -108,17 +108,17 @@ test('standings sort by points without changing rank or game order',()=>{
     }
   }
 });
-test('weekly results link to the correct rivalry in the selected league',()=>{
+test('weekly results open the correct Matchup Center in the selected league',()=>{
   for(const s of data.current.seasons){
     const other=s.league==='dynasty'?'redraft':'dynasty';
     for(let w=1;w<=s.through;w++){
       const html=render(`home/${s.league}/${w}`);
       assert.ok(html.includes(`id="rank-${s.league}"`));
       assert.ok(!html.includes(`id="rank-${other}"`));
-      const cards=html.match(/<a href="#compare\/[^"]+" title="Compare [^"]+">.*?<\/a>/g)??[];
+      const cards=html.match(/<a href="#match\/[^"]+" title="Compare [^"]+">.*?<\/a>/g)??[];
       assert.equal(cards.length,6);
       for(const [,a,b,x,y] of s.games.filter(g=>g[0]===w)){
-        const card=cards.find(c=>c.includes(`#compare/${a}/${b}/${s.league}"`));
+        const card=cards.find(c=>c.includes(`#match/${s.league}/${s.year}/${w}/${a}"`));
         assert.ok(card,`${s.league} W${w} ${a} vs ${b}`);
         assert.deepEqual([...card.matchAll(/<b>(.*?)<\/b>/g)].map(m=>m[1]),[x.toFixed(2),y.toFixed(2)]);
       }
@@ -252,4 +252,93 @@ test('unsettled playoff games never produce a recap and issue numbers are valida
   for(const path of ['recaps','preview','cross','club','office','race','box','players','museum']){
     assert.doesNotMatch(render(`${path}/both/<bad>/NaN/<bad>`),/<bad>/);
   }
+});
+
+test('Doubleheader uses both approved brackets, same-week scores and earlier games only',()=>{
+  const list=ctx.deskDoubles(ctx.recapState('both',2026,15,true));
+  assert.deepEqual(Array.from(list.filter(t=>t.titleGames===2),t=>t.id),['joemass','jeremy']);
+  const [joe,jeremy]=list;
+  assert.deepEqual({...joe.totals},{sweep:3,split:10,loss:1,tie:0});
+  assert.deepEqual({...jeremy.totals},{sweep:3,split:5,loss:6,tie:0});
+  assert.deepEqual(Array.from(jeremy.log.filter(g=>g.kind==='sweep'),g=>g.week),[7,8,9]);
+  assert.equal(joe.log.find(r=>r.kind==='loss').week,13);
+  assert.match(render('double/both/2026/15/joemass'),/Jeremy in Dynasty and Connor in Redraft/);
+  assert.match(render('double/both/2026/15/bennyg'),/doesn’t have two games/);
+  assert.match(render('double/both/2022/3'),/Only one league/);
+  assert.match(render('double/both/2025/1'),/No earlier regular/);
+  for(const y of [2023,2024,2025,2026]){
+    for(let w=1;w<=(y===2026?15:17);w++){
+      for(const t of ctx.deskDoubles(ctx.recapState('both',y,w,true))){
+        assert.equal(t.log.length,Math.min(14,w-1));
+        for(const r of t.log){
+          assert.ok(r.week<w);
+          for(const v of r.games){
+            const s=[...data.archive,...data.current.seasons].find(s=>s.year===y&&v.l===s.league);
+            const g=ctx.officialScores(s).games.find(g=>g[0]===r.week&&g.slice(1,3).includes(t.id));
+            assert.equal(v.home.v,g[g[1]===t.id?3:4]);
+          }
+        }
+      }
+    }
+  }
+});
+test('the weekly desk uses a genuine single swap, ranks and approved guest and preseason calls',()=>{
+  const html=render('recaps/both/2026/14');
+  for(const label of ['Butterfly Effect','Doubleheader','Pain Index','Grudge Report','Stat of the Week','Stock Up / Stock Down','Fraud Watch'])assert.ok(html.includes(label));
+  assert.match(html,/Week 12.*Justice Hill over DJ Moore.*Jaylos takes Chris’s spot/);
+  assert.match(html,/#box\/dynasty\/2026\/12\/jaylos/);
+  assert.doesNotMatch(render('recaps/both/2026/2').split('ds-stories')[1].split('</section>')[0],/Week 12|Week 14|W14 ·/);
+  assert.doesNotMatch(render('recaps/redraft/2026/14'),/Doubleheader/);
+  assert.match(ctx.wkReceipts([{league:'redraft',year:2026,week:2,guestName:'A <B>',guest:'chris',high:'chris'}]),/A &lt;B&gt; · 1 of 1 correct/);
+  const entry={name:'Guest',league:'dynasty',year:2026,lockedAt:'2026-08-01',field:['jeremy','joemass','gil','chris','nihal','david']};
+  try{
+    data.community.preseason=[entry];
+    ctx.initialize(data);
+    assert.equal(ctx.deskPreseason(ctx.recapState('both',2026,13)),'');
+    assert.match(ctx.deskPreseason(ctx.recapState('both',2026,14)),/Guest · Dynasty · 6\/6/);
+    entry.lockedAt='2026-11-01';
+    assert.equal(ctx.deskPreseason(ctx.recapState('both',2026,14)),'');
+  }finally{delete data.community.preseason;ctx.initialize(data);}
+});
+test('local favorite falls back to memory, honors explicit owner links and resets',()=>{
+  assert.match(render('home'),/Choose your team/);
+  try{
+    assert.equal(ctx.clubSave('favorite','jeremy'),false);
+    assert.equal(ctx.deskFavorite(),'jeremy');
+    assert.match(render('home'),/--team:#11563b;--stripe:#ffd526/);
+    assert.match(render('home'),/#wrapped\/both\/2026\/jeremy/);
+    assert.match(render('cross/both'),/value="jeremy" selected/);
+    assert.match(render('cross/both/2026/14/joemass'),/value="joemass" selected/);
+    for(const t of data.teams.filter(o=>o.dynastyActive||o.redraftActive)){
+      ctx.clubSave('favorite',t.id);
+      assert.ok(render('home').includes(`#wrapped/both/2026/${t.id}`));
+      for(const l of ['redraft','dynasty'])render(`home/${l}`);
+    }
+    ctx.clubSave('favorite','<script>');
+    assert.equal(ctx.deskFavorite(),'');
+    assert.doesNotMatch(render('home'),/<script>/);
+  }finally{ctx.clubSave('favorite','');}
+  assert.match(render('home'),/Choose your team/);
+});
+test('new features can be reached through the main router with missing or hostile parameters',()=>{
+  for(const k of ['double','match','rewind','charts','offseason','legends','wrapped']){
+    assert.match(render(k),/<h1>/);
+    assert.match(nodes.nav.innerHTML,new RegExp('#'+k+'/'));
+    assert.doesNotMatch(render(`${k}/redraft/<bad>/NaN/<bad>`),/<bad>/);
+  }
+});
+
+test('career radar rewards better finishes and paired scoring charts use shared seasons',()=>{
+  const chart=render('compare/jeremy/joemass/both');
+  assert.match(chart,/Career radar/);
+  assert.match(chart,/ds-chart-year/);
+  assert.match(chart,/Weekly points through Week/);
+  for(const f of ['dynasty','redraft','both']){
+    const axes=ctx.deskCareer('jeremy','joemass',f);
+    for(const tag of ['Finish','Reg. rank']){
+      const [left,right]=axes.find(t=>t.short===tag).scores;
+      if(left.raw!==right.raw)assert.equal(Number(left.raw)<Number(right.raw),left.fraction>right.fraction);
+    }
+  }
+  assert.doesNotMatch(render('compare/fuzzy/tom/both'),/ds-chart-year/);
 });

@@ -320,7 +320,7 @@ function officeView(f,mode,y,id){
     '<div class="of-tools">'+(live?'':choose('Season','of-year',years.map(v=>[v,v]),s.year))+
     choose('Owner','of-owner',[['all','All owners'],...keys.map(k=>[k,owners[k].owner])],id)+'</div>';
   const render={picks:officePickBoard,needs:officeNeeds,class:officeClass,tenure:officeTenure,build:officeBuild,wire:officeWire,review:officeReview,moves:officeMoves,drops:officeDrops,undrafted:officeUndrafted};
-  return intro+'<div id="of-page" data-route="office/'+l+'/'+mode+'" data-season="'+s.year+'">'+header+render[mode](s,id,['moves','picks'].includes(mode)?null:officeScore(s))+'</div>';
+  return intro+'<div class="jumpLinks"><a href="#offseason/dynasty/window">Dynasty outlook</a><a href="#offseason/redraft/board">Redraft board</a><a href="#charts/'+l+'/activity/'+s.year+'">Activity charts</a></div><div id="of-page" data-route="office/'+l+'/'+mode+'" data-season="'+s.year+'">'+header+render[mode](s,id,['moves','picks'].includes(mode)?null:officeScore(s))+'</div>';
 }
 function bindOffice(){
   const page=$('of-page'),who=$('of-owner'),when=$('of-year');

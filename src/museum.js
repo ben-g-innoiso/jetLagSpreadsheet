@@ -223,7 +223,7 @@ function museumCardArt(id,f,y,rows){
 function museumPosterArt(a,b,f,log,match){
   const ca=museumPalette(a),cb=museumPalette(b);
   const w=log.filter(g=>g.x>g.y).length,l=log.filter(g=>g.x<g.y).length;
-  const sub=match?season(match)+' · Week '+match.week+' · Playoffs':'Head to head · '+(f==='both'?'Both leagues':labels[f]);
+  const sub=match?season(match)+' · Week '+match.week+' · '+(match.posterKind||'Playoffs'):'Head to head · '+(f==='both'?'Both leagues':labels[f]);
   const score=log.length?w+' – '+l+(w+l<log.length?' · '+(log.length-w-l)+' tied':''):'No regular-season meetings';
   const last=log[0];
   return museumArt(museumTeam(a)+' vs '+museumTeam(b)+' · '+sub,`

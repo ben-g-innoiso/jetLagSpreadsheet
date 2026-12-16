@@ -1,0 +1,89 @@
+/* Pregame comparisons */
+.match-page{display:grid;gap:18px;grid-template-columns:minmax(0,1fr);margin-bottom:20px}
+.match-controls{display:grid;grid-template-columns:1fr 1fr 1.1fr 2.5fr auto;gap:12px;align-items:end}
+.match-controls label,.match-grid>*{min-width:0}
+.match-controls a{display:grid;place-items:center;height:46px;width:46px;border-radius:8px;background:var(--ink);color:white;text-decoration:none;font-size:1.5rem;margin-bottom:4px}
+.match-hero{position:relative;overflow:hidden;isolation:isolate;padding:clamp(20px,3vw,34px);background:var(--ink);border-radius:16px;color:white}
+.match-hero:before,.match-hero:after{content:"";position:absolute;inset:0 0 0 auto;transform:skew(-23deg);z-index:-1}
+.match-hero:before{background:var(--match-0);border-right:7px solid var(--match-trim-0);width:22%;right:16%}
+.match-hero:after{background:linear-gradient(90deg,#081b34 0%,#081b34fa 55%,#081b3400 90%),linear-gradient(90deg,transparent 81%,var(--match-trim-1) 81% 81.6%,var(--match-1) 81.6%);width:135%;right:-10%}
+.match-hero h1{font-size:clamp(30px,5.7vw,74px);font-style:italic;margin:5px 0 12px;overflow-wrap:anywhere}
+.match-hero h1 i,.match-hero>strong{color:var(--gold)}
+.match-hero>strong{font-size:clamp(1.05rem,2vw,1.38rem);letter-spacing:-.02em}
+.match-hero p,.match-hero small{color:var(--light);max-width:min(670px,72%);margin-top:4px}
+.match-hero p b{color:white}
+.match-picks,.match-links,.match-tools,.match-key,.match-page #match-modes{display:flex;gap:12px 18px;align-items:center;flex-wrap:wrap}
+.match-picks{margin-top:20px;font-size:.91rem;width:76%;color:var(--light)}
+.match-picks a,.match-picks b{color:white;font-weight:800}
+.match-final{padding:14px 20px;background:#fff7df;border-color:#eadba7}
+.match-final p{margin:10px 0 4px}
+.match-grid{display:grid;gap:18px;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
+.match-equal{grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr))}
+.match-panel{padding:clamp(16px,2vw,26px)}
+.match-panel details{margin-top:12px;font-size:.92rem}
+.match-panel .fine{margin-top:12px}
+.match-panel a,.match-links a{font-weight:700}
+.match-panel table{margin-top:8px}
+.match-panel :is(td,th){padding:8px;font-size:.83rem}
+.match-panel svg{display:block;width:100%;height:auto;margin:auto;font-size:15px;font-weight:650;fill:var(--ink)}
+.match-key,.match-tools{min-height:44px;margin:10px 0;justify-content:space-between}
+.match-tools .match-key{margin:0}
+.match-key b{display:flex;align-items:center;gap:6px;font-weight:800;color:var(--match-0)}
+.match-key b:before{content:"";display:block;width:11px;height:11px;border-radius:50%;background:currentColor}
+.match-key b+b{color:var(--match-1)}
+.match-key b+b:before{background:white;border:2.5px solid currentColor;border-radius:0}
+.match-page #match-modes{gap:3px;background:#edf1f5;border-radius:8px;padding:3px}
+.match-page #match-modes button{border:0;padding:9px 12px;min-height:40px;font-weight:750;font-size:.875rem;color:var(--blue);border-radius:6px;background:none}
+.match-page #match-modes [aria-pressed=true]{background:var(--ink);color:white}
+.match-page #match-modes button:hover{box-shadow:0 0 0 2px #a7c3df}
+.match-scroll{overflow-x:auto}
+.match-trend{min-width:515px}
+.match-radar{max-width:410px}
+.match-metrics{margin-top:14px}
+.match-metrics>div,.match-week{display:grid;grid-template-columns:1fr 1.65fr 1fr;text-align:center;border-bottom:1px solid var(--line);align-items:center;padding:9px 0;gap:5px}
+.match-metrics>div>*:first-child,.match-week>*:first-child{text-align:left;color:var(--match-0)}
+.match-metrics>div>*:last-child,.match-week>*:last-child{text-align:right;color:var(--match-1)}
+.match-metrics b .owner{color:inherit}
+.match-metrics span,.match-week span{font-size:.9rem;color:var(--muted)}
+.match-metrics strong,.match-week strong,.match-week b{font-size:clamp(1rem,1.7vw,1.25rem);font-weight:800;letter-spacing:-.03em}
+.match-position{display:grid;grid-template-columns:1fr 44px 1fr;align-items:center;gap:2px 8px;text-align:center;padding:5px 0;border-bottom:1px solid var(--line)}
+.match-position span{display:flex;align-items:center;gap:7px;color:var(--match-0);min-width:0}
+.match-position span:last-of-type{flex-direction:row-reverse;color:var(--match-1)}
+.match-position span b{min-width:46px;text-align:left}
+.match-position span:last-of-type b{text-align:right}
+.match-position em{flex:1}
+.match-position i{height:10px;display:block;background:currentColor;border-radius:2px;margin-left:auto}
+.match-position span:last-of-type i{margin-left:0;margin-right:auto}
+.match-position small{grid-column:1/-1;font-size:.8rem}
+.match-edge{margin-top:14px;font-weight:650}
+.match-week{grid-template-columns:1fr 68px 1fr}
+.match-week a,.match-log a{text-decoration:none}
+.match-week a:hover,.match-log a:hover{background:#edf5ff}
+.match-log{margin:16px 0}
+.match-log a{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:9px 0;font-size:.95rem}
+.match-log a span:last-child{text-align:right}
+.match-links{justify-content:space-between;padding:4px 0;font-size:.92rem}
+@media(max-width:945px){
+ .match-grid{grid-template-columns:minmax(0,1fr)}
+ .match-controls{grid-template-columns:1fr 1fr 1fr auto;gap:5px 9px}
+ .match-controls label:nth-child(3){grid-column:3/-1}
+ .match-controls label:nth-child(4){grid-column:1/-2}
+ .match-hero p,.match-hero small,.match-picks{max-width:100%;width:100%}
+ .match-hero:before,.match-hero:after{display:none}
+ .match-hero{border-top:6px solid transparent;background:linear-gradient(var(--ink),var(--ink)) padding-box,linear-gradient(105deg,var(--match-trim-0) 49%,var(--match-trim-1) 49%) border-box}
+}
+@media(max-width:540px){
+ .match-page,.match-grid{gap:12px}
+ .match-controls select{padding-inline:6px}
+ .match-page #match-modes{width:100%;gap:0}
+ .match-page #match-modes button{padding-inline:3px;flex:auto;font-size:.8rem}
+ .match-tools{gap:0}
+ .match-key{width:100%;margin:4px 0}
+ .match-picks{display:grid;gap:5px}
+ .match-radar{font-size:16px}
+ .match-metrics>div{grid-template-columns:1fr 1.2fr 1fr}
+ .match-metrics span,.match-metrics b,.match-week span{font-size:.81rem}
+ .match-metrics strong,.match-week strong,.match-week b,.match-position{font-size:.94rem}
+ .match-log a{font-size:.87rem}
+ .match-position{column-gap:4px}
+}
