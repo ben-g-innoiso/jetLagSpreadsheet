@@ -1,172 +1,181 @@
-*, *::before, *::after { box-sizing: border-box; }
-
-body {
-  background: #1a1a1a;
-  color: #F5F5F5;
-  font-family: sans-serif;
-  margin: 0;
-  padding: 0;
+*{box-sizing:border-box}
+:root{--ink:#0a1d34;--blue:#164d86;--gold:#ffcf42;--paper:#f6f5ef;--muted:#50647a;--line:#dce1e5;--white:#fff;--light:#deedff}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+a{color:var(--blue);text-underline-offset:3px}
+a:hover{text-decoration:underline}
+button,input,select{font:inherit;cursor:pointer}
+input{cursor:text}
+:focus-visible{outline:3px solid #429af5;outline-offset:3px}
+main:focus{outline:none}
+.skip{position:absolute;left:12px;top:-90px;padding:12px;background:white;z-index:3}
+.skip:focus{top:12px}
+h1,h2,h3,p,ol,ul{margin:0;padding:0}
+h1,h2,h3,.brand,.big{font-family:"Arial Black","Helvetica Neue",Arial,sans-serif;line-height:1.08;font-weight:900;letter-spacing:-.045em}
+h1{font-size:clamp(38px,5.4vw,65px)}
+h2{font-size:clamp(24px,3vw,32px)}
+h3{font-size:20px}
+small,.fine,.title p:last-child:not(.kicker){display:block;color:var(--muted);font-size:14px;font-weight:450;line-height:1.45}
+small{font-size:13px}
+.kicker,th,footer b{font:750 12px/1.4 ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase;letter-spacing:.09em}
+.kicker{color:var(--blue);margin-bottom:9px}
+.wrap{width:min(1160px,92%);margin:auto}
+.bar,.brand,nav,.line,footer,.award li,.season summary,.board a{display:flex;align-items:center;justify-content:space-between}
+header{background:var(--ink);color:white;border-bottom:4px solid var(--gold)}
+header a,.line a,.cta,.more,.tabs a,.owner,.board a,.swap{text-decoration:none;font-weight:750}
+header a{color:white}
+.brand{color:white;font-size:24px;letter-spacing:-1.2px;font-style:italic;white-space:nowrap;padding:20px 0}
+.brand span,.brand svg,.hero h1 span{color:var(--gold)}
+.brand svg{margin-right:8px}
+.brand:hover,nav a:hover,.tabs a:hover{text-decoration:none}
+nav{gap:clamp(14px,2vw,28px)}
+nav a{font-size:14px;padding:25px 0;color:#d0deef}
+nav a[aria-current],nav a:hover{color:var(--gold)}
+#menu{display:none}
+main{min-height:68vh;padding:32px 0 60px}
+footer.wrap{gap:20px;flex-wrap:wrap;border-top:1px solid #ccd1d4;padding:24px 0 40px;font-size:14px;color:var(--muted)}
+.title{margin:10px 0 25px}
+.title h1+p{margin-top:12px}
+.hero,.score{color:white;background:linear-gradient(113deg,#0a203a 32%,#143964 100%);border-radius:18px;overflow:hidden}
+.hero{position:relative;padding:38px 4%;display:flex;align-items:center;isolation:isolate}
+.hero>div{width:68%}
+.hero h1{font-size:clamp(39px,5.4vw,69px);letter-spacing:-.059em;line-height:1.02}
+.hero p:not(.kicker){color:#d0e0ef;margin:16px 0 22px;font-size:17px}
+.hero .kicker{color:var(--gold);margin-bottom:16px}
+.trophy{position:absolute;right:0;width:39%;z-index:-1}
+.cta,.more{display:inline-block;padding:13px 20px;font-size:15px;border-radius:8px}
+.cta{background:var(--gold);color:var(--ink)}
+.cta:hover{background:#ffe077}
+.more{color:white}
+.line{margin:34px 0 16px;gap:14px;flex-wrap:wrap}
+.line a{font-size:14px}
+.line+.fine{margin:-5px 0 16px}
+.box{background:white;border:1px solid var(--line);border-radius:13px;min-width:0;overflow:hidden}
+.split,.cards,.metrics,.filters,.sides{display:grid;gap:20px}
+.split{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cards,.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+.standhead,.champion,.award,.plot,.trade,.notes,.empty{padding:22px}
+.standhead{border-top:5px solid #255ca0}
+.standhead.redraft{border-color:var(--gold)}
+.standhead h2,.champion h2{font-size:clamp(22px,2.3vw,29px)}
+.table{overflow-x:auto}
+table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap}
+td,th{border-top:1px solid var(--line);padding:12px 16px}
+td{font-size:15px}
+th{color:var(--muted);background:#f3f6fa;letter-spacing:.04em}
+td:first-child,th:first-child,.standings :is(th,td):nth-child(2),.season :is(th,td):nth-child(2){text-align:left}
+.table small{white-space:normal;min-width:118px}
+.standings :is(th,td){padding:10px clamp(6px,1.15vw,14px)}
+.standings tbody tr:first-child{background:#fff7d9}
+.standings tbody tr:first-child td:first-child{font-weight:900}
+tbody tr:hover{background:#edf5ff}
+.champion{background:linear-gradient(105deg,#fff 50%,#fff6cf)}
+.champion p:not(.kicker){margin:6px 0}
+.award h3{min-height:2.3em}
+.award small{margin:6px 0 12px}
+.award li{border-top:1px solid var(--line);padding:9px 0;font-size:15px}
+summary{cursor:pointer;font-weight:700;color:var(--blue)}
+.award summary{font-size:13px}
+.tabs{background:#e6e9eb;border-radius:10px;display:inline-flex;padding:4px;max-width:100%;margin:0 12px 18px 0;gap:3px}
+.tabs a{color:var(--muted);font-size:15px;padding:10px 22px;border-radius:7px;text-align:center}
+.tabs a:hover{background:#f7fafc}
+.tabs a[aria-current]{background:var(--ink);color:white}
+.strip,.notice{padding:14px 18px;background:#e1edf8;margin:8px 0 18px;border-radius:8px;font-size:15px}
+.notice{background:#fff0ba;margin-top:20px}
+.metrics{gap:0;text-align:center;margin-bottom:20px}
+.metrics>div{padding:20px 8px}
+.metrics>div+div{border-left:1px solid var(--line)}
+.metrics strong{display:block;font-size:clamp(25px,3vw,37px);letter-spacing:-.05em}
+.metrics span{color:var(--muted);font-size:14px}
+.plot small{margin:5px 0}
+.chart{display:flex;overflow-x:auto;align-items:flex-end;gap:8px}
+.finish{flex:1;min-width:57px;text-align:center;font-size:14px}
+.finish i{display:block;background:#2967aa;border-top:4px solid var(--gold);border-radius:5px 5px 0 0;margin:5px auto;max-width:52px}
+.season,.trade{margin-bottom:14px}
+.season summary{padding:20px;gap:10px;font-size:18px;color:var(--ink)}
+.season summary span{margin-left:auto;font-size:16px}
+.season summary:after{content:"+";font-size:22px}
+.season[open] summary:after{content:"−"}
+.season .strip{margin:0;border-radius:0}
+.filters{grid-template-columns:1fr 1fr 2fr;margin:0 0 18px}
+label{display:inline-block;font-size:13px;color:var(--muted);font-weight:650}
+select,input{display:block;min-height:45px;color:var(--ink);font-weight:600;font-size:16px;background:white;border:1px solid #afbfcd;padding:10px 14px;border-radius:8px;width:100%;margin:4px 0}
+.score{padding:28px 6% 24px;text-align:center}
+.score+.metrics{border-radius:0 0 14px 14px}
+.score{border-radius:15px 15px 0 0}
+.sides{grid-template-columns:minmax(0,1fr) 55px minmax(0,1fr);align-items:center;justify-items:center}
+.score label{color:#c7d9ef;width:min(100%,265px)}
+.score select{text-align:center;border:1px solid #6e86a6;background:#1c3e64;font-size:22px}
+.score #first,.big b:first-child{color:var(--gold)}
+.score #second,.big b:last-child{color:#c5e5ff}
+.swap{font-size:26px;color:white}
+.big{font-size:clamp(76px,10vw,118px);line-height:1.18}
+.big i{font-size:20px;letter-spacing:-.05em}
+.score p{color:#d7eafa}
+.trade ul{list-style:none;margin-top:6px}
+.trade li span{color:var(--muted)}
+.board h2{padding:20px;font-size:23px}
+.board a{padding:14px 20px;border-top:1px solid var(--line);gap:10px;font-size:15px}
+.board b{color:var(--ink);font-size:20px}
+.green{color:#107452}
+.notes{max-width:800px}
+.notes h2{margin:24px 0 10px;font-size:23px}
+.notes h2:first-child{margin-top:0}
+.notes p+p{margin-top:12px}
+@media(max-width:960px){
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bar{flex-wrap:wrap}
+  #menu{display:block;background:transparent;color:white;border:1px solid #59718c;padding:9px 12px;border-radius:7px;font-size:15px}
+  nav{display:none}
+  nav.open{width:100%;display:grid;grid-template-columns:1fr 1fr;padding-bottom:12px;gap:0 16px}
+  nav a{border-top:1px solid #385069;padding:10px 0}
+  .standings :is(td,th){font-size:13px;padding:10px 6px}
+  .standhead{padding:16px}
 }
-
-/* ── Layout ── */
-.page {
-  background: linear-gradient(to right, #001f3f, #FFD700);
-  min-height: 100vh;
-  padding: 2rem;
+@media(max-width:780px){
+  .split{grid-template-columns:1fr}
+  .trade .split{grid-template-columns:1fr 1fr}
+  .hero>div{width:100%}
+  .hero h1{font-size:6.5vw}
+  .hero p:not(.kicker){max-width:62%;font-size:15px}
+  .trophy{right:-4%;width:40%}
+  .standings :is(td,th){font-size:14px;padding:11px}
+  .filters{grid-template-columns:1fr 1fr;gap:8px}
+  .filters label:last-child{grid-column:1/-1}
+  .metrics{grid-template-columns:1fr 1fr}
+  .metrics>div:nth-child(3){border-left:none}
+  .metrics>div:nth-child(n+3){border-top:1px solid var(--line)}
+  .line{margin-top:26px}
+  .score select{font-size:17px;padding:10px 4px}
+  .score{padding:20px 4%}
+  td,th{padding:11px 10px}
 }
-
-/* ── Typography ── */
-.site-title {
-  text-align: center;
-  font-size: 4.6875rem;
-  margin-bottom: 2rem;
-  color: #F5F5F5;
+@media(max-width:545px){
+  main{padding:18px 0 36px}
+  .brand{font-size:21px;padding:16px 0}
+  .hero{padding:24px 17px}
+  .hero h1{font-size:clamp(29px,8vw,42px)}
+  .hero .kicker{font-size:10px}
+  .hero p:not(.kicker){max-width:90%;margin:14px 0 17px}
+  .trophy{width:27%;right:-1%;top:9%}
+  .cta,.more{padding:12px 10px;font-size:13px}
+  .more{padding-right:0}
+  .cards{grid-template-columns:1fr}
+  .award h3{min-height:0}
+  .line{gap:6px}
+  .line a{font-size:13px}
+  .tabs{width:100%;margin-right:0}
+  .tabs a{flex:1;padding:10px 4px}
+  .standings :is(th,td){font-size:13px;padding:11px 6px}
+  .standings th{font-size:11px}
+  .board a,.trade,.season summary,.award,.plot{padding:16px;font-size:14px}
+  .board b{font-size:17px}
+  .season summary span{font-size:14px}
+  .sides{grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr);gap:4px}
+  .score select{font-size:16px}
+  .trade .split{gap:9px;overflow-wrap:anywhere}
+  .table small{min-width:82px;font-size:12px}
+  td,th{font-size:13px;padding:10px 7px}
+  th{font-size:11px}
+  footer.wrap{gap:10px;font-size:13px}
 }
-
-.section-title {
-  text-align: center;
-  font-size: 2rem;
-  margin-bottom: 1rem;
-  color: #F5F5F5;
-}
-
-h2 { color: #F5F5F5; }
-h3 { font-size: 1.5rem; margin: 0; color: #F5F5F5; }
-
-a.link {
-  color: #A5C3FF;
-  text-decoration: none;
-  font-weight: bold;
-}
-
-.muted { color: rgba(255, 255, 255, 0.53); }
-
-/* ── Leaderboard ── */
-.cat-section {
-  margin-bottom: 2rem;
-  text-align: center;
-}
-
-.cat-meta {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  margin-top: 0.25rem;
-  font-size: 1rem;
-}
-
-.cat-section ol {
-  list-style: none;
-  padding: 0;
-}
-
-.cat-section li {
-  font-size: 1.2rem;
-  margin-bottom: 0.5rem;
-}
-
-.expand-btn {
-  background: none;
-  border: none;
-  color: #A5C3FF;
-  font-size: 1.2rem;
-  cursor: pointer;
-  padding: 0 0.25rem;
-}
-
-.divider {
-  border-color: #F5F5F5;
-  margin: 3rem 0;
-}
-
-/* ── Season History ── */
-.season-section {
-  margin-bottom: 2rem;
-  text-align: center;
-}
-
-.season-section h2 {
-  font-size: 2.25rem;
-  margin-bottom: 1rem;
-}
-
-.season-section ol {
-  list-style: none;
-  padding: 0;
-}
-
-.place-1 { font-size: 2.25rem; margin-bottom: 0.5rem; }
-.place-2 { font-size: 1.75rem; margin-bottom: 0.5rem; }
-.place-3 { font-size: 1.5rem;  margin-bottom: 0.5rem; }
-.place-other { font-size: 1.2rem; margin-bottom: 0.5rem; }
-
-.rec {
-  font-size: calc(1em / 1.7);
-  margin-left: 6px;
-  vertical-align: middle;
-}
-
-.mvp {
-  font-size: 1rem;
-  color: #FFD700;
-  margin-top: 2px;
-}
-.mvp span { font-weight: 500; }
-
-/* ── Team Page ── */
-.back-link { text-align: center; margin-bottom: 1rem; }
-
-.team-title {
-  text-transform: uppercase;
-  font-size: 3rem;
-  text-align: center;
-  margin-bottom: 1.5rem;
-  color: #F5F5F5;
-}
-
-.team-subtitle {
-  text-align: center;
-  margin-bottom: 2.5rem;
-  color: #F5F5F5;
-}
-
-.stats-card {
-  max-width: 400px;
-  margin: 0 auto;
-  font-size: 1.2rem;
-}
-
-.stats-card > div { margin-bottom: 1rem; }
-
-.filter-row {
-  display: flex;
-  justify-content: center;
-  margin: 2.5rem 0 1.5rem;
-}
-
-.filter-btn {
-  padding: 0.5rem 1.2rem;
-  margin: 0 0.5rem;
-  border: none;
-  border-radius: 20px;
-  background: rgba(255, 255, 255, 0.13);
-  color: #fff;
-  font-size: 1.1rem;
-  cursor: pointer;
-  transition: background 0.15s, color 0.15s;
-}
-
-.filter-btn.selected {
-  background: #FFD700;
-  color: #003366;
-  font-weight: 700;
-  outline: 2px solid #FFD700;
-}
-
-.graph-wrap {
-  width: 100%;
-  max-width: 700px;
-  margin: 0 auto;
-  overflow-x: auto;
-}
+@media(max-width:375px){.trophy{display:none}.hero h1{font-size:8.5vw}.standings :is(th,td){padding:10px 4px;font-size:12px}}

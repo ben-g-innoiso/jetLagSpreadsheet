@@ -1,0 +1,92 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const read=p=>readFileSync(p,'utf8');
+const data=Object.fromEntries(['teams','leagueHistory','current','archive'].map(k=>[k,JSON.parse(read(`data/${k}.json`))]));
+const node=()=>({value:'',focus(){},classList:{toggle(){}},setAttribute(){},getAttribute(){return 'false'}});
+const ids=['content','menu','nav','freshness','year','first','second','results','filterOwner','search','snapshot'];
+const nodes=Object.fromEntries(ids.map(k=>[k,node()]));
+nodes.snapshot.textContent=JSON.stringify(data);
+const ctx=vm.createContext({location:{hash:''},window:{scrollTo(){},addEventListener(){}},document:{getElementById:id=>nodes[id]},console});
+vm.runInContext(read('src/app.js'),ctx);
+const render=hash=>{
+  ctx.location.hash='#'+hash;
+  nodes.filterOwner.value=nodes.year.value='all';nodes.search.value='';
+  ctx.route();
+  const html=nodes.content.innerHTML;
+  assert.doesNotMatch(html,/undefined|NaN|Infinity|could not load/);
+  return html;
+};
+test('only the two named leagues and their approved seasons',()=>{
+  const approved={dynasty:'1312482000380108800',redraft:'1389344537117220864'};
+  assert.deepEqual(data.current.seasons.map(s=>s.league).sort(),['dynasty','redraft']);
+  for(const s of data.current.seasons){
+    const season=data.leagueHistory.find(r=>r.year===s.year&&s.league===r.league);
+    assert.equal(season.sleeperLeagueId,approved[s.league]);
+    const stats=ctx.allPlay(s);
+    assert.equal(stats.length,12);
+    for(const t of s.standings){
+      const r=stats.find(a=>a.id===t.id);
+      assert.equal(r.w,t.w);assert.equal(r.l,t.l);assert.equal(r.t,t.t);
+      assert.equal(Math.round(r.pf*100),Math.round(t.pf*100));
+      const pa=s.games.reduce((sum,[,a,b,x,y])=>sum+(a===t.id?y:b===t.id?x:0),0);
+      assert.equal(Math.round(pa*100),Math.round(t.pa*100));
+    }
+  }
+  assert.match(render('home'),/Rome Odunze Breakout Year\?/);
+  assert.match(render('home'),/Jet lag so no/);
+});
+test('archive integrity and all-play totals',()=>{
+  const trades=new Set();
+  for(const s of [...data.archive,...data.current.seasons]){
+    const roster=new Set(data.teams.filter(o=>o[s.league+'Active']).map(o=>o.id));
+    for(let w=1;w<=s.through;w++){
+      const week=s.games.filter(g=>g[0]===w);
+      assert.equal(week.length,6);
+      assert.deepEqual(new Set(week.flatMap(g=>[g[1],g[2]])),roster);
+    }
+    assert.ok(Math.abs(ctx.allPlay(s).reduce((a,r)=>a+r.luck,0))<1e-6);
+    for(const t of s.trades){
+      assert.ok(!trades.has(t.id));trades.add(t.id);
+      for(const [id,items] of Object.entries(t.got)){
+        assert.ok(roster.has(id)&&items.length);
+        for(const v of items)assert.ok(Array.isArray(v)?roster.has(v[2]):typeof v==='string'&&v.length);
+      }
+    }
+    for(const [pick,round,id,name] of s.draft)assert.ok(pick&&round&&roster.has(id)&&name);
+  }
+});
+test('owner filters recalculate totals and omit open seasons',()=>{
+  for(const [format,record] of [['both','64–89'],['dynasty','23–47'],['redraft','41–42']]){
+    assert.ok(render('team/bennyg/'+format).includes(record));
+  }
+  assert.match(render('team/fuzzy/redraft'),/No completed/);
+  assert.doesNotMatch(render('history/both'),/2026 Dynasty/);
+  for(const t of data.teams)for(const f of ['dynasty','redraft','both'])render(`team/${t.id}/${f}`);
+});
+test('all ordered pairings reverse correctly in every format',()=>{
+  const active=data.teams.filter(t=>t.dynastyActive||t.redraftActive).map(t=>t.id);
+  let total=0;
+  for(const f of ['dynasty','redraft','both'])for(const a of active)for(const b of active)if(a!==b){
+    const p=ctx.pair(a,b,f),q=ctx.pair(b,a,f);
+    assert.equal(p.length,q.length);p.forEach((g,i)=>assert.equal(g.x,q[i].y));
+    if(f==='both')total+=p.length;
+    render(`compare/${a}/${b}/${f}`);
+  }
+  assert.equal(total/2,[...data.archive,...data.current.seasons].reduce((a,s)=>a+s.games.length,0));
+  assert.equal(ctx.pair('fuzzy','tom','both').length,0);
+  assert.match(render('compare/bennyg/noah/dynasty'),/DeVonta Smith/);
+});
+test('navigation, draft and trade search, and empty states',()=>{
+  for(const page of ['home','owners','compare','records','analytics','trades','draft','history','about']){
+    for(const f of ['dynasty','redraft','both'])render(page+'/'+f);
+  }
+  render('draft/dynasty');nodes.search.value='Jeanty';nodes.search.oninput();
+  assert.match(nodes.results.innerHTML,/Ashton Jeanty/);
+  nodes.search.value='missing-name-123';nodes.search.oninput();
+  assert.match(nodes.results.innerHTML,/No matching picks/);
+  render('trades/redraft');nodes.year.value='2026';nodes.year.onchange();
+  assert.doesNotMatch(nodes.results.innerHTML,/Dynasty/);
+  assert.doesNotMatch(render('team/%3cimg%3e'),/<img/);
+});

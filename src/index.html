@@ -1,13 +1,28 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🏆 THIS LEAGUE.</title>
-    <link rel="stylesheet" href="style.css">
-  </head>
-  <body>
-    <div id="app"></div>
-    <script src="app.js"></script>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0a1d34">
+  <meta name="description" content="Rome Odunze Breakout Year? and Jet lag so no. Two leagues, one record book, since 2015.">
+  <title>THIS LEAGUE. · Jet Lag</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="#home" aria-label="This League home">
+        <svg viewBox="0 0 40 32" width="35" height="30" aria-hidden="true"><path fill="currentColor" d="M0 3h40l-5 6H7zm10 10h23l-5 6H17zm10 10h6l-3 4z"/></svg>
+        THIS LEAGUE<span>.</span>
+      </a>
+      <button id="menu" aria-expanded="false" aria-controls="nav">Menu ☰</button>
+      <nav id="nav" aria-label="League"></nav>
+    </div>
+  </header>
+  <main class="wrap" id="content" tabindex="-1"><p class="box">Loading league records…</p></main>
+  <footer class="wrap"><b>JET LAG &nbsp; / &nbsp; EST. 2015</b><span id="freshness"></span><a href="#about">Data notes</a></footer>
+  <noscript>This record book needs JavaScript to display the saved league data.</noscript>
+  <script src="./app.js"></script>
+</body>
 </html>
