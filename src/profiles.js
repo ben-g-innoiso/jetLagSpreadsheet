@@ -208,7 +208,7 @@ function hallRecords(f){
     const grades=snapshots.filter(s=>inFormat(s,f)).flatMap(s=>
       assetGrades(s).filter(p=>Number.isFinite(p.delta)).map(p=>({...p,year:s.year,league:s.league})));
     const pick=p=>[esc(p.player),signed(p.delta),season(p)+' · #'+p.pick+' by '+name(p.owner),
-      'assets/'+p.league+'/grades/'+p.year+'/'+p.owner];
+      'assets/'+p.league+'/grades/'+p.year+'/'+p.owner+'/original'];
     if(grades.length){
       fame.push(['Draft steal · points above benchmark',group(grades,p=>Math.round(p.delta*100),pick)]);
       shame.push(['Draft bust · points below benchmark',group(grades,p=>-Math.round(p.delta*100),pick)]);
@@ -239,7 +239,7 @@ function hallView(f='both') {
     `<div class="pf-sources"><span>Game logs · ${coverage(f)}</span><a href="#records/${f}">Record book →</a><a href="#playoffs/${f}">Playoff upsets →</a>
     <a href="#history/${f}">Season history →</a></div>`+review(games.filter(g=>inFormat(g,f)))+
     `<div class="split pf-wings">${panel('Hall of Fame','fame',fame)}${panel('Hall of Shame','shame',shame)}</div>
-    <p class="tableNote">Streaks reset each season. Rivalry leads use wins minus losses. Playoff margins exclude placement games. Draft marks compare recorded draft-season points with similar picks. Missing weeks can depress a grade. Trade counts give each player and pick one unit regardless of value. * The 2021 seasons retain the original asterisk.</p>`+
+    <p class="tableNote">Streaks reset each season. Rivalry leads use wins minus losses. Playoff margins exclude placement games. Draft honors use the original grades, which compare draft-season points with nearby picks at the same position. Missing weeks can depress a grade. Trade counts give each player and pick one unit regardless of value. * The 2021 seasons retain the original asterisk.</p>`+
     section('All-time owner rankings','analytics/'+f,'Season analytics')+
     `<p class="fine">Minimum ${min} completed seasons. Each league counts separately. Owners tied to two decimal places share a rank.</p>
     <details class="box pf-fold"><summary>How the score works</summary>

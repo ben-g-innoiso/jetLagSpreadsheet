@@ -5,10 +5,10 @@ import vm from 'node:vm';
 import {addOrigins} from '../scripts/picks.mjs';
 
 const read=p=>readFileSync(p,'utf8');
-const data=Object.fromEntries(['teams','leagueHistory','archive','current','lineups'].map(k=>[k,JSON.parse(read('data/'+k+'.json'))]));
+const data=Object.fromEntries(['teams','leagueHistory','archive','current','lineups','office','boxes'].map(k=>[k,JSON.parse(read('data/'+k+'.json'))]));
 const seasons=[...data.archive,...data.current.seasons];
 const nodes={},ctx=vm.createContext({document:{getElementById:id=>nodes[id]},location:{hash:''}});
-for(const file of ['assets','app'])vm.runInContext(read('src/'+file+'.js').split('async function boot(')[0],ctx);
+for(const file of ['assets','draftvalue','app'])vm.runInContext(read('src/'+file+'.js').split('async function boot(')[0],ctx);
 ctx.initialize(data);
 test('draft slots follow the original seat even after a pick changes hands',()=>{
   const teams=Array.from({length:12},(_,i)=>({id:'o'+i,sleeperUserId:'user'+i}));

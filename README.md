@@ -68,12 +68,21 @@ git diff --stat
 - `data/archive.json` contains weekly scores, trades and picks from 2022–25 Dynasty and 2023–25 Redraft. `data/current.json` holds 2026. The recaps use only games through the selected week. Optional commissioner notes can go in the top-level `notes` array of current.json with fields `league`, `year`, `week`, `text` and `author`.
 - Each game stores week, both owners and both scores. Six verified 2024 Redraft commissioner adjustments are stored separately from the original starter scores. Two changed game outcomes. Noah’s 2023 Redraft weekly scores total one point more than his official season total. Both sources are preserved.
 - `data/postseason.json` uses actual championship and consolation brackets. The simulator changes only on-screen picks. Combined rivalry records add completed championship-bracket games. The weekly record book covers the regular season.
-- `data/lineups.json` contains starter and optimized totals plus draft-season production. Historical reserve and taxi designations are incomplete, so the model measures full-roster potential. Draft grades use same-position peers and require enough scored weeks. They exclude future dynasty value.
+- `data/lineups.json` contains starter and optimized totals plus draft-season production. Historical reserve and taxi designations are incomplete, so the model measures full-roster potential. The original draft grades and draft honors use same-position peers and require enough scored weeks.
 - Each draft pick stores overall pick, round, selecting owner, name, position and original slot owner. Traded pick arrays store year, round and original owner. Two ownership gaps in the Dynasty archive are labeled in the trade trees.
 
 - `data/boxes.json` saves roster rows with starters first, then reserves. The replay holds all other scores fixed. The swap model can rearrange slots and uses available position information. Some reserves might have been ineligible at kickoff. Regular-season ranks and all-play use official totals.
 - `data/office.json` records adds, drops, drafts, deals and current pick ownership. Moves use completion time in Denver. The trade tracker uses completion dates in UTC. Missing bids stay unknown. The hypothetical future draft order reverses regular-season rank.
 - Both leagues award five spots by record and the sixth to the remaining team with the most points. The [Playoff Machine](https://bgriff26.github.io/jetLagSpreadsheet/#race/dynasty) uses 3,000 simulated seasons and lists its tiebreak and matchup assumptions. Confirmed brackets take priority.
+
+### Draft grades
+
+Under **More → Roster moves → Draft grades**, choose an owner and open a pick. `#assets/dynasty/grades/2025/bennyg/career/13` opens the 13th pick of the 2025 Dynasty draft. **To date** follows Dynasty selections across seasons. **Year 1** limits the same method to the draft season. Redraft always stops at season end. **Original** preserves the old draft-season comparison and the Hall of Fame and Shame records.
+
+- Join the draft slot to the player ID in `office.json`, then follow regular-season roster rows in `boxes.json`. The weekly benchmark is the median starter score at the player’s position in that league, including flex and superflex starts. We use the draft position when available for that season, otherwise the saved player directory. Round weekly medians and peer averages to the nearest hundredth before subtracting.
+- Each rostered week earns only points above that benchmark. Include bench results and performances after a trade. Show actual starts for the drafter separately. No playoff games, team score adjustments, trade proceeds or future estimates enter the grade. Missing weeks are unobserved, so limited roster coverage can depress returns.
+- Require at least four recorded weeks. Compare the total with the mean of the 12 nearest other eligible picks in that draft across positions, with earlier picks winning distance ties. The best player taken in the next 12 slots is for context only.
+- Divide the difference by the population standard deviation of eligible pick values within that draft. Scores at or above 1 and ⅓ earn A and B. Scores at or below −1 and −⅓ earn F and D. Everything between −⅓ and ⅓ earns C. Missing comparisons and zero spread leave a dash. Owner scores divide the sum of graded pick scores by the square root of graded pick count, with the same thresholds. Owner rankings use this score and show the unscaled net point difference alongside it.
 
 ### Trade records
 

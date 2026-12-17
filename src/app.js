@@ -400,7 +400,7 @@ function navigation(page,f){
     </div></details>`;
 }
 function route(){
-  const [raw,x,y,z,q]=location.hash.slice(1).split('/');
+  const [raw,x,y,z,q,gradeScope,pickNo]=location.hash.slice(1).split('/');
   const page=Object.hasOwn(pages,raw)||['team','assets'].includes(raw)?raw:'home';
   const val=page==='team'?y:page==='compare'?z:x;
   const f=formats.includes(val)?val:'both';
@@ -430,7 +430,7 @@ function route(){
     compare:()=>compare(a,b,f,scope),history:()=>historyPage(f),records:()=>recordPage(f),
     analytics:()=>analyticsView(f,y,z,q),trades:()=>archivePage(page,f,selYear,valid(z)?z:'all'),
     draft:()=>archivePage(page,f,selYear,valid(z)?z:'all'),about,playoffs:()=>playoffView(f,y,z),
-    hall:()=>hallView(f),recaps:()=>recapsView(f,y,z),assets:()=>assetsView(f,y,z,q),
+    hall:()=>hallView(f),recaps:()=>recapsView(f,y,z),assets:()=>assetsView(f,y,z,q,gradeScope,pickNo),
     network:()=>networkView(f,y,z),lineups:()=>lineupView(f,y)
   };
   menu(false);
@@ -469,7 +469,7 @@ function route(){
   if(page==='recaps')bindRecaps(f,y,z);
   if(page==='playoffs')bindPlayoffs(f,y,z);
   if(page==='lineups')bindLineup(f,y);
-  if(page==='assets')bindAssets(f,y,z,q);
+  if(page==='assets')bindAssets(f,gradeScope);
   if(page==='network')bindNetwork(f,y,z);
   if(['draft','trades'].includes(page)){
     const filter=()=>filterArchive(page,f);

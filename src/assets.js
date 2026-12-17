@@ -123,7 +123,7 @@ function assetGrades(s){
   });
 }
 
-function assetClassView(s,id){
+function assetClassView(s,id,selected){
   const rows=assetGrades(s);
   const byOwner=[...new Set(rows.map(p=>p.owner))].map(a=>{
     const list=rows.filter(p=>p.owner===a);
@@ -132,12 +132,12 @@ function assetClassView(s,id){
     return {a,count:list.length,n:graded.length,delta:total-baseline,grade:assetLetter(baseline?total/baseline:null)};
   }).sort((a,b)=>!!b.n-!!a.n||b.delta-a.delta);
   const url=`#assets/${s.league}/grades/${s.year}`;
-  const ownersList=byOwner.map(o=>`<a href="${url}/${o.a===id?'all':o.a}"${o.a===id?' aria-current="true"':''}>
+  const ownersList=byOwner.map(o=>`<a href="${url}/${o.a===id?'all':o.a}/original"${o.a===id?' aria-current="true"':''}>
     <b class="ax-grade ax-${o.grade}">${o.grade}</b>
     <div><b>${name(o.a)}</b><small>${o.n}/${o.count} graded</small></div>
     <b>${o.n?signed(o.delta):'—'}</b></a>`).join('');
   const list=rows.filter(p=>id==='all'||p.owner===id);
-  const body=list.map(p=>`<details class="ax-pick">
+  const body=list.map(p=>`<details class="ax-pick"${p.pick===selected?' open':''}>
     <summary><b class="ax-grade ax-${p.grade}">${p.grade}</b><div><b>${esc(p.player)}</b><small>#${p.pick} · ${esc(p.pos)} · ${name(p.owner)}</small></div>
       <div><b>${p.delta===null?'—':signed(p.delta)}</b><small>${p.weeks} wk</small></div></summary>
     <div class="ax-detail">
@@ -148,18 +148,35 @@ function assetClassView(s,id){
     </div></details>`).join('');
   return section(season(s),`draft/${s.league}/${s.year}`,'Draft board ›')+
     `<div class="ax-classes"><section class="box ax-owners"><h3>Class returns</h3>${ownersList}</section>
-      <section class="box"><h3>${id==='all'?'All selections':`${name(id)} <a class="ax-tree-link" href="${url}">All selections ›</a>`}</h3>${body||empty('No picks by this owner.')}</section></div>`;
+      <section class="box"><h3>${id==='all'?'All selections':`${name(id)} <a class="ax-tree-link" href="${url}/all/original">All selections ›</a>`}</h3>${body||empty('No picks by this owner.')}</section></div>`;
 }
-function assetDraftView(f,param,extra){
+function assetDraftView(f,param,extra,scope,selected){
   const years=yearOptions(f), y=years.find(([k])=>k===Number(param))?.[0]||years[0]?.[0];
   const id=active.some(a=>a.id===extra)?extra:'all';
-  return `<div class="ax-two">${choose('Draft year','axYear',years,y)}${choose('Owner','axOwner',ownerChoices(true),id)}</div>
+  const mode=scope==='original'||scope==='first'&&f!=='redraft'?scope:'career';
+  const choices=f==='redraft'?[['career','Season value'],['original','Original']]:
+    [['career','To date'],['first','Year 1'],['original','Original']];
+  const tabs=choices.map(([k,label])=>`<a href="#assets/${f}/grades/${y}/${id}/${k}${selected?'/'+selected:''}"${k===mode?' aria-current="true"':''}>${label}</a>`).join('');
+  const drafts=snapshots.filter(s=>inFormat(s,f)&&s.year===y);
+  const switcher=`<div class="tabs dv-tabs">${tabs}</div>`;
+  if(selected&&mode!=='original'){
+    return `<div class="dv-full">${title(season(drafts[0])+' · Pick #'+selected,'Draft grades')}${switcher}
+      ${draftValueView(drafts[0],id,mode,selected)}${draftRules()}</div>`;
+  }
+  const controls=`<div class="dv-controls"><div class="ax-two">${choose('Draft year','axYear',years,y)}${choose('Owner','axOwner',ownerChoices(true),id)}</div>
+    ${switcher}</div>`;
+  if(mode!=='original'){
+    const note=mode==='first'||f==='redraft'?'Draft season only.':'Dynasty includes later seasons.';
+    return controls+`<p class="dv-note">We compare points above the weekly median starter with 12 nearby picks. ${note}</p>`+
+      draftRules()+drafts.map(s=>draftValueView(s,id,mode)).join('');
+  }
+  return controls+`
     <p class="strip">Scores show draft-season points above or below similar picks. Choose an owner to filter, then open a pick to check the comparison.</p>
     <details class="box ax-method"><summary>How grades work</summary>
     <p>Compare each player’s recorded regular-season points with the average of the five closest picks at the same position in that draft. Earlier picks break distance ties. We require at least four recorded weeks per player, three peers and a positive average.</p>
     <p>Class totals use graded picks only. Divide total points by total peer expectations. A starts at 125%, B at 110%, C at 90% and D at 75%. Below 75% earns an F. A dash means there is too little data.</p>
     <p>Points include recorded bench weeks and follow the player after trades. Missing weeks can depress totals. Dynasty grades cover only that draft season and exclude future value.</p></details>`+
-    snapshots.filter(s=>inFormat(s,f)&&s.year===y).map(s=>assetClassView(s,id)).join('');
+    drafts.map(s=>assetClassView(s,id,selected)).join('');
 }
 function assetHistory(f,db,param){
   let key;
@@ -202,19 +219,25 @@ function assetHistory(f,db,param){
       <p class="fine">Grouped by season. Only completed trades and draft selections appear here. A waiver move may interrupt ownership.</p>
     </section></div>`;
 }
-function assetsView(f,sub,param,extra){
+function assetsView(f,sub,param,extra,scope,pickNo){
   const options={tree:'Trade trees',player:'Player history',grades:'Draft grades'};
   const mode=Object.hasOwn(options,sub)?sub:'tree';
   const menu=Object.entries(options).map(([k,label])=>`<a href="#assets/${f}/${k}"${mode===k?' aria-current="true"':''}>${label}</a>`).join('');
-  const suffix=(mode==='tree'?[mode]:[mode,param,extra]).filter(Boolean).map(v=>esc(String(v))).join('/');
-  const html=mode==='grades'?assetDraftView(f,param,extra):mode==='player'?assetHistory(f,assetIndex(f),param):assetTreeView(f,assetIndex(f),param);
+  const match=mode==='grades'&&pickNo&&snapshots.find(s=>s.league===f&&s.year===Number(param));
+  const selected=match&&match.draft.some(d=>d[0]===Number(pickNo)&&(extra==='all'||extra===d[2]))?Number(pickNo):null;
+  const suffix=(mode==='tree'?[mode]:[mode,param,extra,mode==='grades'?scope:null]).filter(Boolean).map(v=>esc(String(v))).join('/');
+  const html=mode==='grades'?assetDraftView(f,param,extra,scope,selected):mode==='player'?assetHistory(f,assetIndex(f),param):assetTreeView(f,assetIndex(f),param);
+  if(mode==='grades'){
+    const head=selected&&scope!=='original'?'':title('Trades & drafts','Draft grades')+formatTabs('assets',f,'/'+suffix);
+    return `<div class="ax-page dv-page">${head}${html}<div class="tabs dv-more">${menu}</div></div>`;
+  }
   return title('Trades & drafts',options[mode],coverage(f))+`<div class="ax-tabs">${formatTabs('assets',f,'/'+suffix)}<div class="tabs">${menu}</div></div>
     <div class="ax-page">${html}</div>`;
 }
-function bindAssets(f){
+function bindAssets(f,scope){
   if($('axTrade'))$('axTrade').onchange=()=>{location.hash=`assets/${f}/tree/${$('axTrade').value}`;};
   if($('axYear')&&$('axOwner')){
-    const update=()=>{location.hash=`assets/${f}/grades/${$('axYear').value}/${$('axOwner').value}`;};
+    const update=()=>{location.hash=`assets/${f}/grades/${$('axYear').value}/${$('axOwner').value}${['first','original'].includes(scope)?'/'+scope:''}`;};
     $('axYear').onchange=$('axOwner').onchange=update;
   }
   if($('axSearch')){
