@@ -110,7 +110,7 @@ function draftReport(s,scope='career'){
     return {pick,round,owner,player,pos,origin,pid,log,issue,value,starts:starts.length,
       own:starts.filter(v=>v.id===owner).length,hits:log.filter(v=>v.value>0).length};
   });
-  return {...draftBenchmarks(rows),end,weeks:ledger.weeks};
+  return {...draftBenchmarks(rows),end,weeks:ledger.weeks,byPlayer:ledger.byPlayer};
 }
 
 const dvPts=c=>c==null?'—':fixed(Math.round(c)/100);
@@ -127,6 +127,43 @@ function draftRules(){
     <p><b>Limits.</b> We need four rostered weeks, 12 comparisons and some variation in scores. Missing weeks contribute no estimate and may understate value. Classes use graded picks only. Grades measure production to date and can change. They exclude trade proceeds and projected future value.</p></details>`;
 }
 
+// Rank raw starter points for this season, keeping bench production in the grade only.
+function draftForm(p,report){
+  const current=row=>row.year===report.end&&row.start&&row.pos===p.pos;
+  const starts=p.log.filter(current);
+  const season=snapshots.find(s=>s.league==='dynasty'&&s.year===report.end);
+  if(!starts.length)return `<small class="dv-form">No recorded ${esc(p.pos)} starts in ${report.end} through Week ${season.through}.</small>`;
+  const points=sum(starts,r=>r.points);
+  let rank=1;
+  for(const log of report.byPlayer.values()){
+    const other=log.filter(current);
+    if(other.length&&sum(other,r=>r.points)>points)rank++;
+  }
+  return `<div class="dv-form"><b>${report.end} · ${esc(p.pos)}${rank} in league lineups</b>
+    <small>${dvPts(points)} pts in ${starts.length} ${starts.length===1?'start':'starts'} · ${dvPts(points/starts.length)} per start</small>
+    <small>Ranked by total starter points through Week ${season.through}</small></div>`;
+}
+
+const dvSource='<a href="https://statsguyfantasy.com" target="_blank" rel="noopener noreferrer">Data from Stats Guy Fantasy</a>';
+const dvMarket=(s,scope)=>s.league==='dynasty'&&scope==='career'&&market?.latest;
+const dvPrice=quote=>quote[3].toLocaleString('en-US');
+const dvPosition=quote=>esc(quote[0])+quote[1];
+
+function draftMarket(s,p){
+  const before=market.drafts[s.year],fall=market.preseason,latest=market.latest;
+  const boards=[['Pre-draft',before],['Preseason',fall],['Latest',latest]]
+    .filter(([label,board])=>board&&(label!=='Preseason'||(board.asOf>=(before?.asOf||String(s.year))&&board.asOf<latest.asOf)));
+  const tiles=boards.map(([label,board])=>{
+    const quote=board.players[p.pid];
+    return `<div><small>${label}</small><small>${day(board.asOf)}</small>
+      ${quote?`<strong>${dvPosition(quote)}</strong><small>#${quote[2]} overall</small><b>${dvPrice(quote)}</b>`:'<b>No quote</b>'}</div>`;
+  });
+  return `<section class="dv-market"><h4>Superflex trade value</h4>
+    <div class="dv-prices">${tiles.join('')}</div>
+    <small>${dvSource} · 4-point passing TDs · No TE premium</small>
+    <small>Market values are estimates from trades. They don’t affect the production grade.</small></section>`;
+}
+
 function draftReceipt(s,p,report,scope,yearOne){
   const next=report.rows.filter(a=>a.pick>p.pick&&a.pick<=p.pick+12&&!a.issue)
     .sort((a,b)=>b.value-a.value||a.pick-b.pick)[0];
@@ -135,10 +172,15 @@ function draftReceipt(s,p,report,scope,yearOne){
   const links=`<div class="dv-links">${assetLink(p.player,s.league)}
     ${p.pid?`<a href="#players/${s.league}/${encodeURIComponent(p.pid)}">Player log ›</a>`:''}
     ${p.origin?assetLink([s.year,p.round,p.origin],s.league):''}</div>`;
+  const dynasty=s.league==='dynasty',toDate=dynasty&&scope==='career';
+  const period=dynasty&&s.year>2022?'rookie year':'draft season';
+  const label=toDate?`To date ${p.grade}${yearOne?` · ${s.year} ${period} ${yearOne}`:''}`:
+    `${s.year} ${period} only${dynasty?` · <a href="#${dvPath(s,p.owner,'career',p.pick)}">See to date ›</a>`:''}`;
+  const context=toDate&&p.pid?draftForm(p,report)+(dvMarket(s,scope)?draftMarket(s,p):''):'';
   const head=`<div class="dv-title">${dvBadge(p.grade)}<div><h3>${esc(p.player)}</h3>
     <small>#${p.pick} · ${esc(p.pos)} · Drafted by ${name(p.owner)}</small>
-    ${yearOne?`<b class="dv-shift">Year 1 ${yearOne} → To date ${p.grade}</b>`:''}</div></div>`;
-  if(p.issue)return back+`<article class="box dv-receipt">${head}<p>${p.issue} · ${p.log.length} of ${report.weeks} rostered weeks</p>${links}</article>`;
+    <b class="dv-shift">${label}</b></div></div>`;
+  if(p.issue)return back+`<article class="box dv-receipt">${head}<p>${p.issue} · ${p.log.length} of ${report.weeks} rostered weeks</p>${context}${links}</article>`;
   const log=p.log.filter(r=>r.value>0).sort((a,b)=>b.value-a.value);
   const best=log[0];
   const example=best?`<p>In <a href="#box/${s.league}/${best.year}/${best.week}/${best.id}">${best.year} Week ${best.week}</a>, ${esc(p.player)} scored ${dvPts(best.points)}. The median starting ${esc(best.pos)} scored ${dvPts(best.median)}, so this week added <b>${dvPts(best.value)}</b>.</p>`:
@@ -148,8 +190,10 @@ function draftReceipt(s,p,report,scope,yearOne){
     return tr(year,rows.length,rows.filter(r=>r.start).length,rows.filter(r=>r.value>0).length,rows.length?dvPts(sum(rows,r=>r.value)):'—');
   });
   return back+`<article class="box dv-receipt">${head}
-    <div class="dv-math"><div><small>Value</small>${dvPts(p.value)}</div><div><small>Nearby avg</small>${dvPts(p.expected)}</div>
+    <div class="dv-math"><div><small>Pts above</small>${dvPts(p.value)}</div><div><small>Nearby avg</small>${dvPts(p.expected)}</div>
       <div><small>Difference</small>${dvChange(p.delta)}</div></div>
+    <small>Points above the weekly median starter vs. the 12 nearest picks.</small>
+    ${context}
     <p>${p.starts} starts across the league · <b>${p.own} for ${name(p.owner)}</b><small>${p.log.length} of ${report.weeks} weeks on a roster</small></p>
     ${table(['Year','Wks','Starts','Above','Value'],yearly)}
     <small>Value adds up the points above the weekly median starter at this position. “Above” counts those weeks, including bench performances.</small>
@@ -171,26 +215,35 @@ function draftValueView(s,id,scope,selected){
   const {rows,classes,end,spread}=report;
   const first=end>s.year?draftReport(s,'first')?.rows:null;
   const earlier=p=>first?.find(v=>v.pick===p.pick)?.grade;
-  const prior=p=>earlier(p)?` · Year 1 ${earlier(p)}`:'';
+  const latest=dvMarket(s,scope);
+  const prior=p=>earlier(p)?` · ${s.year} grade ${earlier(p)}`:'';
+  const quoteLine=p=>{
+    if(!latest||!p.pid)return '';
+    const q=latest.players[p.pid];
+    return `<small class="dv-quote">Market · ${q?`${dvPosition(q)} · ${dvPrice(q)}`:'No quote'}</small>`;
+  };
   const summary=`<p class="fine">${end===s.year?'Draft season':s.year+'–'+end} · ${report.weeks} regular-season weeks · ${rows.filter(p=>!p.issue).length}/${rows.length} graded${spread>0?' · A at +'+dvPts(spread)+' pts vs. nearby picks':''}</p>`;
   const focus=rows.find(p=>p.pick===selected&&(id==='all'||p.owner===id));
   if(focus)return draftReceipt(s,focus,report,scope,earlier(focus))+`<div class="dv-foot">${summary}</div>`;
   const list=rows.filter(p=>id==='all'||p.owner===id);
+  const credit=latest&&list.length?`<div class="dv-credit"><b>Superflex market · ${day(latest.asOf)}</b>
+    <small>${list.filter(p=>latest.players[p.pid]).length}/${list.length} picks priced · ${dvSource}</small></div>`:'';
   const leader=list.filter(p=>!p.issue).sort((a,b)=>b.delta-a.delta||a.pick-b.pick)[0];
   const who=classes.find(o=>o.id===id);
   const spotlight=leader?`<a class="dv-hero" href="#${dvPath(s,leader.owner,scope,leader.pick)}">
     <div>${kicker(id==='all'?'Best return vs. nearby picks':name(id)+' · Best return vs. nearby picks')}
-      <h3>#${leader.pick} · ${esc(leader.player)}</h3><span>${name(leader.owner)} · ${leader.hits} weeks above median${prior(leader)} · Grade ${leader.grade}</span></div>
+      <h3>#${leader.pick} · ${esc(leader.player)}</h3><span>${name(leader.owner)} · ${leader.hits} weeks above median · ${first?'To date':'Grade'} ${leader.grade}${prior(leader)}</span></div>
     <div><b>${dvChange(leader.delta)}</b><span>See the math ›</span></div></a>`:'';
   const board=classes.map(o=>`<a href="#${dvPath(s,o.id===id?'all':o.id,scope)}"${o.id===id?' aria-current="true"':''}>
     ${dvBadge(o.grade)}<div><b>${name(o.id)}</b><small>${o.n}/${o.total} graded</small></div><b>${dvChange(o.delta)}</b></a>`).join('');
   const cards=list.map(p=>`<a class="dv-pick" href="#${dvPath(s,p.owner,scope,p.pick)}">${dvBadge(p.grade)}
-    <div><b>${esc(p.player)}</b><small>#${p.pick} · ${esc(p.pos)} · ${name(p.owner)}${prior(p)}</small>
-      <small>${p.issue||`${p.hits} above median · ${p.starts} starts`}</small></div>
+    <div><b>${esc(p.player)}</b><small>#${p.pick} · ${esc(p.pos)} · ${name(p.owner)}</small>
+      ${first?`<small>To date ${p.grade}${prior(p)}</small>`:''}
+      <small>${p.issue||`${p.hits} above median · ${p.starts} starts`}</small>${quoteLine(p)}</div>
     <div><b>${dvChange(p.delta)}</b><small>${p.log.length}/${report.weeks} wk</small></div></a>`).join('');
   return heading+summary+spotlight+
     `<div class="ax-classes dv-classes${who?' dv-selected':''}">
       <section class="box ax-owners"><h3>Class grades<small>Ranked by grade score · Net points at right</small></h3>${board}</section>
       <section class="box"><h3>${who?`${name(id)} · ${who.grade} <a class="ax-tree-link" href="#${dvPath(s,'all',scope)}">All owners ›</a>`:id==='all'?'All selections':name(id)}</h3>
-        ${cards||empty('No selections by this owner.')}</section></div>`;
+        ${credit}${cards||empty('No selections by this owner.')}</section></div>`;
 }

@@ -29,13 +29,14 @@ const ownerChoices = (all=false) => [...(all?[['all','All owners']]:[]),...activ
 const search = label=>`<label>Search<input type="search" placeholder="${label}" id="search" autocomplete="off"></label>`;
 
 let postseason, lineups, teams, active, owners, completed, snapshots, current, year, games, deals;
-let boxes,office,community,editions;
+let boxes,office,community,editions,market;
 function boxSeason(l,y){return boxes?.seasons?.find(s=>s.league===l&&s.year===Number(y));}
 function weekBox(l,y,w,id){return boxSeason(l,y)?.weeks?.[Number(w)-1]?.[id]||[];}
 function playerName(p){return boxes?.players?.[p]?.[0] || (String(p)==='0'?'Vacant':String(p));}
 function initialize(data) {
   boxes=data.boxes||{players:{},seasons:[]};
   office=data.office||{seasons:[]};
+  market=data.market||null;
   community=data.community||{};
   editions=data.editions||[];
   postseason=data.postseason||{seasons:[]};

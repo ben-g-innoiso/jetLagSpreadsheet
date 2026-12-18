@@ -84,6 +84,14 @@ Under **More → Roster moves → Draft grades**, choose an owner and open a pic
 - Require at least four recorded weeks. Compare the total with the mean of the 12 nearest other eligible picks in that draft across positions, with earlier picks winning distance ties. The best player taken in the next 12 slots is for context only.
 - Divide the difference by the population standard deviation of eligible pick values within that draft. Scores at or above 1 and ⅓ earn A and B. Scores at or below −1 and −⅓ earn F and D. Everything between −⅓ and ⅓ earns C. Missing comparisons and zero spread leave a dash. Owner scores divide the sum of graded pick scores by the square root of graded pick count, with the same thresholds. Owner rankings use this score and show the unscaled net point difference alongside it.
 
+#### Dynasty market and recent form
+
+On **To date**, open [Bryce Young’s pick](https://bgriff26.github.io/jetLagSpreadsheet/#assets/dynasty/grades/2023/jeremy/career/3) to compare production with the latest season and the Superflex market. Season rank uses total regular-season points in this league’s starting lineups at the same position, including Superflex, across all owners. Ties share a rank. Average points per start excludes bench weeks. These figures and market values are context only. Neither changes a grade.
+
+[Data from Stats Guy Fantasy](https://statsguyfantasy.com) via the [rankings API](https://statsguyfantasy.com/developers/docs). Use Superflex Dynasty, four-point passing TDs and no TE premium. The market reflects trades across leagues and does not filter for our exact half-PPR settings. Compare ranks across dates. The value scale can change. “No quote” means the player was missing from that snapshot.
+
+Tuesday’s league refresh also checks prices. Run `node scripts/market.mjs` to update `data/market.json` separately. The importer joins by player ID and saves only this league’s drafted players as `[position, position rank, overall rank, trade value]`. It reuses the day before each draft and September 1 of the latest season when available. Add the day before each new Denver-local draft date to `cutoff` in the script. A failed lookup keeps the previous file. The standalone page makes no API requests.
+
 ### Trade records
 
 Open **More → Roster moves → Trade records**. Choose an owner to rank their deals worst or best first. For example, `#verdicts/both/all/jeremy/worst` shows Jeremy’s entire archive. Open a deal, then **Deal & box scores** for a link to that comparison and every counted start. The trade year selects transactions, not the year in which the players scored.

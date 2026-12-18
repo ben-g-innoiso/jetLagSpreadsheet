@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 
 const read=p=>readFileSync(p,'utf8');
-const data=Object.fromEntries(['teams','leagueHistory','archive','current','boxes','office','lineups'].map(k=>[k,JSON.parse(read('data/'+k+'.json'))]));
+const data=Object.fromEntries(['teams','leagueHistory','archive','current','boxes','office','lineups','market'].map(k=>[k,JSON.parse(read('data/'+k+'.json'))]));
 const seasons=[...data.archive,...data.current.seasons];
 const lookup=(league,y)=>seasons.find(s=>s.league===league&&s.year===y);
 function setup(snapshot){
@@ -136,4 +136,57 @@ test('grades share a pick, keep the original comparison and expose the box-score
     assert.doesNotMatch(html,/undefined|NaN|Infinity/);
     assert.doesNotMatch(ctx.assetsView(f,'grades','2025','all','<img>','<img>'),/<img>/);
   }
+});
+
+test('Bryce Young has separate rookie, multi-year, current starter and market results',()=>{
+  const season=lookup('dynasty',2023);
+  const rookie=ctx.draftReport(season,'first').rows[2];
+  assert.deepEqual([rookie.pid,rookie.hits,rookie.value,rookie.expected,rookie.grade],['9228',1,340,3553,'F']);
+  const yearOne=ctx.assetsView('dynasty','grades','2023','jeremy','first','3');
+  assert.match(yearOne,/2023 rookie year only/);
+  assert.doesNotMatch(yearOne,/Superflex trade value|Stats Guy Fantasy|league lineups/);
+  const toDate=ctx.assetsView('dynasty','grades','2023','jeremy','career','3');
+  assert.match(toDate,/Superflex trade value/);
+  assert.match(toDate,/Data from Stats Guy Fantasy/);
+  assert.match(toDate,/May 21, 2023[\s\S]*QB11[\s\S]*#22 overall[\s\S]*3,141/);
+  const {asOf,players}=data.market.latest;
+  const latestDate=new Date(asOf).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+  assert.ok(toDate.includes(latestDate));
+  if(players['9228']){
+    const [pos,rank,overall,price]=players['9228'];
+    const latest=toDate.split('Latest</small>')[1];
+    assert.ok(latest.includes(pos+rank)&&latest.includes('#'+overall+' overall')&&latest.includes(price.toLocaleString('en-US')));
+  }
+  if(data.current.seasons[0].year===2026){
+    const pick=ctx.draftReport(season).rows[2];
+    assert.deepEqual([pick.player,pick.grade,pick.value,pick.expected,pick.delta],['Bryce Young','D',9870,18614,-8744]);
+    assert.match(toDate,/To date D · 2023 rookie year F/);
+    assert.match(toDate,/2026 · QB7 in league lineups/);
+    assert.match(toDate,/246.18 pts in 13 starts · 18.94 per start/);
+    assert.match(toDate,/total starter points through Week 14/);
+    assert.equal(pick.log.filter(g=>g.year===2026&&g.value>0).length,9);
+  }
+});
+
+test('only Dynasty to date shows price history, with no price imputation or change to production',()=>{
+  const league=(f,mode)=>ctx.assetsView(f,'grades','2023','all',mode);
+  for(const html of [league('dynasty','first'),league('dynasty','original'),league('redraft','career'),
+      ctx.assetsView('redraft','grades','2023','joemass','career','177')]){
+    assert.doesNotMatch(html,/Stats Guy Fantasy|dv-quote|dv-form/);
+  }
+  for(const f of ['dynasty','both']){
+    const view=league(f,'career');
+    assert.equal((view.match(/Data from Stats Guy Fantasy/g)||[]).length,1);
+    assert.doesNotMatch(view,/undefined|NaN|Infinity/);
+  }
+  const snapshot=structuredClone(data);
+  delete snapshot.market.latest.players['9228'];
+  const noQuote=setup(snapshot);
+  const detail=c=>c.assetsView('dynasty','grades','2023','jeremy','career','3');
+  assert.match(detail(noQuote),/Latest[\s\S]*No quote/);
+  const noPrices=setup({...snapshot,market:null});
+  assert.doesNotMatch(detail(noPrices),/Superflex trade value/);
+  const report=c=>JSON.stringify(c.draftReport(lookup('dynasty',2023)).classes);
+  assert.equal(report(ctx),report(noQuote));
+  assert.equal(report(ctx),report(noPrices));
 });

@@ -36,11 +36,12 @@ jobs:
       - name: Fetch and validate the two approved leagues
         run: |
           node scripts/update.mjs
+          node scripts/market.mjs || echo "::warning::Keeping the last saved Superflex prices"
           node --test tests/*.test.mjs
           node scripts/build.mjs
       - name: Save only validated snapshots
         run: |
-          git add -- data/current.json data/postseason.json data/lineups.json data/boxes.json data/office.json data/community.json data/editions.json
+          git add -- data/current.json data/postseason.json data/lineups.json data/boxes.json data/office.json data/community.json data/editions.json data/market.json
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

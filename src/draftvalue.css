@@ -31,7 +31,7 @@
 .dv-receipt{max-width:840px;padding:22px}
 .dv-title{justify-content:flex-start}
 .dv-title .ax-grade{display:grid;place-items:center;font-size:1.6rem;font-weight:900;color:var(--ink);background:var(--gold);border-radius:11px;min-width:52px;height:52px}
-.ax-page .dv-title h3{border:0;padding:0;margin-bottom:4px;font-size:clamp(23px,3vw,31px)}
+.ax-page .box .dv-title h3{border:0;padding:0;margin-bottom:4px;font-size:clamp(23px,3vw,31px)}
 .dv-shift{font-size:14px;color:var(--blue)}
 .dv-classes h3 small{letter-spacing:0;margin-top:5px}
 .dv-math{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--ink);color:white;font-weight:850;font-size:clamp(18px,3vw,26px);letter-spacing:-.03em;margin:20px 0 14px;border-radius:12px;text-align:center}
@@ -56,4 +56,23 @@
  .dv-receipt :is(td,th){font-size:12px;padding:10px 4px;letter-spacing:0}
  .dv-math small{font-size:12px}
  .dv-links{gap:10px}
+}
+
+.dv-form,.dv-credit{background:#eef5fc;border-left:4px solid var(--blue);padding:11px 14px}
+.dv-form{margin:16px 0 18px;border-radius:0 9px 9px 0}
+.dv-quote{color:var(--blue);font-weight:650}
+.dv-market{border-block:1px solid var(--line);padding:16px 0}
+.dv-market h4{margin:0 0 10px;font-size:18px;letter-spacing:-.025em}
+.dv-prices{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-bottom:10px;text-align:center}
+.dv-prices>div{background:var(--paper);padding:11px 2px;border-radius:9px}
+.dv-prices>div:last-child{background:#fff6d9}
+.dv-prices strong{display:block;font-size:23px;line-height:1.15;margin-top:8px}
+.dv-prices small:first-child{font-weight:750;color:var(--ink)}
+.dv-prices b{display:block;font-size:15px;margin-top:5px;color:var(--blue)}
+@media(max-width:460px){
+ .dv-prices small{font-size:11px}
+ .dv-prices b{font-size:14px}
+ .dv-prices strong{font-size:20px}
+ .dv-prices{gap:4px}
+ .dv-shift{font-size:13px}
 }
