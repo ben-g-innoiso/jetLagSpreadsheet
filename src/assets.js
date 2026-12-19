@@ -85,7 +85,7 @@ function assetTreeView(f,db,param){
     const other=event?.t.got[event.id].filter(x=>assetKey(x)!==assetKey(v))||[];
     const info=event?`<small>${day(event.t.date)} · To ${name(event.id)}${repeat?' · Same package':''}</small>
       ${other.length&&!repeat?`<small>Also sent ${other.map(x=>assetLink(x,deal.league)).join(', ')}</small>`:''}
-      ${tradeTreeLink(event.t)}`:draft?`<small>Drafted #${draft.n} by ${name(draft.id)}${stop?' · '+assetLink(draft.p,deal.league):''}</small>`:'';
+      ${tradeTreeLink(event.t)}`:draft?`<small><a href="#assets/${draft.league}/grades/${draft.year}/${draft.id}/career/${draft.n}">Drafted #${draft.n} by ${name(draft.id)}</a>${stop?' · '+assetLink(draft.p,deal.league):''}</small>`:'';
     return `<li><div class="ax-node">${assetLink(v,deal.league)}${info}${stop?`<small>${stop}</small>`:''}</div>`+
       (children.length?`<details${depth<2?' open':''}><summary>${draft?'Selection':`Return · ${children.length}`}</summary>
         <ul>${children.map(c=>branch(c,depth+1)).join('')}</ul></details>`:'')+'</li>';
@@ -143,7 +143,7 @@ function assetClassView(s,id,selected){
     <div class="ax-detail">
       ${p.weeks?`${fixed(p.pts)} recorded points`:'No recorded points'}
       ${p.delta===null?' · Insufficient comparison data':` · ${fixed(p.avg)} peer average`}
-      <small>${assetLink(p.player,s.league)}${p.origin?' · '+assetLink([s.year,p.round,p.origin],s.league):''}</small>
+      <small><a href="${url}/${p.owner}/career/${p.pick}">Pick breakdown ›</a> · ${assetLink(p.player,s.league)}${p.origin?' · '+assetLink([s.year,p.round,p.origin],s.league):''}</small>
       ${p.delta===null?'':'<ul>'+p.peers.map(a=>`<li>#${a.pick} ${assetLink(a.player,s.league)} · ${fixed(a.pts)} pts in ${a.weeks} weeks</li>`).join('')+'</ul>'}
     </div></details>`).join('');
   return section(season(s),`draft/${s.league}/${s.year}`,'Draft board ›')+
@@ -194,7 +194,7 @@ function assetHistory(f,db,param){
     if(e.t)return `<li>${kicker(h)}<h3>${e.from?owner(e.from,e.league)+' → ':''}${owner(e.id,e.league)}</h3>${tradeTreeLink(e.t)}</li>`;
     return `<li>${kicker(h)}<h3>#${e.n} · ${owner(e.id,e.league)} selected ${pick?assetLink(e.p,e.league):esc(e.p)}</h3>
       ${!pick&&e.slot?`<small>Original pick · ${assetLink(e.slot,e.league)}</small>`:''}
-      <a href="#assets/${e.league}/grades/${e.year}/${e.id}">Draft class ›</a></li>`;
+      <a href="#assets/${e.league}/grades/${e.year}/${e.id}/career/${e.n}">Pick breakdown ›</a></li>`;
   };
   const scored=pick?'':snapshots.filter(s=>inFormat(s,f)).map(s=>{
     const p=s.draft.find(a=>assetKey(a[3])===key);

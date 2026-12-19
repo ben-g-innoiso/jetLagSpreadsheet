@@ -82,17 +82,63 @@ function gradeTrade(t,db){
   return {t,week,sides,reason};
 }
 
-function tradeRecords(f,y){
+// Keep both market verdicts independent of the points book. A missing
+// quote on either side leaves just that comparison open.
+function marketComparison(row,prices){
+  const {t,sides}=row;
+  if(t.league!=='dynasty'||!prices?.trades||!row.week||sides.length!==2)return null;
+  const history=prices.trades.history[t.date]||{},latest=prices.latest;
+  function price(item){
+    const pick=Array.isArray(item.v);
+    const generic=pick?`pick:${item.v[0]}:${item.v[1]}`:null;
+    const slot=item.draft?String((item.draft.n-1)%12+1).padStart(2,'0'):null;
+    const exact=slot&&history[generic+'.'+slot];
+    const then=pick?exact||history[generic]:history[item.pid];
+    const current=latest.players[item.pid];
+    const now=item.pid?(current?[current[3],latest.asOf]:null):
+      item.issue==='Undrafted pick'?prices.trades.future[generic]:null;
+    return {then:then||null,now:now||null,kind:!pick?'':item.v[0]===2022?'Startup pick':
+      exact?item.v[1]+'.'+slot:'Round estimate'};
+  }
+  const packages=sides.map(s=>{
+    const items=s.items.map(price);
+    const total=k=>items.length&&items.every(a=>Number.isSafeInteger(a[k]?.[0])&&a[k][0]>0)?
+      sum(items,a=>a[k][0]):null;
+    return {id:s.id,items,then:total('then'),now:total('now')};
+  });
+  function verdict(k){
+    const [a,b]=packages;
+    if(a[k]===null||b[k]===null)return null;
+    const margin=a[k]-b[k];
+    return {margin,winner:margin>0?a.id:margin<0?b.id:null};
+  }
+  const then=verdict('then'),now=verdict('now');
+  const dates=new Set(packages.flatMap(s=>s.items.map(a=>a.then?.[1])).filter(Boolean));
+  const asOf=dates.size===1?[...dates][0]:null;
+  return {packages,then,now,asOf,flip:!!(then?.winner&&now?.winner&&then.winner!==now.winner)};
+}
+
+function verdictMargin(row,id,mode){
+  if(mode==='then'||mode==='now'){
+    const outcome=row.market?.[mode];
+    return outcome?outcome.margin*(row.sides[0].id===id?1:-1):null;
+  }
+  return row.sides.find(s=>s.id===id)?.margin??null;
+}
+
+function tradeRecords(f,y,mode='points'){
   const db=tradeSources();
   const rows=deals.filter(t=>inFormat(t,f)&&(y==='all'||t.year===Number(y))).map(t=>gradeTrade(t,db));
+  for(const row of rows)row.market=marketComparison(row,market);
   const standings=active.filter(a=>f==='both'||a[f+'Active']).map(({id})=>{
     const record={id,w:0,l:0,t:0,open:0,net:0};
     for(const row of rows){
       const side=row.sides.find(s=>s.id===id);
       if(!side)continue;
-      if(row.reason){record.open++;continue;}
-      record[side.margin>0?'w':side.margin<0?'l':'t']++;
-      record.net+=side.margin;
+      const margin=verdictMargin(row,id,mode);
+      if(margin===null){record.open++;continue;}
+      record[margin>0?'w':margin<0?'l':'t']++;
+      record.net+=margin;
     }
     record.n=record.w+record.l+record.t;
     record.rate=record.n?(record.w+record.t/2)/record.n:null;
@@ -105,90 +151,148 @@ const tradeLine=r=>[r.w,r.l,r.t].join('–');
 const tradeDelta=n=>`<b class="vr-delta ${n>0?'vr-plus':n<0?'vr-minus':''}">${signed(n/100)}</b>`;
 const tradeRate=r=>r.n?pct(r.w+r.t/2,r.n):'—';
 
-function verdictRules(){
+const marketNumber=n=>n==null?'—':n.toLocaleString('en-US');
+const marketLeader=o=>!o?'No quote':o.winner?name(o.winner):'Tie';
+const marketCredit='<a href="https://statsguyfantasy.com" target="_blank" rel="noopener noreferrer">Data from Stats Guy Fantasy</a>';
+
+function verdictRules(showMarket=false){
   return `<details class="vr-rules box"><summary>How we score a trade</summary>
+    ${showMarket?`<p><b>Market then</b> adds the Superflex values of the assets received. We use the last available prices before the archived UTC trade date, looking back up to 14 days. Before the rookie draft we use a generic price for the year and round. Once the draft starts, we use the slot price when available. Startup picks have no rookie price.</p>
+    <p><b>Market now</b> uses the latest prices for those same players. A drafted pick becomes the player chosen with it. An unused pick keeps its round estimate. A missing price leaves that comparison open for both owners. “Winner changed” means opposite owners led on two fully priced dates. Ties don’t count as changes.</p>
+    <p>These prices estimate trade value across leagues with Superflex, four-point passing TDs and no TE premium. Pick prices use 12 teams. Compare packages within each date. We add no bonus for a roster spot or a bundle of players. ${marketCredit}.</p>`:''}
     <p>The side with more regular-season starter points since the deal wins. We follow each player in <b>any lineup in that league</b>, even after another trade. The trade week counts only if the start came after the deal. Bench and playoff points stay out.</p>
     <p>A pick follows the player actually drafted at that slot, even if someone else made the selection. We count the original package once per deal. Later trades get their own grades. An undrafted pick or a gap in the records leaves the whole deal open.</p>
     <p>Trade year filters when the deal happened. Redraft ends with that season. Dynasty runs through the latest saved regular-season week. Older trades have had more time to produce. Grades can change and include no projection for future value.</p>
     <p>Equal points earn a tie, worth half a win in win percentage. Net points add up the margins of graded deals. For starts made only for the original recipient, see <a href="#office/both">Front office</a>.</p></details>`;
 }
 
-function verdictTable(standings,path){
-  return section('Owner standings')+'<p class="fine">Choose an owner to see their worst deals first. Ranked by win percentage, then wins and net points.</p>'+
-    '<div class="box vr-table">'+table(['Owner','W–L–T','Win %','Open','Net pts'],standings.map(r=>tr(
-      `<a class="owner" href="#${path}/${r.id}/worst">${name(r.id)}</a>`,
-      tradeLine(r),tradeRate(r),r.open,r.n?tradeDelta(r.net):'—'
+function verdictTable(standings,path,mode){
+  const points=mode==='points',suffix=points?'':'/'+mode;
+  return section('Owner standings')+'<p class="fine">Choose an owner to see their worst deals first. Ranked by win percentage, then wins and net '+(points?'points':'market value')+'.</p>'+
+    '<div class="box vr-table">'+table(['Owner','W–L–T','Win %','Open',points?'Net pts':'Net value'],standings.map(r=>tr(
+      `<a class="owner" href="#${path}/${r.id}/worst${suffix}">${name(r.id)}</a>`,
+      tradeLine(r),tradeRate(r),r.open,r.n?(points?tradeDelta(r.net):marketNumber(r.net)):'—'
     )))+'</div>';
 }
 
-function verdictSide(side,l,full){
-  const item=a=>{
-    const label=a.pid?bxLink(a.pid,l):assetLink(a.v,l);
-    const pick=a.draft?`<small>${assetLink(a.v,l)} → #${a.draft.n} by ${name(a.draft.id)}</small>`:'';
-    const log=full&&a.starts?.length?`<details class="vr-log"><summary>${a.starts.length} starts · View box scores</summary>
-      ${a.starts.map(r=>`<a href="#box/${l}/${r.year}/${r.week}/${r.owner}"><span>${r.year} · W${r.week} · ${name(r.owner)}</span><b>${fixed(r.points)}</b></a>`).join('')}</details>`:'';
-    return `<li><div class="vr-split"><span>${label}</span><b>${a.points==null?'—':fixed(a.points/100)}</b></div>
-      ${pick}${log||`<small>${a.issue||(a.starts?a.starts.length+(a.starts.length===1?' start':' starts'):'')}</small>`}</li>`;
+function marketSummary(row){
+  const m=row.market;
+  if(!m)return '';
+  const tile=(label,verdict)=>{
+    const margin=verdict?.margin;
+    return `<div><small>${label}</small><b>${marketLeader(verdict)}</b>
+      <span>${verdict?margin?'+'+marketNumber(Math.abs(margin))+' value':'Equal value':'Incomplete prices'}</span></div>`;
   };
-  return `<section><div class="vr-split"><h3>${owner(side.id,l)} received</h3><strong>${side.points==null?'—':fixed(side.points/100)}</strong></div>
-    <ul>${side.items.map(item).join('')}</ul></section>`;
+  const lead=row.sides.find(s=>s.margin>0);
+  return `<div class="vr-comparison">
+    ${tile('Market then',m.then)}${tile('Market now',m.now)}
+    <div><small>Starter pts</small><b>${row.reason?'Open':lead?name(lead.id):'Tie'}</b>
+      <span>${row.reason||(!lead?'Equal points':signed(lead.margin/100)+' pts')}</span></div></div>`;
 }
 
-function verdictCard(row,id,path,first,full=false){
-  const {t,sides,reason}=row;
-  const focus=sides.find(s=>s.id===id)||sides.find(s=>s.margin>0)||sides[0];
+function verdictSide(side,l,full,prices,asOf){
+  const value=(v,isNow)=>v?`<b>${marketNumber(v[0])}</b>${v[1]===(isNow?market.latest.asOf:asOf)?'':`<small>${day(v[1])}</small>`}`:'<small>No quote</small>';
+  const item=(a,i)=>{
+    const label=a.pid?bxLink(a.pid,l):assetLink(a.v,l);
+    const quote=prices?.items[i];
+    const pick=a.draft?`<small>${assetLink(a.v,l)} → <a href="#assets/${l}/grades/${a.draft.year}/${a.draft.id}/career/${a.draft.n}">#${a.draft.n} by ${name(a.draft.id)} ›</a></small>`:'';
+    const log=full&&a.starts?.length?`<details class="vr-log"><summary>${a.starts.length} starts · View box scores</summary>
+      ${a.starts.map(r=>`<a href="#box/${l}/${r.year}/${r.week}/${r.owner}"><span>${r.year} · W${r.week} · ${name(r.owner)}</span><b>${fixed(r.points)}</b></a>`).join('')}</details>`:'';
+    const info=log||`<small>${a.issue||(a.starts?a.starts.length+(a.starts.length===1?' start':' starts'):'')}</small>`;
+    const pts=a.points==null?'—':fixed(a.points/100);
+    if(!quote)return `<li><div class="vr-split"><span>${label}</span><b>${pts}</b></div>${pick}${info}</li>`;
+    return `<li><div class="vr-prices"><div>${label}${pick}${quote.kind?`<small>Then · ${quote.kind}</small>`:''}</div>
+      <div>${value(quote.then,false)}</div><div>${value(quote.now,true)}</div><b>${pts}</b></div>${info}</li>`;
+  };
+  const pts=side.points==null?'—':fixed(side.points/100);
+  const title=prices?`<h3>${owner(side.id,l)} received</h3>
+    <div class="vr-prices vr-columns"><span>Asset</span><span>Then</span><span>Now</span><span>Pts</span></div>`:
+    `<div class="vr-split"><h3>${owner(side.id,l)} received</h3><strong>${pts}</strong></div>`;
+  return `<section>${title}<ul>${side.items.map(item).join('')}</ul>
+    ${prices?`<div class="vr-prices vr-totals"><b>Total</b><b>${marketNumber(prices.then)}</b><b>${marketNumber(prices.now)}</b><b>${pts}</b></div>`:''}</section>`;
+}
+
+function verdictCard(row,id,path,first,full=false,mode='points'){
+  const {t,sides,reason,market:m}=row;
+  const focus=sides.find(s=>s.id===id)||sides.find(s=>verdictMargin(row,s.id,mode)>0)||sides[0];
   const others=sides.filter(s=>s!==focus);
   const result=reason?'Open':!focus.margin?'Tie':id==='all'?name(focus.id)+' won':focus.margin>0?'Win':'Loss';
   const margin=reason?`<small>${reason}</small>`:tradeDelta(focus.margin)+' pts';
-  const summary=`<span><small>${labels[t.league]} · ${day(t.date)}</small>${name(focus.id)} vs. ${others.map(s=>name(s.id)).join(', ')}</span>
-    <span>${result}<span class="vr-margin">${margin}</span></span>`;
-  const body=`<div class="vr-packages">${[focus,...others].map(s=>verdictSide(s,t.league,full)).join('')}</div>
-    <div class="vr-links">${tradeTreeLink(t)}${full?'':`<a href="#${path}/${id}/${t.id}">Deal &amp; box scores ›</a>`}</div>`;
-  return full?`<article class="box vr-deal"><div class="vr-head">${summary}</div>${body}</article>`:
-    `<details class="box vr-deal"${first?' open':''}><summary class="vr-head">${summary}</summary>${body}</details>`;
+  const matchup=`<span><small>${labels[t.league]} · ${day(t.date)}</small>${name(focus.id)} vs. ${others.map(s=>name(s.id)).join(', ')}</span>`;
+  const summary=m?`<span class="vr-pair">${matchup}${m.flip?'<small class="vr-flip">Winner changed</small>':''}</span>${marketSummary(row)}`:
+    `${matchup}<span>${result}<span class="vr-margin">${margin}</span></span>`;
+  const suffix=mode==='points'?'':'/'+mode;
+  const body=`<div class="vr-packages">${[focus,...others].map(s=>verdictSide(s,t.league,full,m?.packages.find(p=>p.id===s.id),m?.asOf)).join('')}</div>
+    ${m?`<div class="vr-source">Superflex · ${m.asOf?'Then '+day(m.asOf)+' · ':''}Now ${day(market.latest.asOf)} · ${marketCredit}</div>`:''}
+    <div class="vr-links">${tradeTreeLink(t)}${full?'':`<a href="#${path}/${id}/${t.id}${suffix}">Deal &amp; box scores ›</a>`}</div>`;
+  const head='vr-head'+(m?' vr-market':'');
+  return full?`<article class="box vr-deal"><div class="${head}">${summary}</div>${body}</article>`:
+    `<details class="box vr-deal"${first?' open':''}><summary class="${head}">${summary}</summary>${body}</details>`;
 }
 
-function verdictView(f,y,z,q){
+function verdictView(f,y,z,q,metric){
   const id=valid(z)?z:'all',all=id==='all',path=`verdicts/${f}/${y}`;
-  const {standings,rows}=tradeRecords(f,y);
+  const showMarket=f!=='redraft'&&!!market?.trades;
+  const modes=[['points','Starter points'],['then','Market then'],['now','Market now']];
+  const mode=showMarket&&f==='dynasty'&&modes.some(([k])=>k===metric)?metric:'points';
+  const points=mode==='points',suffix=points?'':'/'+mode;
+  const {standings,rows}=tradeRecords(f,y,mode);
   const record=standings.find(r=>r.id===id);
   const list=rows.filter(r=>all||Object.hasOwn(r.t.got,id));
   const focus=list.find(r=>r.t.id===q);
+  const compare=showMarket&&(!focus||focus.market);
   const intro=title('Front office · Unofficial',all?'Trade records':name(id)+'’s trade record',
-    'Who got more starter points? We follow the players and draft picks across every lineup in the league. Through '+day(current.asOf)+'.');
-  if(focus)return intro+`<div class="jumpLinks"><a href="#${path}/${id}">All deals in this view</a>
-      ${focus.sides.map(s=>`<a href="#verdicts/${f}/all/${s.id}/worst">${name(s.id)}’s record</a>`).join('')}</div>`+
-    verdictCard(focus,id,path,true,true)+verdictRules();
+    compare?'Compare the market before each Dynasty trade with what those assets are worth now. Starter points follow the original packages across all league lineups.':
+      'Who got more starter points? We follow the players and draft picks across every lineup in the league. Through '+day(current.asOf)+'.');
+  if(focus)return intro+`<div class="jumpLinks"><a href="#${path}/${id}/${all?'big':'worst'}${suffix}">All deals in this view</a>
+      ${focus.sides.map(s=>`<a href="#verdicts/${f}/all/${s.id}/worst${suffix}">${name(s.id)}’s record</a>`).join('')}</div>`+
+    verdictCard(focus,id,path,true,true,mode)+verdictRules(compare);
   const sorts=[...(all?[['big','Largest margins']]:[['worst','Worst first'],['best','Best first']]),['recent','Newest first'],['open','Open first']];
+  if(showMarket)sorts.push(['flips','Changed winners only']);
   const order=sorts.some(([key])=>key===q)?q:sorts[0][0];
+  const changed=list.filter(r=>r.market?.flip),priced=list.filter(r=>r.market?.then&&r.market?.now);
+  const flips=order==='flips',shown=flips?changed:list;
   const header=intro+formatTabs('verdicts',f,`/${y}/${id}/${order}`)+
     `<div class="filters vr-filters">${choose('Owner','vrOwner',ownerChoices(true),id)}
       ${choose('Trade year','vrYear',[['all','All years'],...yearOptions('both')],y)}
       ${choose('Deal order','vrOrder',sorts,order)}</div>`;
-  if(!list.length)return header+empty('No trades in this selection. Try another owner, year or league.')+verdictRules();
-  const graded=list.filter(r=>!r.reason);
-  const margin=r=>all?Math.abs(r.sides[0].margin):r.sides.find(s=>s.id===id).margin;
-  if(order!=='recent')list.sort((a,b)=>{
-    const open=Number(!!a.reason)-Number(!!b.reason);
+  if(!list.length)return header+empty('No trades in this selection. Try another owner, year or league.')+verdictRules(compare);
+  const changes=changed.length===1?'1 changed winner':changed.length+' changed winners';
+  const dealsLabel=list.length===1?'1 deal':list.length+' deals';
+  const panel=!showMarket||!list.some(r=>r.market)?'':`<div class="vr-tools">
+    ${flips?'':f==='dynasty'?`<div><small>Rank by</small><div class="tabs">${modes.map(([k,label])=>`<a href="#${path}/${id}/${order}/${k}"${mode===k?' aria-current="true"':''}>${label}</a>`).join('')}</div></div>`:
+      `<a href="#verdicts/dynasty/${y}/${id}/${order}/then">Dynasty market standings ›</a>`}
+    <a class="vr-switch" href="#${path}/${id}/${flips?'recent':'flips'}${suffix}">${flips?'Show all deals ›':`${changes} ›`}</a></div>`;
+  const margin=r=>verdictMargin(r,all?r.sides[0].id:id,mode);
+  const graded=shown.filter(r=>margin(r)!==null);
+  if(!flips&&order!=='recent')shown.sort((a,b)=>{
+    const ma=margin(a),mb=margin(b);
+    const open=Number(ma===null)-Number(mb===null);
     if(order==='open')return -open;
-    if(a.reason||b.reason)return open;
-    return (order==='worst'?1:-1)*(margin(a)-margin(b));
+    if(ma===null||mb===null)return open;
+    return all?Math.abs(mb)-Math.abs(ma):(order==='worst'?1:-1)*(ma-mb);
   });
-  const hero=all?`<div class="vr-banner"><div>${kicker('Trade archive')}<h2>${list.length} deals · ${graded.length} graded</h2></div>
+  const label=modes.find(([key])=>key===mode)[1];
+  const gained=changed.filter(r=>r.market.now.winner===id).length;
+  const shift=all?'Newest first':`${gained} swung in favor of ${name(id)} · ${changed.length-gained} against`;
+  const hero=flips?`<div class="vr-banner"><div>${kicker('Dynasty · Market then vs. now')}<h2>${changes}</h2></div><p>${shift}</p></div>`:
+    all?`<div class="vr-banner"><div>${kicker('Trade archive · '+label)}<h2>${dealsLabel} · ${graded.length} graded</h2></div>
       <p>${list.length-graded.length} open · ${standings.length} owners</p></div>`:
-    `<div class="vr-banner"><div>${kicker(name(id)+' · W–L–T')}<h2>${tradeLine(record)}</h2></div>
-      <div><b>${tradeRate(record)} win rate · ${record.n?signed(record.net/100):'—'} net pts</b>
-      <p>${list.length} deals · ${record.n} graded · ${record.open} open</p></div></div>`;
-  return header+hero+verdictRules()+(all?verdictTable(standings,path):'')+
-    section(all?'Every deal':name(id)+'’s deals',all?'trades/'+f:path,all?'Trade tracker ›':'All owners ›')+
-    `<p class="fine">${sorts.find(([key])=>key===order)[1]} · Open a deal to compare both sides.</p>`+
-    list.map((r,i)=>verdictCard(r,id,path,i===0)).join('');
+    `<div class="vr-banner"><div>${kicker(name(id)+' · '+label+' · W–L–T')}<h2>${tradeLine(record)}</h2></div>
+      <div><b>${tradeRate(record)} win rate · ${!record.n?'—':points?signed(record.net/100):marketNumber(record.net)} net ${points?'pts':'value'}</b>
+      <p>${dealsLabel} · ${record.n} graded · ${record.open} open</p></div></div>`;
+  const dynastyCount=list.filter(r=>r.t.league==='dynasty').length;
+  const coverage=panel?`<p class="vr-source">${priced.length} of ${dynastyCount} Dynasty ${dynastyCount===1?'deal':'deals'} priced both ways · ${day(market.latest.asOf)} · ${marketCredit}</p>`:'';
+  return header+panel+hero+coverage+verdictRules(compare)+(all&&!flips?verdictTable(standings,path,mode):'')+
+    section(flips?'Changed winners':all?'Every deal':name(id)+'’s deals',all?'trades/'+f:path,all?'Trade tracker ›':'All owners ›')+
+    (shown.length?`<p class="fine">${sorts.find(([key])=>key===order)[1]} · Open a deal to compare both sides.</p>`+
+    shown.map((r,i)=>verdictCard(r,id,path,i===0,false,mode)).join(''):empty('No market winners changed in this selection.'));
 }
 
-function bindVerdicts(f){
+function bindVerdicts(f,metric){
   const who=$('vrOwner'),when=$('vrYear'),order=$('vrOrder');
   if(!who)return;
   who.onchange=when.onchange=order.onchange=()=>{
-    location.hash=`verdicts/${f}/${when.value}/${who.value}/${order.value}`;
+    location.hash=`verdicts/${f}/${when.value}/${who.value}/${order.value}${f==='dynasty'&&['then','now'].includes(metric)?'/'+metric:''}`;
   };
 }

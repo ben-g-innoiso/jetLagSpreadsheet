@@ -76,3 +76,6 @@
  .dv-prices{gap:4px}
  .dv-shift{font-size:13px}
 }
+.dv-neighbors{justify-content:space-between}
+.dv-neighbors a{padding-block:8px}
+@media(max-width:400px){.dv-neighbors{gap:6px;font-size:12px}}

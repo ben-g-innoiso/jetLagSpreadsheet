@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 const read=p=>readFileSync(p,'utf8');
-const data=Object.fromEntries(['teams','leagueHistory','current','archive','lineups','postseason','boxes','office','community','editions'].map(k=>[k,JSON.parse(read(`data/${k}.json`))]));
+const data=Object.fromEntries(['teams','leagueHistory','current','archive','lineups','postseason','boxes','office','community','editions','market'].map(k=>[k,JSON.parse(read(`data/${k}.json`))]));
 const node=()=>({value:'',focus(){},classList:{toggle(){}},setAttribute(){},getAttribute(){return 'false'}});
 const ids=['content','menu','nav','freshness','year','first','second','results','filterOwner','search','snapshot'];
 const nodes=Object.fromEntries(ids.map(k=>[k,node()]));
@@ -84,6 +84,7 @@ test('navigation, draft and trade search, and empty states',()=>{
   }
   render('draft/dynasty');nodes.search.value='Jeanty';nodes.search.oninput();
   assert.match(nodes.results.innerHTML,/Ashton Jeanty/);
+  assert.match(nodes.results.innerHTML,/>1 pick</);
   nodes.search.value='missing-name-123';nodes.search.oninput();
   assert.match(nodes.results.innerHTML,/No matching picks/);
   render('trades/redraft');nodes.year.value='2026';nodes.year.onchange();
@@ -394,4 +395,26 @@ test('trade records support league, owner, year, sorting and deep links to count
   assert.match(page,/href="#assets\/dynasty\/tree\/1228025415973490688"/);
   assert.doesNotMatch(page,/Rhamondre Stevenson/);
   assert.match(render('verdicts/redraft/nope/constructor/nope'),/Owner standings/);
+});
+
+test('draft search and trade links open the exact selection, including a traded pick',()=>{
+  render('draft/both');
+  const archive=nodes.results.innerHTML;
+  for(const s of [...data.archive,...data.current.seasons])for(const [n,,owner] of s.draft){
+    assert.ok(archive.includes(`href="#assets/${s.league}/grades/${s.year}/${owner}/career/${n}"`));
+  }
+  nodes.search.value='Bryce Young';nodes.search.oninput();
+  assert.match(nodes.results.innerHTML,/#assets\/dynasty\/grades\/2023\/jeremy\/career\/3/);
+  assert.match(nodes.results.innerHTML,/#assets\/redraft\/grades\/2023\/joemass\/career\/177/);
+  const pick=render('assets/dynasty/grades/2026/jeremy/career/13');
+  assert.match(pick,/Denzel Boston/);
+  assert.match(pick,/#verdicts\/dynasty\/all\/all\/1228025415973490688/);
+  const deal=render('verdicts/dynasty/all/all/1228025415973490688');
+  assert.match(deal,/#assets\/dynasty\/grades\/2026\/jeremy\/career\/13/);
+  assert.match(deal,/Market then/);
+  assert.match(deal,/Market now/);
+  assert.match(deal,/Starter pts/);
+  assert.match(render('verdicts/dynasty/all/all/big/then'),/aria-current="true">Market then/);
+  assert.match(render('verdicts/dynasty/all/jeremy/flips/now'),/Show all deals/);
+  assert.doesNotMatch(render('verdicts/redraft/all/all/big/now'),/Superflex|Market then|Stats Guy Fantasy/);
 });

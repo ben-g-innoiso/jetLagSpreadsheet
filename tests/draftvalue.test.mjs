@@ -170,8 +170,10 @@ test('Bryce Young has separate rookie, multi-year, current starter and market re
 
 test('only Dynasty to date shows price history, with no price imputation or change to production',()=>{
   const league=(f,mode)=>ctx.assetsView(f,'grades','2023','all',mode);
-  for(const html of [league('dynasty','first'),league('dynasty','original'),league('redraft','career'),
-      ctx.assetsView('redraft','grades','2023','joemass','career','177')]){
+  const redraft=ctx.assetsView('redraft','grades','2023','joemass','career','177');
+  assert.match(redraft,/dv-form/);
+  assert.doesNotMatch(redraft,/Stats Guy Fantasy|dv-quote|2026 ·|Superflex trade value/);
+  for(const html of [league('dynasty','first'),league('dynasty','original'),league('redraft','career')]){
     assert.doesNotMatch(html,/Stats Guy Fantasy|dv-quote|dv-form/);
   }
   for(const f of ['dynasty','both']){
@@ -189,4 +191,23 @@ test('only Dynasty to date shows price history, with no price imputation or chan
   const report=c=>JSON.stringify(c.draftReport(lookup('dynasty',2023)).classes);
   assert.equal(report(ctx),report(noQuote));
   assert.equal(report(ctx),report(noPrices));
+});
+
+test('every recorded pick has a breakdown with correct league, coverage, links and draft neighbors',()=>{
+  for(const s of seasons){
+    const report=ctx.draftReport(s);
+    const first=ctx.draftReport(s,'first');
+    for(const [i,p] of report.rows.entries()){
+      const html=ctx.draftReceipt(s,p,report,'career',report.end>s.year?first.rows[i].grade:null);
+      assert.ok(p.pid);
+      assert.ok(html.includes('draft/'+s.league+'/'+s.year));
+      assert.ok(html.includes('players/'+s.league+'/'+p.pid));
+      assert.equal(html.includes('Superflex trade value'),s.league==='dynasty');
+      assert.equal(html.includes('Ungraded'),!!p.issue);
+      assert.equal(html.includes('Weekly scores and box scores'),p.log.length>0);
+      assert.equal(html.includes('‹ Previous'),i>0);
+      assert.equal(html.includes('Next · #'),i<report.rows.length-1);
+      assert.doesNotMatch(html,/undefined|NaN|Infinity/);
+    }
+  }
 });

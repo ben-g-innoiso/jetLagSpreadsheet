@@ -1,6 +1,7 @@
 // Data from Stats Guy Fantasy · https://statsguyfantasy.com/developers/docs
 import {readFile,writeFile,rename} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
+import {tradeQuotes} from './trade-quotes.mjs';
 
 // Day before each completed Sleeper draft began, using America/Denver start dates.
 const cutoff={2022:'2022-09-04',2023:'2023-05-21',2024:'2024-05-04',2025:'2025-05-10',2026:'2026-05-02'};
@@ -38,6 +39,9 @@ function snapshot(data,pool,date){
 export async function buildMarket(seasons,get=rankings,previous={}){
   const drafts=seasons.filter(s=>s.league==='dynasty'&&Object.keys(s.draft).length);
   const pool=new Set(drafts.flatMap(s=>Object.keys(s.draft)));
+  for(const season of drafts)for(const move of season.moves||[]){
+    if(move.type==='trade')for(const pid of move.adds)pool.add(pid);
+  }
   const latest=snapshot(await get(),pool);
   if(latest.asOf<(previous.latest?.asOf||''))throw Error('Older than saved market board');
   const result={source:'Stats Guy Fantasy',...format,drafts:{},latest};
@@ -59,6 +63,9 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   const {seasons}=JSON.parse(await readFile(new URL('office.json',file),'utf8'));
   const previous=JSON.parse(await readFile(file,'utf8').catch(e=>{if(e.code==='ENOENT')return '{}';throw e;}));
   const market=await buildMarket(seasons,rankings,previous);
+  const archive=JSON.parse(await readFile(new URL('archive.json',file),'utf8'));
+  const current=JSON.parse(await readFile(new URL('current.json',file),'utf8'));
+  market.trades=await tradeQuotes([...archive,...current.seasons],seasons,market.latest.asOf,cutoff,previous.trades);
   const temp=new URL('market.json.tmp',file);
   await writeFile(temp,JSON.stringify(market)+'\n');
   await rename(temp,file);

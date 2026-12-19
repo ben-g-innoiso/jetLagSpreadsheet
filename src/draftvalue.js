@@ -128,10 +128,10 @@ function draftRules(){
 }
 
 // Rank raw starter points for this season, keeping bench production in the grade only.
-function draftForm(p,report){
+function draftForm(s,p,report){
   const current=row=>row.year===report.end&&row.start&&row.pos===p.pos;
   const starts=p.log.filter(current);
-  const season=snapshots.find(s=>s.league==='dynasty'&&s.year===report.end);
+  const season=snapshots.find(a=>a.league===s.league&&a.year===report.end);
   if(!starts.length)return `<small class="dv-form">No recorded ${esc(p.pos)} starts in ${report.end} through Week ${season.through}.</small>`;
   const points=sum(starts,r=>r.points);
   let rank=1;
@@ -173,14 +173,28 @@ function draftReceipt(s,p,report,scope,yearOne){
     ${p.pid?`<a href="#players/${s.league}/${encodeURIComponent(p.pid)}">Player log ›</a>`:''}
     ${p.origin?assetLink([s.year,p.round,p.origin],s.league):''}</div>`;
   const dynasty=s.league==='dynasty',toDate=dynasty&&scope==='career';
-  const period=dynasty&&s.year>2022?'rookie year':'draft season';
+  const rookie=dynasty&&office.seasons.find(v=>v.league===s.league&&v.year===s.year)?.rookies?.includes(p.pid);
+  const period=rookie?'rookie year':'draft season';
   const label=toDate?`To date ${p.grade}${yearOne?` · ${s.year} ${period} ${yearOne}`:''}`:
     `${s.year} ${period} only${dynasty?` · <a href="#${dvPath(s,p.owner,'career',p.pick)}">See to date ›</a>`:''}`;
-  const context=toDate&&p.pid?draftForm(p,report)+(dvMarket(s,scope)?draftMarket(s,p):''):'';
+  const context=p.pid&&(toDate||!dynasty)?draftForm(s,p,report)+(dvMarket(s,scope)?draftMarket(s,p):''):'';
+  const neighbors=[-1,1].map(step=>{
+    const v=report.rows.find(v=>v.pick===p.pick+step);
+    return v?`<a href="#${dvPath(s,v.owner,scope,v.pick)}">${step<0?'‹ Previous':'Next'} · #${v.pick}${step>0?' ›':''}</a>`:'';
+  });
+  const nav=`<div role="navigation" class="dv-links dv-neighbors" aria-label="Browse draft picks">${neighbors[0]}<a href="#draft/${s.league}/${s.year}">Draft room</a>${neighbors[1]}</div>`;
+  const swaps=toDate&&p.origin?deals.filter(t=>t.league===s.league&&Object.values(t.got).flat().some(v=>
+    Array.isArray(v)&&v[0]===s.year&&v[1]===p.round&&v[2]===p.origin)):[];
+  const history=swaps.length?`<details><summary>Trades involving this pick · ${swaps.length}</summary>
+    ${swaps.map(t=>`<a class="dv-peer" href="#verdicts/dynasty/all/all/${t.id}"><span>${day(t.date)} · ${Object.keys(t.got).map(name).join(' vs. ')}</span><b>Then vs. now ›</b></a>`).join('')}</details>`:'';
   const head=`<div class="dv-title">${dvBadge(p.grade)}<div><h3>${esc(p.player)}</h3>
     <small>#${p.pick} · ${esc(p.pos)} · Drafted by ${name(p.owner)}</small>
     <b class="dv-shift">${label}</b></div></div>`;
-  if(p.issue)return back+`<article class="box dv-receipt">${head}<p>${p.issue} · ${p.log.length} of ${report.weeks} rostered weeks</p>${context}${links}</article>`;
+  const weekly=p.log.length?`<details><summary>Weekly scores and box scores</summary>
+    ${table(['Week','Role','Pts','Median','Value'],p.log.map(g=>tr(
+      `<a href="#box/${s.league}/${g.year}/${g.week}/${g.id}">${g.year} W${g.week}</a>`,
+      g.start?'Start':'Bench',dvPts(g.points),dvPts(g.median),dvPts(g.value))))}</details>`:'';
+  if(p.issue)return back+`<article class="box dv-receipt">${head}<p>Ungraded · ${p.issue} · ${p.log.length} of ${report.weeks} rostered weeks</p>${context}${history}${weekly}${links}</article>${nav}`;
   const log=p.log.filter(r=>r.value>0).sort((a,b)=>b.value-a.value);
   const best=log[0];
   const example=best?`<p>In <a href="#box/${s.league}/${best.year}/${best.week}/${best.id}">${best.year} Week ${best.week}</a>, ${esc(p.player)} scored ${dvPts(best.points)}. The median starting ${esc(best.pos)} scored ${dvPts(best.median)}, so this week added <b>${dvPts(best.value)}</b>.</p>`:
@@ -192,20 +206,17 @@ function draftReceipt(s,p,report,scope,yearOne){
   return back+`<article class="box dv-receipt">${head}
     <div class="dv-math"><div><small>Pts above</small>${dvPts(p.value)}</div><div><small>Nearby avg</small>${dvPts(p.expected)}</div>
       <div><small>Difference</small>${dvChange(p.delta)}</div></div>
-    <small>Points above the weekly median starter vs. the 12 nearest picks.</small>
+    <small>${esc(p.player)} beat the weekly median starting ${esc(p.pos)} in ${p.hits} of ${p.log.length} rostered weeks. Only the points above that mark count toward the comparison with the 12 nearest eligible picks.</small>
     ${context}
     <p>${p.starts} starts across the league · <b>${p.own} for ${name(p.owner)}</b><small>${p.log.length} of ${report.weeks} weeks on a roster</small></p>
     ${table(['Year','Wks','Starts','Above','Value'],yearly)}
     <small>Value adds up the points above the weekly median starter at this position. “Above” counts those weeks, including bench performances.</small>
     ${example}
-    <details><summary>Weekly scores and box scores</summary>
-      ${table(['Week','Role','Pts','Median','Value'],p.log.map(g=>tr(
-        `<a href="#box/${s.league}/${g.year}/${g.week}/${g.id}">${g.year} W${g.week}</a>`,
-        g.start?'Start':'Bench',dvPts(g.points),dvPts(g.median),dvPts(g.value))))}</details>
+    ${history}${weekly}
     <details><summary>12 nearby picks · ${dvPts(p.expected)} average</summary>
       ${p.peers.slice().sort((a,b)=>a.pick-b.pick).map(a=>`<a class="dv-peer" href="#${dvPath(s,a.owner,scope,a.pick)}"><span>#${a.pick} · ${esc(a.player)}</span><b>${dvPts(a.value)}</b></a>`).join('')}</details>
     ${next?`<p><b>Best value taken in the next 12 slots</b><br><a href="#${dvPath(s,next.owner,scope,next.pick)}">#${next.pick} · ${esc(next.player)}</a> · ${dvPts(next.value)} pts</p>`:''}
-    ${links}</article>`;
+    ${links}</article>${nav}`;
 }
 
 function draftValueView(s,id,scope,selected){

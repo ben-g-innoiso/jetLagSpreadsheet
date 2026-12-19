@@ -280,7 +280,7 @@ function historyPage(f){
 
 function tradeCards(list){
   const assets=(arr,l)=>arr.map(v=>`<li>${assetLink(v,l)}</li>`).join('');
-  return list.length?list.map(t=>`<article class="box trade"><div class="deal-title">${kicker(labels[t.league]+' &nbsp; / &nbsp; '+day(t.date))}${tradeTreeLink(t)}</div>
+  return list.length?list.map(t=>`<article class="box trade"><div class="deal-title">${kicker(labels[t.league]+' &nbsp; / &nbsp; '+day(t.date))}<span><a class="ax-tree-link" href="#verdicts/${t.league}/all/all/${t.id}">${t.league==='dynasty'?'Then vs. now':'Trade grade'} ›</a> &nbsp; ${tradeTreeLink(t)}</span></div>
     <div class="split">${Object.entries(t.got).map(([id,v])=>`<div>${owner(id,t.league)} received<ul>${assets(v,t.league)}</ul></div>`).join('')}</div></article>`).join(''):empty('No matching trades in the archive.');
 }
 function compare(a,b,f,scope='regular'){
@@ -346,7 +346,7 @@ function archivePage(page,f,y,id){
     ${draft?`<a href="#assets/${f}/grades">Draft grades</a>`:`<a href="#verdicts/${f}/${y}/${id}">Trade records</a><a href="#assets/${f}/tree">Trade trees</a><a href="#network/${f}">Trade network</a>`}
     <a href="#assets/${f}/player">Player history</a><a href="#office/${f}">Front office</a></div><div class="filters">${choose('Season','year',[['all','All seasons'],...yearOptions(f)],y)}
     ${choose('Owner','filterOwner',ownerChoices(true),id)}${search(draft?'Player or position':'Player or pick')}</div>
-    <p class="fine">${draft?'Picks show the selecting owner.':'Picks show their original owner in parentheses. Dates are in UTC.'}</p>
+    <p class="fine">${draft?'Select a player to see the pick’s grade, scoring history and comparisons.':'Picks show their original owner in parentheses. Dates are in UTC.'}</p>
     <div id="results"></div>`;
 }
 function filterArchive(page,f){
@@ -355,12 +355,12 @@ function filterArchive(page,f){
   if(page==='draft'){
     const list=snapshots.filter(match).flatMap(s=>s.draft.filter(([, ,a,p,pos])=>
       (id==='all'||a===id)&&`${p} ${pos}`.toLowerCase().includes(q)).map(([pick,round,a,p,pos])=>
-        tr(`${season(s)}<small>Round ${round} · #${pick}</small>`,assetLink(p,s.league),esc(pos),owner(a,s.league))));
-    $('results').innerHTML=section(list.length+' picks')+(list.length?`<div class="box draftTable">${table(['Draft','Player','Pos','Owner'],list)}</div>`:empty('No matching picks.'));
+        tr(`${season(s)}<small>Round ${round} · #${pick}</small>`,`<a class="ax-link" href="#${dvPath(s,a,'career',pick)}">${esc(p)}<small>Pick breakdown ›</small></a>`,esc(pos),owner(a,s.league))));
+    $('results').innerHTML=section(list.length===1?'1 pick':list.length+' picks')+(list.length?`<div class="box draftTable">${table(['Draft','Player','Pos','Owner'],list)}</div>`:empty('No matching picks.'));
   }else{
     const list=deals.filter(t=>match(t)&&(id==='all'||t.got[id])&&Object.values(t.got).flat().some(asset=>
       (Array.isArray(asset)?`${asset[0]} round ${asset[1]} ${name(asset[2])}`:asset).toLowerCase().includes(q)));
-    $('results').innerHTML=section(list.length+' trades')+tradeCards(list);
+    $('results').innerHTML=section(list.length===1?'1 trade':list.length+' trades')+tradeCards(list);
   }
 }
 
@@ -421,7 +421,7 @@ function route(){
     box:()=>boxView(f,y,z,q),
     players:()=>playersView(f,y,z,q),
     office:()=>officeView(f,y,z,q),
-    verdicts:()=>verdictView(f,selYear,z,q),
+    verdicts:()=>verdictView(f,selYear,z,q,gradeScope),
     cross:()=>crossView(f,y,z,chosen),
     race:()=>raceView(f,y,z,chosen),
     club:()=>clubView(f,y,z,q),
@@ -451,7 +451,7 @@ function route(){
   if(page==='box')bindBox(f,y,z,q);
   if(page==='players')bindPlayers(f,y,z,q);
   if(page==='office')bindOffice(f,y,z,q);
-  if(page==='verdicts')bindVerdicts(f);
+  if(page==='verdicts')bindVerdicts(f,gradeScope);
   if(page==='cross')bindCross(f,y,z,chosen);
   if(page==='race')bindRace(f,y,z,chosen);
   if(page==='club')bindClub(f,y,z,q);

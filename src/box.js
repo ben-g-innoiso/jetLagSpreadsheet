@@ -224,7 +224,8 @@ function bxEvents(p){
       <a href="#assets/${s.league}/tree/${encodeURIComponent(trade.id)}">Trade tree ›</a></li>`};
     const [n,r,id,v]=pick;
     return {date:s.year+'-01-01',html:`<li><span>${season(s)} · Round ${r} · #${n}</span>${owner(id,s.league)}
-      <a href="#assets/${s.league}/player/${esc(encodeURIComponent(typeof assetKey==='function'?assetKey(v):v))}">Draft history ›</a></li>`};
+      <a href="#assets/${s.league}/player/${esc(encodeURIComponent(typeof assetKey==='function'?assetKey(v):v))}">Draft history ›</a>
+      <a href="#assets/${s.league}/grades/${s.year}/${id}/career/${n}">Pick breakdown ›</a></li>`};
   });
   if(!events.length)return '';
   return section('Drafts & trades')+`<ul class="box bx-events">${events.sort((a,b)=>b.date.localeCompare(a.date)).map(e=>e.html).join('')}</ul>`;

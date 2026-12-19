@@ -165,7 +165,7 @@ function officeClass(s,id,book){
       const a=group(v).sort((a,b)=>b.points-a.points);
       return tr(officeLink(v,'class',id,v.year),a.length,sum(a,r=>r.starts.length),fixed(sum(a,r=>r.points)),a.length?officePlayer(a[0].pid):'—');
     }))+section(s.year+' rookie board')+
-    officeGrid(['Player','Pick','Drafted by','Rookie points','Starts','Through '+year],rows.map(a=>tr(officePlayer(a.pid),a.pick,owner(a.owner,s.league),fixed(sum(a.starts.filter(v=>v.year===a.year),v=>v.points)),a.starts.length,fixed(a.points))));
+    officeGrid(['Player','Pick','Drafted by','Rookie points','Starts','Through '+year],rows.map(a=>tr(officePlayer(a.pid),'<a href="#assets/dynasty/grades/'+a.year+'/'+a.owner+'/career/'+a.pick+'">#'+a.pick+' ›</a>',owner(a.owner,s.league),fixed(sum(a.starts.filter(v=>v.year===a.year),v=>v.points)),a.starts.length,fixed(a.points))));
 }
 function officeTenure(s,id,book){
   const list=office.seasons.filter(v=>v.league===s.league).sort((a,b)=>b.year-a.year),rows=[];
@@ -209,7 +209,7 @@ function officeBuild(s,id,book){
       ...r.bins.slice(0,other?4:3).map(fixed),'<b>'+fixed(r.total)+'</b>')))+
     section('Most starts by a draft pick','assets/redraft/grades/'+s.year+'/'+id,'All draft grades ›')+
     '<p class="fine">Leaders had '+n+' starts for the manager who drafted them. Ties are ordered by starter points.</p>'+
-    officeGrid(['Player','Pick','Owner','Starts','Points'],draftees.slice(0,Math.max(12,draftees.filter(a=>a.starts.length===n).length)).map(r=>tr(officePlayer(r.pid),r.pick,owner(r.owner,s.league),r.starts.length,fixed(r.points))));
+    officeGrid(['Player','Pick','Owner','Starts','Points'],draftees.slice(0,Math.max(12,draftees.filter(a=>a.starts.length===n).length)).map(r=>tr(officePlayer(r.pid),'<a href="#assets/redraft/grades/'+r.year+'/'+r.owner+'/career/'+r.pick+'">#'+r.pick+' ›</a>',owner(r.owner,s.league),r.starts.length,fixed(r.points))));
 }
 function officeWire(s,id,book){
   const rows=book.adds.filter(a=>a.year===s.year&&a.week<=s.through&&officeWireType(a.type)&&officeMine(id,a)).map(a=>{
@@ -284,7 +284,7 @@ function officeReview(s,id,book){
         });
         return {k,pts:sum(received,a=>a.points),received,picks};
       }).sort((a,b)=>b.pts-a.pts);
-      return '<article class="box of-review"><div class="of-deal"><b>'+day(t.date)+'</b><a href="#assets/'+s.league+'/tree/'+t.id+'">Trade tree ›</a></div><div class="of-sides">'+sides.map(r=>
+      return '<article class="box of-review"><div class="of-deal"><b>'+day(t.date)+'</b><a href="#verdicts/'+s.league+'/all/'+id+'/'+t.id+'">'+(s.league==='dynasty'?'Then vs. now':'Trade grade')+' ›</a><a href="#assets/'+s.league+'/tree/'+t.id+'">Trade tree ›</a></div><div class="of-sides">'+sides.map(r=>
         '<div><h3>'+owner(r.k,s.league)+' · '+fixed(r.pts)+'</h3><ul>'+r.received.map(a=>'<li>'+officePlayer(a.pid)+' · '+a.starts.length+' starts · '+fixed(a.points)+'</li>').join('')+'</ul>'+
         (r.picks.length?'<small>Picks received</small><ul>'+r.picks.join('')+'</ul>':'')+'</div>').join('')+'</div></article>';
     }).join('');

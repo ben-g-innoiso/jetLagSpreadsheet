@@ -129,7 +129,7 @@ function profileActivity(id,f) {
     <section class="box"><h3>${n} picks</h3>
       ${drafts.slice(0,3).map(s=>{
         const [pick,,,player,pos]=s.picks[0];
-        return `<p><small>${season(s)} · #${pick}</small><a class="owner" href="#assets/${s.league}/grades/${s.year}/${id}">${esc(player)}</a> · ${esc(pos)}</p>`;
+        return `<p><small>${season(s)} · #${pick}</small><a class="owner" href="#assets/${s.league}/grades/${s.year}/${id}/career/${pick}">${esc(player)}</a> · ${esc(pos)}</p>`;
       }).join('')}
       ${more('draft','Draft history')}</section>
     <section class="box"><h3>${swaps.length} trades</h3>
