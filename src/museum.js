@@ -1,6 +1,6 @@
 'use strict';
 
-const museumTabs={yearbook:'Yearbooks',timeline:'Timeline',names:'Team-name graveyard',trophies:'Rivalry trophies',cards:'Trading cards',posters:'Matchup posters',trivia:'Trivia'};
+const museumTabs={room:'Trophy room',ask:'Ask Jet Lag',ratings:'GM ratings',yearbook:'Yearbooks',timeline:'Timeline',names:'Team-name graveyard',trophies:'Rivalry trophies',cards:'Trading cards',posters:'Matchup posters',trivia:'Trivia'};
 const museumTeam=id=>owners[id]?.owner||id;
 const museumYears=list=>[...new Set(list.map(s=>s.year))].sort((a,b)=>b-a);
 const museumOptions=ids=>teams.filter(t=>ids.has(t.id)).map(t=>[t.id,t.owner]).sort((a,b)=>a[1].localeCompare(b[1]));
@@ -248,6 +248,33 @@ function museumStudio(art,key,copy){
     '<div class="mu-actions"><button id="mu-png" data-file="'+key+'">Save PNG</button><a href="data:image/svg+xml;charset=utf-8,'+esc(encodeURIComponent(art))+'" download="'+key+'.svg">Save SVG</a><button id="mu-print">Print</button></div>'+
     '<small id="mu-feedback" role="status">PNG · 1,800 × 2,520 px &nbsp; / &nbsp; SVG · Vector artwork</small></div></div>';
 }
+function museumChampionCard(t){
+  const {s,id,second,score,champ,g}=t,palette=museumPalette(id);
+  const {field,trim}=palette;
+  const result=score?fixed(score[0])+' – '+fixed(score[1]):'Defeated '+museumTeam(second.teamId);
+  const [mvp,...stats]=(champ.finalsMVP||'Not recorded').split(' - ');
+  const gold='#ffda77';
+  const art=museumArt(season(s)+' champion · '+museumTeam(id),`
+    <path fill="${field}" d="M32 102H568V367L300 442 32 367Z"/>
+    <path fill="url(#mu-dots)" d="M32 102H568V367L300 442 32 367Z"/>
+    <path fill="none" stroke="${trim}" stroke-width="8" d="M32 367L300 442 568 367"/>
+    ${museumType(museumStamp(s)+'  /  '+labels[s.league]+' champion',81,36,gold)}
+    <g transform="translate(127 121) rotate(-6 185 144) scale(.95)">${museumHelmet(id)}</g>
+    <g fill="${gold}">${[77,523].map(x=>museumStar(x,219,22)+museumStar(x,277,13)).join('')}</g>
+    <g font-style="italic">${museumType(museumTeam(id),508,68)}</g>
+    ${museumType(champ.teamName||'',544,24,trim)}
+    ${museumType(result,606,43,gold)}
+    ${museumType(score?'vs. '+museumTeam(second.teamId):'Final score unavailable',637,23)}
+    <path d="M80 656H520" stroke="${gold}"/>
+    ${museumType('Finals MVP',684,17,gold)}
+    ${museumType(mvp,720,30)}
+    ${museumType(stats.join(' - '),746,18)}`,palette);
+  return museumStudio(art,'jet-lag-champion-'+s.league+'-'+s.year+'-'+id,
+    kicker('Championship card · '+museumStamp(s)+' '+labels[s.league])+
+    '<h2>'+owner(id,s.league)+'</h2><p>'+esc(champ.teamName)+'</p><p>Finals MVP · '+esc(champ.finalsMVP||'Not recorded')+'</p>'+
+    museumLinks([['#museum/'+s.league+'/room/'+s.year,'Trophy room'],g&&[museumGame(s,g.week,id),'Box score'],[museumUrl(s,id),'Yearbook']]));
+}
+
 function museumCards(f,z,q){
   const all=museumBooks(f);
   const years=museumYears(all);
@@ -263,6 +290,8 @@ function museumCards(f,z,q){
   const edition=y==='all'?'Career':y;
   const controls='<div class="mu-controls">'+choose('Edition','mu-year',[['all','Career'],...years.map(v=>[v,v+(all.some(s=>s.live&&s.year===v)?' · In progress':'')])],y)+choose('Owner','mu-owner',museumOptions(ids),unavailable?q:id)+'</div>';
   if(unavailable)return controls+empty('No season recorded for '+name(q)+' in this edition. Choose a different year, league or owner.');
+  const title=rows.length===1&&rows[0].place===1&&y!=='all'&&museumTitles(f).find(t=>t.s.year===y&&t.id===id);
+  if(title?.second)return controls+museumChampionCard(title);
   return controls+museumStudio(museumCardArt(id,f,y,rows),'jet-lag-'+f+'-'+y+'-'+id,kicker('Trading card · '+edition)+
       '<h2>'+owner(id,f)+'</h2><p>'+(live?'In progress. Ranks follow the order below.':'Regular-season wins and losses from completed seasons. Each league counts separately.')+'</p>'+
       '<div class="mu-sources">'+rows.map(r=>'<a href="'+museumUrl(r,id)+'"><b>'+season(r)+'</b> &nbsp; #'+(r.place||r.regularSeasonRank)+' · '+wl({w:r.wins,l:r.losses,t:r.ties})+' · '+fixed(r.points)+' PF</a>').join('')+'</div>'+
@@ -355,15 +384,117 @@ function museumQuestion(deck,index=0,score=0,picked=''){
     (picked?'<p>'+(picked===q.id?'Correct! ':'The answer was '+name(q.id)+'. ')+q.answer+' <a href="'+q.url+'">See the record</a></p>':'')+'</div>'+
     (picked?'<button id="mu-next">'+(last?'Play another round':'Next question →')+'</button>':'');
 }
+// Archive placements determine champions. A bracket is evidence for the score only.
+function museumTitles(f){
+  return completed.filter(s=>inFormat(s,f)).flatMap(s=>{
+    const champ=s.results.find(r=>r.place===1),second=s.results.find(r=>r.place===2);
+    if(!champ)return [];
+    const id=champ.teamId,g=museumFinal(s);
+    const verified=g&&g.winner===id&&[g.a,g.b].includes(id)&&[g.a,g.b].includes(second?.teamId);
+    const score=verified?(g.a===id?[g.x,g.y]:[g.y,g.x]):null;
+    return [{s,champ,second,id,score,g:verified?g:null,conflict:!!g&&!verified}];
+  });
+}
+
+function museumCup(){
+  const branch=Array.from({length:10},(_,i)=>`<g transform="rotate(${i*9-71} 160 126)">
+    <path d="M160 239q-19-10-14-27 15 8 14 27m0 0q18-2 25-18-17 1-25 18"/></g>`).join('');
+  return `<svg class="mu-gold" viewBox="0 0 320 283" aria-hidden="true">
+    <defs>
+      <linearGradient id="gold-cast"><stop stop-color="#9f5d15"/><stop offset=".13" stop-color="#f5b738"/><stop offset=".29" stop-color="#fff4bb"/><stop offset=".48" stop-color="#e9a42e"/><stop offset=".69" stop-color="#9b530f"/><stop offset=".91" stop-color="#ffda73"/><stop offset="1" stop-color="#c77b12"/></linearGradient>
+      <linearGradient id="gold-lip" x2="0" y2="1"><stop stop-color="#fff4c4"/><stop offset=".55" stop-color="#f8c44a"/><stop offset="1" stop-color="#b6650e"/></linearGradient>
+    </defs>
+    <g fill="#efc576">${branch}<g transform="translate(320) scale(-1 1)">${branch}</g>
+      ${museumStar(160,22,13)}${museumStar(124,30,8)}${museumStar(196,30,8)}</g>
+    <g fill="none" stroke="url(#gold-lip)" stroke-width="10">
+      <path d="M94 76Q43 44 61 97Q75 134 120 135M226 76Q277 44 259 97Q245 134 200 135"/>
+    </g>
+    <g fill="url(#gold-cast)" stroke="#ffd971" stroke-width="1.4">
+      <path d="M145 146h30q-14 47 22 52h-74q36-5 22-52Z"/>
+      <path d="M85 57H235Q230 154 160 160Q90 154 85 57"/>
+      <path fill="#fff6c2" stroke="none" opacity=".42" d="M99 65H112Q110 124 145 148Q105 131 99 65"/>
+      <rect x="80" y="49" width="160" height="13" rx="6" fill="url(#gold-lip)"/>
+      <rect x="139" y="157" width="42" height="8" rx="4" fill="url(#gold-lip)"/>
+      <rect x="117" y="197" width="86" height="9" rx="3"/>
+      <path d="M108 207H212L222 248H98Z" fill="#0c2136"/>
+      <rect x="119" y="214" width="82" height="26" rx="2" fill="url(#gold-lip)"/>
+      <rect x="91" y="247" width="138" height="9" rx="3"/>
+    </g>
+    <g fill="#663709">${museumStar(160,105,25)}
+    <text x="160" y="232" text-anchor="middle" font-size="14" font-weight="900" letter-spacing="1">JET LAG</text></g>
+  </svg>`;
+}
+
+function museumRoomCover(list){
+  const winners=new Set(list.map(t=>t.id));
+  const repeats=[...winners].filter(id=>list.filter(t=>t.id===id).length>1);
+  return `<div class="mu-hero"><div>${kicker('Jet Lag &nbsp; / &nbsp; League museum')}
+    <h1>Trophy room</h1><div class="mu-counts">${stat('Titles',list.length)}${stat('Champions',winners.size)}${stat('Multi-title GMs',repeats.length)}</div></div>${museumCup()}</div>`;
+}
+const museumStamp=s=>s.year+(s.year===2021?'*':'');
+function museumExhibit(t,list){
+  const {s,id,champ,second,score,g}=t;
+  const history=list.filter(v=>v.s.league===s.league&&v.id===id&&v.s.year<=s.year);
+  const repeat=history.some(v=>v.s.year===s.year-1);
+  const {field,trim}=museumPalette(id);
+  const win=score?fixed(score[0])+' – '+fixed(score[1]):'';
+  const record=wl({w:champ.wins,l:champ.losses,t:champ.ties});
+  return `<article class="box mu-exhibit" style="--club:${field};--stripe:${trim}">
+    <div class="mu-jacket"><div>${kicker(museumStamp(s)+' · '+labels[s.league]+' champion')}
+      <h2>${owner(id,s.league)}</h2><p>${esc(champ.teamName)}</p></div>
+      <svg viewBox="-12 -15 373 310" aria-hidden="true">${museumHelmet(id)}</svg></div>
+    <div class="mu-plaque"><div><b>${repeat?'Back-to-back · ':''}${labels[s.league]} title #${history.length}</b>
+      <span>${record} · #${champ.regularSeasonRank} in the regular season</span></div>
+      <div><small>Championship${g?' · Week '+g.week:''}</small><strong>${name(id)} ${win||'over'} ${name(second?.teamId||'Unknown')}</strong>
+      ${score?'':'<small>'+(t.conflict?'Bracket differs from archive. Score withheld.':'Final score unavailable')+'</small>'}</div>
+      <div><small>Finals MVP</small><strong>${esc(champ.finalsMVP||'Not recorded')}</strong></div>
+      ${museumLinks([g&&[museumGame(s,g.week,id),'Box score'],g&&[museumBracket(s),'Bracket'],[museumUrl(s,id),'Yearbook'],['#museum/'+s.league+'/cards/'+s.year+'/'+id,'Title card']])}
+    </div></article>`;
+}
+
+function museumRoom(f,z){
+  const list=museumTitles(f),years=museumYears(list.map(t=>t.s));
+  if(!list.length)return empty('The first confirmed champion will appear here.');
+  const y=years.includes(Number(z))?Number(z):years[0];
+  const url=v=>'#museum/'+f+'/room/'+v;
+  const winners=[...new Set(list.map(t=>t.id))].map(id=>{
+    const titles=list.filter(t=>t.id===id);
+    const finals=titles.length+list.filter(t=>t.second?.teamId===id).length;
+    return {id,titles,finals};
+  }).sort((a,b)=>b.titles.length-a.titles.length||b.finals-a.finals||name(a.id).localeCompare(name(b.id)));
+  const scored=list.filter(t=>t.score);
+  const margins=t=>Math.abs(Math.round(t.score[0]*100)-Math.round(t.score[1]*100));
+  const closest=Math.min(...scored.map(margins));
+  return `<div class="mu-years" aria-label="Championship year">${years.map(v=>`<a href="${url(v)}"${v===y?' aria-current="true"':''}>${museumStamp({year:v})}</a>`).join('')}</div>
+    <div class="mu-showcase">${list.filter(t=>t.s.year===y).map(t=>museumExhibit(t,list)).join('')}</div>
+    ${section('Championship wall','museum/'+f+'/timeline','League timeline →')}
+    <p class="fine">All completed seasons. Open a title to revisit the final. ${years.includes(2021)?'The original league records mark 2021 with an asterisk.':''}</p>
+    <div class="mu-wall">${winners.map(({id,titles,finals})=>`<article class="box">
+      <div><span class="mu-rings">${icon('trophy')} ${titles.length}</span><h3>${owner(id,f)}</h3></div>
+      <small>${finals} finals appearance${finals===1?'':'s'}</small>
+      <div>${titles.map(({s})=>`<a href="${url(s.year)}">${museumStamp(s)} ${labels[s.league]}</a>`).join('')}</div></article>`).join('')}</div>
+    ${scored.length?section('Closest recorded final'+(scored.filter(t=>margins(t)===closest).length>1?'s':''),'legends/'+f+'/runs','Title runs →')+
+      scored.filter(t=>margins(t)===closest).map(({s,g,id,second,score})=>museumMoment(season(s),name(id)+' by '+fixed(closest/100),name(id)+' '+fixed(score[0])+' · '+name(second.teamId)+' '+fixed(score[1])+' · Scores available for '+scored.length+' of '+list.length+' finals.',museumGame(s,g.week,id),'Open box score')).join(''):''}
+    ${museumLinks([['#museum/'+f+'/trophies','Rivalry trophies'],['#hall/'+f,'Hall of Fame &amp; Shame'],['#records/'+f,'Record book'],['#museum/'+f+'/trivia','Play trivia']])}`;
+}
+
 function museumView(format,mode,z,q){
   const f=formats.includes(format)?format:'both';
-  const tab=Object.hasOwn(museumTabs,mode)?mode:'yearbook';
+  const tab=Object.hasOwn(museumTabs,mode)?mode:'room';
   const validId=v=>teams.some(t=>t.id===v)?v:'all';
-  const suffix=tab==='posters'?'/'+validId(z)+'/'+validId(q):['cards','yearbook','names'].includes(tab)?'/'+(String(z).match(/^\d{4}$/)?Number(z):'all')+'/'+validId(q):'';
-  const content={yearbook:museumYearbook,cards:museumCards,posters:museumPosters,timeline:museumTimeline,names:museumNames,trophies:museumTrophies,
+  let suffix='';
+  if(['ask','ratings'].includes(tab))suffix='/'+validId(z);
+  if(tab==='room'&&museumTitles(f).some(t=>t.s.year===Number(z)))suffix='/'+Number(z);
+  if(tab==='posters')suffix='/'+validId(z)+'/'+validId(q);
+  if(['cards','yearbook','names'].includes(tab))suffix='/'+(/^\d{4}$/.test(z)?Number(z):'all')+'/'+validId(q);
+  const content={room:museumRoom,ask:(l,k,key)=>askView(l,k,key),ratings:(l,k)=>gmView(l,k),yearbook:museumYearbook,cards:museumCards,posters:museumPosters,timeline:museumTimeline,names:museumNames,trophies:museumTrophies,
     trivia:l=>'<section class="mu-quiz box" id="mu-quiz">'+museumQuestion(museumDeck(l).slice(0,5))+'</section>'};
-  return title('Jet Lag · Since 2015','League museum')+
-    '<div class="mu-tabs">'+Object.entries(museumTabs).map(([key,label])=>'<a href="#museum/'+f+'/'+key+'"'+(key===tab?' aria-current="page"':'')+'>'+label+'</a>').join('')+'</div>'+
+  const exhibits=Object.entries(museumTabs);
+  const primary=exhibits.slice(0,5),extra=exhibits.slice(5);
+  const menu=(items,label)=>'<select aria-label="'+label+'">'+items.map(([k,v])=>'<option value="'+k+'"'+(k?'':' disabled')+(tab===k?' selected':'')+'>'+v+'</option>').join('')+'</select>';
+  return (tab==='room'?museumRoomCover(museumTitles(f)):title('Jet Lag · Since 2015','League museum'))+
+    '<div class="mu-tabs">'+primary.map(([key,label])=>'<a href="#museum/'+f+'/'+key+'"'+(key===tab?' aria-current="page"':'')+'>'+label+'</a>').join('')+
+    menu([['','More exhibits'],...extra],'More exhibits')+menu(exhibits,'Museum exhibit')+'</div>'+
     formatTabs('museum',f,'/'+tab+suffix)+content[tab](f,z,q);
 }
 function museumDownload(button){
@@ -393,8 +524,11 @@ function museumDownload(button){
 function bindMuseum(format,mode){
   if(typeof document==='undefined')return;
   const f=formats.includes(format)?format:'both';
-  const tab=Object.hasOwn(museumTabs,mode)?mode:'yearbook';
+  const tab=Object.hasOwn(museumTabs,mode)?mode:'room';
   const route=(a,b)=>{location.hash='museum/'+f+'/'+tab+'/'+encodeURIComponent(a.value)+'/'+encodeURIComponent(b.value);};
+  for(const menu of document.querySelectorAll?.('.mu-tabs select')||[]){
+    menu.onchange=()=>{if(menu.value)location.hash='museum/'+f+'/'+menu.value;};
+  }
   const first=$('mu-first'),second=$('mu-second'),yr=$('mu-year'),who=$('mu-owner');
   if(first&&second)first.onchange=second.onchange=()=>route(first,second);
   if(yr&&who)yr.onchange=who.onchange=()=>route(yr,who);
@@ -407,6 +541,9 @@ function bindMuseum(format,mode){
     }
     counter.textContent=n+' matching '+(n===1?'name':'names');
   };
+  if(tab==='ask')bindAsk(f);
+  const gm=$('gm-who');
+  if(gm)gm.onchange=()=>{location.hash='museum/'+f+'/ratings/'+gm.value;};
   const print=$('mu-print'),png=$('mu-png');
   if(print)print.onclick=()=>window.print();
   if(png)png.onclick=()=>museumDownload(png);

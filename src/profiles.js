@@ -84,7 +84,7 @@ function profileSeasons(rows,f,t) {
     metrics(stat('Record',wl(t),pct(t.w,t.w+t.l)+' wins'),stat('Titles',t.rings,t.n+' seasons'),
       stat('Playoffs',t.playoffs+' / '+t.n,pct(t.playoffs,t.n)),stat('Avg finish',fixed(t.avg),fixed(t.regular)+' regular season'))+
     `<div class="split pf-story"><section class="box pf-case">
-      <h3>${icon('trophy')} Trophy cabinet</h3>
+      <h3>${icon('trophy')} <a href="#museum/${f}/room">Trophy cabinet</a></h3>
       <div class="pf-medals">${medal('Championships',t.rings)}${medal('Runner-up',rows.filter(r=>r.place===2).length)}${medal('Third place',rows.filter(r=>r.place===3).length)}</div>
       ${rings.map(r=>`<a href="#playoffs/${r.league}/${r.year}/championship" class="pf-cup">${icon('trophy')}<span><b>${profileSeason(r)}</b>
         <small>${esc(r.teamName)}</small>${r.finalsMVP?`<small>Finals MVP · ${esc(r.finalsMVP)}</small>`:''}</span></a>`).join('')||'<p class="fine">Still chasing the first championship.</p>'}
@@ -145,7 +145,7 @@ function profileView(id,f='both'){
     `<section class="box profileTable">${table(['Season','Record','Reg. rank','Finish'],rows.map(r=>
       tr(`${profileSeason(r)}<small>${esc(r.teamName)}</small>`,`${r.wins}–${r.losses}`,r.regularSeasonRank,`<b>${r.place===1?icon('trophy'):''}${r.place}</b>`)))}</section>`;
   return profileBanner(id,f,rows,rank)+
-    `<div class="jumpLinks"><a href="#museum/${f}/cards/all/${id}">Owner card</a><a href="#museum/${f}/names/all/${id}">Team names</a>${valid(id)?`<a href="#cross/both/${year}/latest/${id}">My week</a><a href="#wrapped/${f}/${year}/${id}">Jet Lag Wrapped</a><a href="#legends/${f}/lineup/${year}/${id}">All-time lineup</a><a href="#charts/${f}/career/${year}/${id}">Career charts</a>`:''}</div>`+
+    `<div class="jumpLinks">${valid(id)?`<a href="#museum/${f}/ratings/${id}">GM report card</a>`:''}<a href="#museum/${f}/cards/all/${id}">Owner card</a><a href="#museum/${f}/names/all/${id}">Team names</a>${valid(id)?`<a href="#cross/both/${year}/latest/${id}">My week</a><a href="#wrapped/${f}/${year}/${id}">Jet Lag Wrapped</a><a href="#legends/${f}/lineup/${year}/${id}">All-time lineup</a><a href="#charts/${f}/career/${year}/${id}">Career charts</a>`:''}</div>`+
     (rows.length?profileSeasons(rows,f,t):empty('No completed '+labels[f]+' seasons for this owner.'))+
     profileWeekly(id,f,log,rivals)+profileActivity(id,f)+
     (rows.length?results:'')+

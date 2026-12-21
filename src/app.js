@@ -195,6 +195,7 @@ function home(f='both',week){
   const champs=formats.filter(l=>f==='both'||f===l).map(l=>completed.find(s=>s.league===l)).filter(Boolean);
   return `<div id="ds-home">${deskHome(f)}</div>
     ${frontPage(f)}
+    ${askSearch(f)}
     <div class="sectionbar home-tools"><div><h2>League desk</h2><p class="fine">Updated ${day(current.asOf)}</p></div>
       ${formatTabs('home',f,week?'/'+number:'')}</div>
     <details class="home-fold box" id="home-standings"><summary>${year} standings <small>Through Week ${lastWeek}</small></summary>
@@ -206,18 +207,19 @@ function home(f='both',week){
     <div id="slates">${show.map(s=>weekly(s,number)).join('')}</div>
     </details>
     <details class="home-fold box" id="home-honors"><summary>Champions &amp; league honors</summary>
-    ${section('Reigning champions','history/'+f,'Season history')}<div class="split">${champs.map(s=>{
+    ${section('Reigning champions','museum/'+f+'/room','Trophy room →')}<div class="split">${champs.map(s=>{
       const r=s.results.find(r=>r.place===1);
       return `<div class="box champion">${icon('trophy')}${kicker(season(s))}<h2>${owner(r.teamId,s.league)}</h2><p>${esc(r.teamName)}</p><small>Finals MVP · ${esc(r.finalsMVP)}</small></div>`;
     }).join('')}</div>
     ${section('League honors','owners/'+f,'All owners')}${awards(f)}</details>
     <details class="home-fold box" id="home-explore"><summary>More to explore</summary>
       <div class="jumpLinks"><a href="#club/${f}/picks">Pick ’em</a><a href="#office/${f}">Front office</a>
-      <a href="#owners/${f}">Owners</a><a href="#records/${f}">Records</a><a href="#verdicts/${f}">Trade records</a></div>
+      <a href="#museum/${f}/room">Trophy room</a><a href="#owners/${f}">Owners</a><a href="#records/${f}">Records</a><a href="#verdicts/${f}">Trade records</a></div>
       ${deskExplore(f)}</details>`;
 }
 
 function bindHome(f){
+  bindAsk(f);
   bindDeskHome(f);
   const weekSelect=$('week');
   if(weekSelect)weekSelect.onchange=()=>{
@@ -264,6 +266,7 @@ function ownerList(f){
   const rows=teams.map(t=>({id:t.id,...stats(entries(t.id,f))})).filter(t=>t.n)
     .sort((a,b)=>b.rings-a.rings||a.avg-b.avg);
   return title('Career totals','Owners','Completed seasons, ordered by titles and average finish.')+formatTabs('owners',f)+
+    `<div class="jumpLinks"><a href="#museum/${f}/ratings">GM ratings →</a><a href="#museum/${f}/room">Trophy room →</a></div>`+
     `<section class="box ownersTable">${table(['Owner','Titles','W–L','Win %','Seasons','Avg finish'],rows.map(t=>tr(owner(t.id,f),t.rings,wl(t),pct(t.w,t.w+t.l),t.n,fixed(t.avg))))}</section>`+
     section('League honors','hall/'+f,'Hall of Fame &amp; Shame')+awards(f);
 }
@@ -396,8 +399,8 @@ function navigation(page,f){
     <div>
       ${topic('Game day',['preview','double','box','race','rewind'].map(link).join('')+extras('club',[['picks','Pick ’em'],['belt','Traveling belt'],['survival','Survival'],['awards','Awards']]))}
       ${topic('Stats &amp; charts',['charts','compare','lineups','players'].map(link).join('')+extras('charts',[['schedule','Schedule grid'],['career','Career trends'],['activity','Activity']])+`<a href="#analytics/${f}/swap">Swap schedules</a>`+link('about'))}
-      ${topic('Roster moves',['offseason','office','draft','trades','verdicts','network'].map(link).join('')+extras('assets',[['grades','Draft grades'],['tree','Trade trees'],['player','Player history']])+'<a href="#offseason/redraft/board">Redraft board</a>')}
-      ${topic('League history',['wrapped','legends','history','records','hall'].map(link).join('')+extras('museum',[['yearbook','Yearbooks'],['cards','Owner cards'],['posters','Rivalry posters'],['trophies','Trophy case'],['names','Team names'],['timeline','Timeline'],['trivia','Trivia']]))}
+      ${topic('Roster moves',['offseason','office','draft','trades','verdicts','network'].map(link).join('')+extras('assets',[['grades','Draft grades'],['tree','Trade trees'],['player','Player history']])+`<a href="#offseason/${f==='redraft'?'redraft':'dynasty'}/mock">Mock draft</a>`)}
+      ${topic('League history',['wrapped','legends','history','records','hall'].map(link).join('')+extras('museum',[['room','Trophy room'],['yearbook','Yearbooks'],['cards','Owner cards'],['posters','Rivalry posters'],['ratings','GM ratings'],['ask','Ask Jet Lag'],['trivia','Trivia']]))}
     </div></details>`;
 }
 function route(){
@@ -425,7 +428,7 @@ function route(){
     cross:()=>crossView(f,y,z,chosen),
     race:()=>raceView(f,y,z,chosen),
     club:()=>clubView(f,y,z,q),
-    museum:()=>museumView(f,y,z,q),
+    museum:()=>museumView(f,y,z||(y==='ratings'||y==='ask'?preferred:undefined),q),
     preview:()=>previewView(f,y,z,q),
     home:()=>home(f,Number(y)),owners:()=>ownerList(f),team:()=>Object.hasOwn(owners,x)?profileView(x,f):ownerList(f),
     compare:()=>compare(a,b,f,scope),history:()=>historyPage(f),records:()=>recordPage(f),

@@ -388,7 +388,7 @@ function recapsView(f,seasonYear,week){
     ${w<=14?`<section>${section('The sixth spot',`race/${f}/${y}/${w}`,'Playoff odds →')}
       <p class="fine">Five qualify by record. The highest-scoring team outside that group gets the last spot.${w>1?' Gaps compare the same two contenders across both weeks.':''}</p>
       <div class="wk-race">${selected.map(s=>wkTurn(s,w)).join('')}</div></section>`:''}
-    ${wkColumns(st,rows)}${deskReports(st,rows)}
+    ${wkColumns(st,rows)}${wkArchive(st)}${deskReports(st,rows)}
     ${section('Around the league'+(selected.length>1?'s':''),`preview/${f}/${y}/${w}`,'Pregame preview →')}
     <p class="fine">Open any game for both starting lineups and the final margin.</p>
     <div class="wk-split">${selected.map(s=>wkPanel(s,w,edition)).join('')}</div>
