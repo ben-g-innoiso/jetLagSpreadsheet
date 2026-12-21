@@ -24,6 +24,26 @@ Tuesday’s scheduled refresh uses one player directory and caches each league r
 - For a rivalry story, append an approved object to `rivalries` with `league`, `a`, `b`, `title` and `story`. Use owner keys for both sides. The [Museum](https://bgriff26.github.io/jetLagSpreadsheet/#museum/both/trophies) automatically links the series and a printable poster. The belt, survival, combined standings and museum awards are unofficial side competitions.
 - After the three playoff issues, ask in the group chat which pieces people shared and who wants to make next season’s first picks. No chat messages are sent by the site.
 
+## Jet Lag Insider
+
+Open **More → Roster moves → Jet Lag Insider** or `#insider/both`. The trade wire uses this season’s completed deals from the saved Sleeper snapshot. The lead is the most recently updated approved tip, or a hypothetical trade idea when no tips are available. Filter by league and owner. A story link uses `#insider/dynasty/tracker/all/story-key`. The current model’s scenarios have individual links, too. A scenario can drop out after a roster or price refresh.
+
+### Reviewing a story
+
+**Submit a tip** creates a local message for the sender to copy or share privately with Ben. The site has no inbox, login, or access to private Sleeper offers. The sender chooses the recipient. Leaving the byline blank hides their name from readers. The messaging app can still identify them to Ben.
+
+1. Keep drafts and private messages out of Git. Verify consent for the public wording and alias, including permission from both managers for a rejected offer. Remove contact details, screenshots, account IDs and identifying material. Check the relevant assets and dates.
+2. Add only reviewed public copy to `insider` in `data/community.json`. Each entry needs `approved: true`, a unique lowercase `key` (letters, digits and hyphens), `league`, manager keys `a` and `b`, first publication `date` (UTC YYYY-MM-DD), `headline` (up to 100 characters) and `body` (up to 500). Optional `byline` is a public alias of up to 24 characters. Omit it for Anonymous. Reserve `all` and the four status words for filters.
+3. For `kind: "tip"` add `updated` (UTC date) and `status`. Start at `rumored`. Use `confirmed` when a manager acknowledges discussions and `dead` once talks end. For `done` verify the terms yourself and add the matching `tradeId` string from the saved trades. Build checks enforce league, participants, dates and one tip per completed trade. Keep the same story key and first publication date when updating the status. For `kind: "rejected"` include `toA` and `toB` (up to 150 characters each) describing what each manager would receive. Omit status fields.
+4. Run the tests and preview build below. Review the filtered feed and direct link before publishing. The build rejects drafts, unknown fields and invalid closures. Public alias hit rates count done deals divided by done plus dead, with at least two closed tips in the selected league and owner scope. Use consistent aliases and verify ownership privately. Anonymous tips and unresolved reports are excluded.
+
+### How trade ideas work
+
+The model checks one-for-one swaps between different QB, RB, WR and TE positions on the saved rosters. A player needs at least four recorded regular-season weeks in that league. Count bench results and recorded zeroes. Skip missing weeks and round each average to hundredths. Both players need at least five points per week. The gap may be at most 20% of the higher Superflex market value for Dynasty or scoring average for Redraft. Both Dynasty quotes are required.
+
+Reseat each roster with the box score lineup solver, including flex and superflex and omitting kickers and defenses. Both full lineups must improve. Keep one swap per manager pair. In weekly points, rank by both gains plus the smaller gain again, minus five times the fractional gap. Add 0.20 per previous deal together in that league (up to three) and 0.25 per Dynasty team that fits its outlook. Contender and Win now need at least a one-point gain. Building and Retool need a market gain. These are what-if comparisons without injury, schedule or trade deadline adjustments. They have no effect on grades, official results or rumor accuracy.
+
+
 ## Matchups, charts and owner stories
 
 If browser storage is unavailable, the chosen team lasts for the tab session. There is no sign-in or server-side profile.

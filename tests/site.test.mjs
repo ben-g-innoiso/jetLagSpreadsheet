@@ -1,3 +1,4 @@
+import {validateInsider} from '../scripts/insider.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -351,7 +352,8 @@ test('first visit offers an owner before the cover and My week never assumes a t
   assert.match(render('home/both/3'),/id="home-scores" open/);
   const menu=nodes.nav.innerHTML;
   assert.equal((menu.match(/name="nav-topic"/g)||[]).length,4);
-  assert.equal((menu.match(/<a href=/g)||[]).length,47);
+  assert.equal((menu.match(/<a href=/g)||[]).length,48);
+  assert.ok(menu.includes('href="#insider/both">Jet Lag Insider'));
   assert.match(menu,/href="#verdicts\/both">Trade records/);
   const first=render('cross/both/2026/15');
   assert.match(first,/Choose your team/);
@@ -417,4 +419,113 @@ test('draft search and trade links open the exact selection, including a traded 
   assert.match(render('verdicts/dynasty/all/all/big/then'),/aria-current="true">Market then/);
   assert.match(render('verdicts/dynasty/all/jeremy/flips/now'),/Show all deals/);
   assert.doesNotMatch(render('verdicts/redraft/all/all/big/now'),/Superflex|Market then|Stats Guy Fantasy/);
+});
+
+test('Insider routes keep trade links, owner scope and rumor labels separate',()=>{
+  assert.match(render('home/redraft'),/#insider\/redraft/);
+  assert.match(render('verdicts/dynasty/all/jeremy'),/#insider\/dynasty\/feed\/jeremy/);
+  for(const l of ['both','redraft','dynasty']){
+    const page=render('insider/'+l);
+    assert.match(page,/Trade wire/);
+    assert.match(page,/Submit a tip/);
+    assert.match(render('insider/'+l+'/ideas'),/Hypothetical swaps/);
+    assert.match(render('insider/'+l+'/tracker'),/Rumor tracker/);
+    assert.match(render('insider/'+l+'/rejected'),/Rejected Trade Hall of Shame/);
+    assert.match(render('insider/'+l+'/submit'),/Nothing posts automatically/);
+  }
+  assert.doesNotMatch(render('insider/redraft/ideas/all'),/market value|Data from Stats Guy Fantasy/);
+  assert.doesNotMatch(render('insider/dynasty/ideas/unknown/<unknown>'),/<unknown>/);
+  const form=render('insider/redraft/submit/tom/rejected');
+  assert.match(form,/value="tom" selected/);
+  assert.match(form,/value="rejected" selected/);
+  assert.doesNotMatch(form,/value="fuzzy"/);
+});
+
+test('Insider averages count each recorded week once, including zeroes and excluding missing data',()=>{
+  const pid=Object.keys(data.boxes.players).find(k=>data.boxes.players[k][1]==='QB');
+  const b={weeks:[{a:[[pid,10]],b:[[pid,10]]},{a:[[pid,0]]},{a:[[pid,null]]},{},null,{a:[[pid,50]]}]};
+  const v=ctx.insiderPool(b,5).get(pid);
+  assert.equal(v.weeks,2);
+  assert.equal(v.rate,500);
+  assert.equal(ctx.insiderLineup(['TE'],[v]),null);
+  assert.equal(ctx.insiderGap('dynasty',{value:100},{value:80}),.2);
+  assert.equal(ctx.insiderGap('dynasty',{value:100},{}),null);
+  assert.equal(ctx.insiderGap('redraft',{rate:750},{rate:1000}),.25);
+});
+
+test('Insider shows the exact flex substitutions behind both gains and skips incomplete quotes',()=>{
+  // The four changing starter averages on each side of the Week 14 Burrow/Lamb scenario.
+  const base={league:'dynasty',year:data.current.seasons[0].year};
+  const rosters={connor:['x','dak','caleb','bench1'],nihal:['y','love','milton','bench2']};
+  const rates={x:21.66,dak:20.01,caleb:13.93,bench1:6.51,y:17.39,love:19.11,milton:7.33,bench2:6.93};
+  const players=Object.fromEntries(Object.keys(rates).map(id=>[id,[id,['y','bench1','bench2'].includes(id)?'WR':'QB']]));
+  const week=Object.fromEntries(Object.entries(rosters).map(([k,ids])=>[k,ids.map(id=>[id,rates[id]])]));
+  const b={...base,slots:['QB','WR','SUPER_FLEX','K','DEF'],weeks:Array(4).fill(week)};
+  const market={latest:{asOf:'2026-12-18',players:{x:['QB',1,1,6246],y:['WR',1,2,6269]}}};
+  try{
+    ctx.initialize({...data,market,boxes:{players,seasons:[b]},office:{seasons:[{...base,rosters,through:4,picks:[],rounds:0}]}});
+    const rows=ctx.insiderIdeas('dynasty');
+    assert.equal(rows.length,1);
+    const [a,c]=rows[0].sides;
+    assert.equal(a.gain,1393+1739-2166-651);
+    assert.equal(c.gain,693+2166-733-1739);
+    for(const side of [a,c]){
+      assert.equal(side.revised.reduce((n,p)=>n+p.rate,0),side.before+side.gain);
+      assert.ok(side.revised.includes(side.get)&&!side.revised.includes(side.send));
+      assert.ok(!side.original.includes(side.get)&&side.original.includes(side.send));
+    }
+    const detail=render('insider/dynasty/ideas/connor/'+ctx.insiderIdeaKey(rows[0]));
+    assert.match(detail,/In<\/b> · caleb, y/);
+    assert.match(detail,/In<\/b> · bench2, x/);
+    assert.match(detail,/Lineup comparison \(\+3\.15\)/);
+    assert.match(detail,/Lineup comparison \(\+3\.87\)/);
+    assert.doesNotMatch(render('insider/dynasty/ideas/jeremy'),/Open scenario/);
+    b.weeks.pop();
+    assert.equal(ctx.insiderIdeas('dynasty').length,0);
+    b.weeks.push(week);
+    delete market.latest.players.x;
+    assert.equal(ctx.insiderIdeas('dynasty').length,0);
+  }finally{ctx.initialize(data);}
+});
+
+test('Insider validates approved public fields and ties a closed tip to one matching deal',()=>{
+  const check=(...insider)=>validateInsider({...data,community:{insider}});
+  const done={key:'test-report',approved:true,kind:'tip',league:'dynasty',a:'jeremy',b:'nihal',
+    headline:'Test headline',body:'Test copy',date:'2026-11-17',updated:'2026-11-18',status:'done',tradeId:'1428862674728390656'};
+  check(done);
+  for(const change of [{approved:false},{email:'private'},{b:'jeremy'},{a:'bennyg'},{league:'redraft'},
+    {tradeId:'unknown'},{updated:'2026-11-17'},{date:'2026-11-19',updated:'2026-11-20'},
+    {key:'all'},{status:'rumored'},{date:'2026-02-30'},{body:'123456789012345678'}]){
+    assert.throws(()=>check({...done,...change}),/Insider entry/);
+  }
+  assert.throws(()=>check(done,{...done,key:'second-report'}),/completed trade/);
+  assert.throws(()=>check(done,done),/duplicate/);
+});
+
+test('Insider renders reviewed tips safely and scores only resolved, attributed reports',()=>{
+  const tip={approved:true,kind:'tip',league:'dynasty',a:'jeremy',b:'nihal',headline:'Test report',
+    body:'<script>example</script>',date:'2026-11-17',updated:'2026-11-18',byline:'Test alias'};
+  const insider=['rumored','confirmed','done','dead'].map(status=>({...tip,key:'test-'+status,status,
+    ...(status==='done'?{tradeId:'1428862674728390656'}:{})}));
+  const rejected={approved:true,kind:'rejected',key:'test-offer',league:'redraft',a:'tom',b:'jeremy',
+    headline:'Test offer',body:'Test note',date:'2026-11-18',toA:'Example A',toB:'Example B'};
+  insider.push(rejected);
+  validateInsider({...data,community:{insider}});
+  try{
+    ctx.initialize({...data,community:{insider:[...insider,{...tip,approved:false,headline:'PRIVATE'}]}});
+    const page=render('insider/both/tracker/all');
+    assert.match(page,/&lt;script&gt;example/);
+    assert.doesNotMatch(page,/PRIVATE|Test offer|<script>/);
+    assert.match(page,/50\.0%/);
+    assert.match(page,/#verdicts\/dynasty\/all\/all\/1428862674728390656/);
+    assert.match(render('insider/both/tracker/jeremy/confirmed'),/A manager confirmed discussions/);
+    assert.doesNotMatch(render('insider/both/tracker/jeremy/confirmed'),/See the completed deal/);
+    assert.doesNotMatch(render('insider/dynasty/tracker/bennyg'),/Test report/);
+    assert.doesNotMatch(render('insider/redraft/tracker/all'),/Test report/);
+    assert.match(render('insider/redraft/rejected/tom/test-offer'),/Example A/);
+    assert.doesNotMatch(render('insider/dynasty/rejected/jeremy'),/Example A/);
+    assert.match(ctx.insiderDraft(rejected),/Tom would get Example A\nJeremy would get Example B/);
+    assert.match(ctx.insiderDraft(rejected),/Public byline · Anonymous/);
+    assert.doesNotMatch(ctx.insiderDraft(insider[2]),/approved|1428862674728390656|done/);
+  }finally{ctx.initialize(data);}
 });

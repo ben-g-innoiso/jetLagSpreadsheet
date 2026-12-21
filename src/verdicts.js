@@ -253,7 +253,8 @@ function verdictView(f,y,z,q,metric){
   const changed=list.filter(r=>r.market?.flip),priced=list.filter(r=>r.market?.then&&r.market?.now);
   const flips=order==='flips',shown=flips?changed:list;
   const header=intro+formatTabs('verdicts',f,`/${y}/${id}/${order}`)+
-    `<div class="filters vr-filters">${choose('Owner','vrOwner',ownerChoices(true),id)}
+    `<div class="jumpLinks"><a href="#insider/${f}/feed/${id}">Jet Lag Insider →</a></div>
+     <div class="filters vr-filters">${choose('Owner','vrOwner',ownerChoices(true),id)}
       ${choose('Trade year','vrYear',[['all','All years'],...yearOptions('both')],y)}
       ${choose('Deal order','vrOrder',sorts,order)}</div>`;
   if(!list.length)return header+empty('No trades in this selection. Try another owner, year or league.')+verdictRules(compare);
