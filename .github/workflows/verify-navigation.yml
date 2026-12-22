@@ -1,0 +1,103 @@
+name: Check navigation preview
+on:
+  push:
+    branches: ['review/league-navigation']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Test the saved league data and routes
+        run: node --test tests/*.test.mjs
+      - name: Verify standalone build
+        run: |
+          node scripts/build.mjs JetLag_Navigation_Preview.html
+          node scripts/build.mjs
+          cmp JetLag_Navigation_Preview.html site/index.html
+      - name: Check phone and desktop layouts and navigation in Chrome
+        run: |
+          cat > site/check.html <<'HTML'
+          <!doctype html>
+          <title>Review</title>
+          <p id="status">Starting</p>
+          <iframe id="app" height="860" width="390" src="index.html#home/both"></iframe>
+          <script>
+          const frame=document.querySelector('#app'),statusLine=document.querySelector('#status');
+          const assert=(condition,message)=>{if(!condition)throw Error(message)};
+          const pause=()=>new Promise(resolve=>setTimeout(resolve,75));
+          window.addEventListener('load',async()=>{
+            const w=frame.contentWindow,d=w.document,one=s=>d.querySelector(s);
+            const issues=[];
+            w.addEventListener('error',e=>issues.push(e.message));
+            const route=async hash=>{
+              w.location.hash=hash;
+              await pause();
+              assert(one('#content h1')&&one('#nav a[aria-current]'),'route '+hash);
+              const width=d.documentElement.clientWidth;
+              if(d.documentElement.scrollWidth>width+1)issues.push(hash+' '+width+' overflow '+d.documentElement.scrollWidth);
+              const links=[...d.querySelectorAll('#sectionNav a')];
+              if(links.some(a=>a.scrollWidth>a.clientWidth+1))issues.push('link width on '+hash);
+            };
+            try{
+              for(const width of [390,1200]){
+                frame.width=String(width);
+                await pause();
+                await route('home/both');
+                assert(d.querySelectorAll('#nav a').length===7,'seven primary links');
+                if(width===390){
+                  one('#menu').click();
+                  assert(one('#nav').getBoundingClientRect().height>0,'phone menu opened');
+                  d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+                  assert(one('#menu').getAttribute('aria-expanded')==='false'&&d.activeElement===one('#menu'),'Escape closes menu');
+                }
+                for(const hash of ['home/dynasty','home/redraft','standings/both','scores/dynasty/2026/10',
+                  'team/jeremy/dynasty','compare/redraft','insider/both','verdicts/dynasty','network/both',
+                  'trades/both/all/jeremy~noah','office/dynasty/picks/2026/bennyg','offseason/dynasty/window',
+                  'museum/both/room','museum/redraft/yearbook/2023','analytics/redraft/swap/2026/bennyg~noah'])await route(hash);
+                assert(one('#anSchedule').value==='noah','schedule owner');
+                one('#anSchedule').value='tom';
+                one('#anSchedule').dispatchEvent(new w.Event('change'));
+                assert(w.location.hash.endsWith('bennyg~tom')&&one('#anResults').textContent.includes('4–10'),'swap recalculates');
+                await route('playoffs/dynasty/2026');
+                one('button[data-pick]').click();
+                assert(one('button[data-pick][aria-pressed=true]'),'playoff pick');
+                await route('draft/dynasty/2023/jeremy');
+                one('#search').value='Bryce Young';
+                one('#search').dispatchEvent(new w.Event('input'));
+                one('#results a.ax-link').click();
+                await pause();
+                assert(w.location.hash.endsWith('/2023/jeremy/career/3'),'exact pick');
+                w.history.back();
+                await pause();
+                assert(one('#search')?.value==='Bryce Young'&&one('#filterOwner')?.value==='jeremy','Back restores query');
+                await route('draft/both');
+                one('#archiveMore').click();
+                assert(d.querySelectorAll('#results tbody tr').length===48,'next picks');
+              }
+              statusLine.textContent=issues.length?issues.join(' | '):'PASS phone and desktop';
+            }catch(e){statusLine.textContent=issues.join(' | ')+' '+w.location.hash+' '+e.message;}
+          });
+          </script>
+          HTML
+          python3 -m http.server 8123 --bind 127.0.0.1 --directory site &
+          server=$!
+          trap 'kill "$server"' EXIT
+          sleep 1
+          google-chrome --headless --disable-gpu --virtual-time-budget=20000 --dump-dom http://127.0.0.1:8123/check.html > result.html
+          grep 'id="status"' result.html
+          grep -q '<p id="status">PASS phone and desktop</p>' result.html
+      - name: Save standalone preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: JetLag_Navigation_Preview
+          path: JetLag_Navigation_Preview.html
+          retention-days: 14
