@@ -18,7 +18,7 @@ test('each route handles missing controls, hostile selectors and archive gaps',(
         const html=ctx.offseasonView(l,mode,y,id);
         assert.equal(html.match(/<h1>/g).length,1);
         assert.doesNotMatch(html,/undefined|NaN|Infinity|<script|<img/);
-        assert.match(html,/aria-current="page"/);
+        assert.ok(html.includes(`data-route="offseason/${l}/${options.includes(mode)?mode:options[0]}"`));
       }
     }
   }
@@ -124,8 +124,11 @@ test('draft filters combine and the trade selector reloads a verified transactio
   nodes['os-search'].oninput();
   assert.deepEqual(rows.map(r=>r.hidden),[true,false]);
   assert.equal(nodes['os-results'].textContent,'1 pick');
+  nodes['os-page'].dataset.route='offseason/dynasty/trees';
+  nodes['os-owner'].value='all';
   nodes['os-trade'].onchange();
-  assert.match(nodes['os-returns'].innerHTML,/Justin Fields/);
+  assert.equal(ctx.location.hash,'offseason/dynasty/trees/2025/all/873684896168816640');
+  assert.match(ctx.offseasonView('dynasty','trees','2025','all','873684896168816640'),/Justin Fields/);
 });
 test('one-pick alternatives cannot use an earlier, missing or out-of-position choice',()=>{
   const s=ctx.officeData('redraft',2026),rows=ctx.offseasonBoardRows(s);

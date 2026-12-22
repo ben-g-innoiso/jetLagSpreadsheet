@@ -122,7 +122,7 @@ function insiderIdeaCard(r,id,featured=false,focused=false){
     <h2>${focused?insiderQuestion(r):`<a href="${url}">${insiderQuestion(r)}</a>`}</h2>
     <div class="in-sides">${r.sides.map(side).join('')}</div>
     <p class="fine">${r.league==='dynasty'?`${(r.gap*100).toFixed(1)}% market gap · ${r.sides.map(v=>`<a href="#offseason/dynasty/grades/${year}/${v.id}">${name(v.id)} (${v.outlook})</a>`).join(' · ')}`:`${(r.gap*100).toFixed(1)}% gap in scoring averages`}</p>
-    <p class="fine"><a href="#network/${r.league}/all/${a.id}">${r.prior} previous ${r.prior===1?'trade':'trades'} together</a> in ${labels[r.league]}.</p>
+    <p class="fine"><a href="#network/${r.league}/all/${a.id}~${b.id}">${r.prior} previous ${r.prior===1?'trade':'trades'} together</a> in ${labels[r.league]}.</p>
     ${insiderCredit(r)}${focused?'':`<a class="in-more" href="${url}">Open scenario →</a>`}</article>`;
 }
 function insiderLineupDetail(r){

@@ -222,16 +222,15 @@ function assetHistory(f,db,param){
 function assetsView(f,sub,param,extra,scope,pickNo){
   const options={tree:'Trade trees',player:'Player history',grades:'Draft grades'};
   const mode=Object.hasOwn(options,sub)?sub:'tree';
-  const menu=Object.entries(options).map(([k,label])=>`<a href="#assets/${f}/${k}"${mode===k?' aria-current="true"':''}>${label}</a>`).join('');
   const match=mode==='grades'&&pickNo&&snapshots.find(s=>s.league===f&&s.year===Number(param));
   const selected=match&&match.draft.some(d=>d[0]===Number(pickNo)&&(extra==='all'||extra===d[2]))?Number(pickNo):null;
   const suffix=(mode==='tree'?[mode]:[mode,param,extra,mode==='grades'?scope:null]).filter(Boolean).map(v=>esc(String(v))).join('/');
   const html=mode==='grades'?assetDraftView(f,param,extra,scope,selected):mode==='player'?assetHistory(f,assetIndex(f),param):assetTreeView(f,assetIndex(f),param);
   if(mode==='grades'){
     const head=selected&&scope!=='original'?'':title('Trades & drafts','Draft grades')+formatTabs('assets',f,'/'+suffix);
-    return `<div class="ax-page dv-page">${head}${html}<div class="tabs dv-more">${menu}</div></div>`;
+    return `<div class="ax-page dv-page">${head}${html}</div>`;
   }
-  return title('Trades & drafts',options[mode],coverage(f))+`<div class="ax-tabs">${formatTabs('assets',f,'/'+suffix)}<div class="tabs">${menu}</div></div>
+  return title(mode==='tree'?'Trades':'Players',options[mode],coverage(f))+`<div class="ax-tabs">${formatTabs('assets',f,'/'+suffix)}</div>
     <div class="ax-page">${html}</div>`;
 }
 function bindAssets(f,scope){

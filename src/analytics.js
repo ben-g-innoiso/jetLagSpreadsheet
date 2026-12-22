@@ -194,20 +194,17 @@ function analyticsPanels({mode,list,id,schedule}){
 function analyticsView(f,sub='',param='',extra=''){
   const state=analyticsState(f,sub,param,extra);
   const {mode,y,list,id,schedule,choices}=state;
-  const tabs=[['power','Power rankings'],['luck','Expected wins'],['scoring','Weekly scoring'],['swap','Schedule swap']];
+  const headings={power:'Power rankings',luck:'Expected wins',scoring:'Weekly scoring',swap:'Schedule swap'};
   const explanation={
     power:'Power scores run from 0 to 100 and reward scoring, recent form and consistency.',
     luck:'Each week adds the fraction of league opponents you would have beaten. Ties count half. Luck is actual wins minus expected wins. The diagonal marks an even break.',
     scoring:'Compare each week’s score with the middle score and the full range in that league.',
     swap:'Keep your scores and play another owner’s opponents, week by week. When you played each other, that matchup stays the same. Ties count half toward wins gained.'
   };
-  const heading=title('Regular season','Analytics');
+  const heading=title('Regular season',headings[mode]);
   if(!list.length)return heading+empty('No completed weeks for this season.');
   const yearLabel=yearOptions(f);
   return `<div class="an-wrap">${heading}
-    <div class="an-modes">${tabs.map(([k,label])=>`<a href="${analyticsLink(f,k,y,id,schedule)}"${mode===k?' aria-current="page"':''}>${label}</a>`).join('')}
-      <a href="#charts/${f}/schedule/${y}/${id}">Schedule grid</a><a href="#charts/${f}/matrix/${y}/${id}">Chart room</a>
-      <a href="#lineups/${f}/${y}">Lineup efficiency <span aria-hidden="true">↗</span></a></div>
     <div class="an-filters">${formatTabs('analytics',f,`/${mode}/${y}/${id}~${schedule}`)}
       ${choose('Season','anYear',yearLabel,y)}
       ${mode==='power'?'':choose(mode==='swap'?'Scores from':'Owner','anOwner',choices,id)}
@@ -230,6 +227,7 @@ function bindAnalytics(f,sub='',param='',extra=''){
     $('anResults').innerHTML=analyticsPanels(state);
     const next=analyticsLink(f,state.mode,state.y,state.id,state.schedule);
     window.history.replaceState(null,'',next);
+    if(typeof renderNavigation==='function')renderNavigation('analytics',f,f,state.mode,state.y,state.id+'~'+state.schedule);
     for(const a of document.querySelectorAll('.an-wrap a[href^="#analytics/"]')){
       if(a.dataset.anId||a.dataset.anSchedule)continue;
       a.hash=a.hash.split('/').slice(0,4).join('/')+'/'+state.id+'~'+state.schedule;

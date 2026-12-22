@@ -1,8 +1,8 @@
 'use strict';
 
 const offseasonMenus={
-  dynasty:{window:'Team windows',grades:'Team grades',mock:'Mock draft',picks:'Future picks',rookies:'Rookie hit rates',trees:'Trade trees',evolution:'Roster evolution'},
-  redraft:{board:'Draft board',mock:'Mock draft',whatif:'What-if redraft',tendencies:'Draft tendencies',wire:'FAAB & pickups'}
+  dynasty:{window:'Team windows',grades:'Team grades',mock:'Mock draft',picks:'Future picks',rookies:'Rookie hit rates',trees:'Dynasty trade returns',evolution:'Roster evolution'},
+  redraft:{board:'Draft board',mock:'Mock draft',whatif:'What-if redraft',tendencies:'Draft tendencies',wire:'All-time FAAB & pickups'}
 };
 function offseasonColors(id){
   const p=museumPalette(id);
@@ -41,17 +41,6 @@ function offseasonMedian(list){
   return a.length?(a[Math.floor(a.length/2)]+a[Math.floor((a.length-1)/2)])/2:null;
 }
 
-// The pick belongs to its original seat unless a live transfer says otherwise.
-function offseasonCapital(s){
-  const years=[...new Set([s.year+1,...s.picks.map(v=>v[0])])].sort((a,b)=>a-b);
-  const rounds=Array.from({length:s.rounds},(_,i)=>i+1);
-  const seats=offseasonOwners(s);
-  const picks=years.flatMap(y=>rounds.flatMap(r=>seats.map(origin=>{
-    const current=s.picks.find(([v,n,k])=>v===y&&n===r&&k===origin);
-    return {y,r,origin,id:current?.[3]||origin};
-  })));
-  return {years,rounds,picks};
-}
 function offseasonWindow(s,id){
   const {picks}=offseasonCapital(s);
   const positions=['QB','RB','WR','TE','K'];
@@ -95,7 +84,8 @@ function offseasonWindow(s,id){
     profiles+offseasonGrid(['Owner','Core age','Known ages',...positions],rows.map(t=>tr(offseasonLink(s,'window',t.id),`<b>${dec(t.age)}</b>`,t.count,...t.byPos.map(a=>dec(offseasonMean(a))))));
 }
 function offseasonPicks(s,id){
-  const {years,rounds,picks}=offseasonCapital(s);
+  const ledger=offseasonCapital(s);
+  const {years,rounds,picks}=ledger;
   const teams=offseasonOwners(s).map(k=>{
     const list=picks.filter(p=>p.id===k);
     return {k,list,firsts:list.filter(p=>p.r===1).length};
@@ -107,7 +97,7 @@ function offseasonPicks(s,id){
     return p.origin===p.id?body:`<a href="#assets/dynasty/player/pick-${p.y}-${p.r}-${p.origin}" aria-label="Pick history for ${caption}">${body}</a>`;
   };
   return offseasonLead('Draft capital · '+years.join(' / '),`${name(focus.k)} holds ${focus.firsts} first-round pick${focus.firsts===1?'':'s'}`,
-    `Each ticket shows the original owner. Select a transferred pick for its history. Each roster gets one pick per round unless the latest ledger shows a transfer. Draft order remains open.`)+
+    `${firstRoundSummary(ledger,focus.k)}. Each ticket shows the original owner. Select a transferred pick for its history. Each roster gets one pick per round unless the latest ledger shows a transfer. Draft order remains open.`)+
     `<div class="os-panels">${years.map(y=>`<article class="box os-inventory"><h3>${y} · ${focus.list.filter(p=>p.y===y).length} picks</h3>
       ${rounds.map(r=>`<div><b>R${r}</b><span>${focus.list.filter(p=>p.y===y&&p.r===r).map(token).join('')||'—'}</span></div>`).join('')}</article>`).join('')}</div>`+
     section('Future picks by owner',`office/dynasty/picks/${s.year}/${id}`,'Original slots ›')+
@@ -231,12 +221,12 @@ function offseasonDeal(s,index,t){
     `<div class="os-panels">${sides.map(a=>`<article class="box os-tree" style="${offseasonColors(a.k)}">
       <h3>${name(a.k)} · ${fixed(a.total)} pts<small>${a.n} start${a.n===1?'':'s'} across all branches</small></h3>${a.html}</article>`).join('')}</div>`;
 }
-function offseasonTrees(s,id){
+function offseasonTrees(s,id,tradeId){
   const index=offseasonTrades(s);
   const deals=index.trades.filter(t=>id==='all'||Object.hasOwn(t.got,id)).reverse();
   if(!deals.length)return empty('No completed trades for this selection.');
   const choices=deals.map(t=>[t.id,`${day(t.date)} · ${Object.keys(t.got).map(k=>owners[k].owner).join(' / ')} · ${assetLabel(Object.values(t.got).flat()[0])}`]);
-  const first=deals.find(t=>Object.values(t.got).flat().some(x=>Array.isArray(x)&&x[0]<=s.year))||deals[0];
+  const first=deals.find(t=>t.id===tradeId)||deals.find(t=>Object.values(t.got).flat().some(x=>Array.isArray(x)&&x[0]<=s.year))||deals[0];
   return offseasonLead('Trade trees · Through '+s.year,'What did each side turn into?',
     'Each player earns regular-season starter points for the recipient until he leaves. Follow picks into players and trades into entire return packages. Extra assets sent can inflate a return, and shared branches count once per side.')+
     `<div class="os-deals">${choose('Trade','os-trade',choices,first.id)}</div><div id="os-returns" aria-live="polite">${offseasonDeal(s,index,first)}</div>`;
@@ -400,13 +390,11 @@ function offseasonWire(s,id){
     }).join('');
 }
 
-function offseasonView(f,mode,y,id){
+function offseasonView(f,mode,y,id,tradeId){
   const league=f==='redraft'?'redraft':'dynasty';
   const menu=offseasonMenus[league];
   if(!Object.hasOwn(menu,mode))mode=Object.keys(menu)[0];
-  const head=title('Team building · '+labels[league],'Offseason HQ',league==='dynasty'?
-    'Compare rosters, trace the picks and follow each trade through its next chapter.':
-    'Revisit every draft, rerun it with the scores in hand and see whose waiver bids paid off.');
+  const head=title('Team building · '+labels[league],menu[mode]);
   const live=['window','grades','mock','picks'].includes(mode);
   const years=(office?.seasons||[]).filter(s=>s.league===league&&offseasonSnap(s)&&boxSeason(league,s.year)).map(s=>s.year).sort((a,b)=>b-a);
   const s=officeData(league,!live&&years.includes(Number(y))?Number(y):years[0]);
@@ -414,19 +402,15 @@ function offseasonView(f,mode,y,id){
   const keys=offseasonOwners(s);
   if(!keys.includes(id))id='all';
   const route='offseason/'+league+'/'+mode;
-  const tabsHtml=tabs(league,formats,k=>'offseason/'+k+'/'+(k===league||mode==='mock'?mode:Object.keys(offseasonMenus[k])[0])+'/'+s.year+'/'+id);
-  const links=Object.entries(menu).map(([key,label])=>`<a href="#offseason/${league}/${key}/${s.year}/${id}"${key===mode?' aria-current="page"':''}>${label}</a>`).join('');
-  const render={window:offseasonWindow,mock:(s,id)=>mockView(s,id),grades:(s,id)=>dynastyView(s,id),picks:offseasonPicks,rookies:offseasonRookies,trees:offseasonTrees,evolution:offseasonEvolution,board:offseasonBoard,whatif:offseasonWhatIf,tendencies:offseasonTendencies,wire:offseasonWire};
-  return head+`<div id="os-page" data-route="${route}" data-year="${s.year}">${tabsHtml}<div class="os-menu">${links}
-      <select aria-label="Offseason page" id="os-mobile">${Object.entries(menu).map(([key,label])=>`<option value="${key}"${mode===key?' selected':''}>${label}</option>`).join('')}</select></div>
+  const tabsHtml=mode==='mock'?tabs(league,formats,k=>'offseason/'+k+'/mock/'+s.year+'/'+id):'';
+  const render={window:offseasonWindow,mock:(s,id)=>mockView(s,id),grades:(s,id)=>dynastyView(s,id),picks:offseasonPicks,rookies:offseasonRookies,trees:(s,id)=>offseasonTrees(s,id,tradeId),evolution:offseasonEvolution,board:offseasonBoard,whatif:offseasonWhatIf,tendencies:offseasonTendencies,wire:offseasonWire};
+  return head+`<div id="os-page" data-route="${route}" data-year="${s.year}">${tabsHtml}
     <div class="os-tools">${live?'':choose(['board','whatif'].includes(mode)?'Season':'Through season','os-year',years.map(y=>[y,y]),s.year)}
       ${choose(mode==='mock'?'Your seat':'Owner','os-owner',[['all',mode==='mock'?'Spectate':'All owners'],...keys.map(k=>[k,owners[k].owner])],id)}</div>${render[mode](s,id)}</div>`;
 }
 function bindOffseason(){
   const page=$('os-page'),who=$('os-owner'),when=$('os-year');
   if(!page?.dataset||!who)return;
-  const select=$('os-mobile');
-  if(select)select.onchange=()=>{location.hash=page.dataset.route.split('/').slice(0,2).join('/')+'/'+select.value+'/'+page.dataset.year+'/'+who.value;};
   if($('mock'))bindMock(officeData($('mock').dataset.league,page.dataset.year));
   const change=()=>{location.hash=page.dataset.route+'/'+encodeURIComponent(when?.value||page.dataset.year)+'/'+encodeURIComponent(who.value);};
   who.onchange=change;
@@ -448,13 +432,8 @@ function bindOffseason(){
       to.onchange=()=>refresh(false);
     }
   }
-  const trade=$('os-trade'),returns=$('os-returns');
-  if(trade&&returns)trade.onchange=()=>{
-    const s=officeData('dynasty',page.dataset.year);
-    if(!s)return;
-    const index=offseasonTrades(s);
-    returns.innerHTML=offseasonDeal(s,index,index.trades.find(t=>t.id===trade.value));
-  };
+  const trade=$('os-trade');
+  if(trade)trade.onchange=()=>{location.hash=page.dataset.route+'/'+page.dataset.year+'/'+who.value+'/'+trade.value;};
   const board=$('os-board'),search=$('os-search'),pos=$('os-position'),round=$('os-round'),status=$('os-results');
   if(!board?.querySelectorAll||!search||!pos||!round)return;
   const apply=()=>{

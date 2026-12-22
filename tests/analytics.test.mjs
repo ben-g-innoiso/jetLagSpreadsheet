@@ -78,7 +78,7 @@ test('all analytics deep links render safely with archived seasons and partial c
       for(const year of new Set([...data.archive,...data.current.seasons].filter(s=>f==='both'||s.league===f).map(s=>s.year))){
         const html=ctx.analyticsView(f,mode,year,'bennyg~noah');
         assert.doesNotMatch(html,/undefined|NaN|Infinity/);
-        assert.ok(html.includes(`#lineups/${f}/${year}`));
+        assert.ok(html.includes(`#analytics/${f}/${mode}/${year}/bennyg~noah`));
         if(mode==='swap')assert.ok(html.includes('Simulated'));
         if(mode==='luck')assert.ok(html.includes('Expected standings'));
         if(mode==='scoring')assert.ok(html.includes('Weekly scoring ranks'));

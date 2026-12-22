@@ -8,9 +8,25 @@ GitHub Pages serves a standalone HTML file from Ben’s fork. The build embeds t
 
 Choose your team above the cover to personalize Home in this browser. Use **Change team** to switch or reset. With no saved team, **My week** offers the owners available for that season. A shared link with an owner goes straight to that report without changing the saved team.
 
-The opening round shows the championship matchups for the selected leagues. The points explanation appears only when the final regular-season standings and the official opening games agree. A new issue replaces the opening-round cover automatically. Open the sections below the cover for standings, weekly scores, honors and more features. A direct link such as [Week 8 scores](https://bgriff26.github.io/jetLagSpreadsheet/#home/both/8) opens the scores section.
+The opening round shows the championship matchups for the selected leagues. The points explanation appears only when the final regular-season standings and the official opening games agree. A new issue replaces the opening-round cover automatically. Use the four shortcuts under the header for My Week, Standings, Scores and Playoffs. Older links such as [Week 8 scores](https://bgriff26.github.io/jetLagSpreadsheet/#home/both/8) open that week on the Scores page.
 
-**More** groups links into four expandable topics. Escape closes the topic, then the menu. The standard Pages build copies `src/jet-lag.jpg` for link previews. All hash links share the same image and description. Use a weekly share card for a specific matchup or story.
+| Section | What you’ll find |
+| --- | --- |
+| Home | The cover story, your team, Ask Jet Lag and the Insider lead |
+| Game Day | Scores, box scores, standings, matchups, weekly recaps, Clubhouse and playoffs |
+| Teams | Owners, comparisons, GM ratings, team outlook and roster moves |
+| Trades | Insider, deals, grades, partners and trade trees |
+| Draft | Draft room, grades, future picks, rookie classes, Redraft tools and mock drafts |
+| Stats | Rankings, schedule swaps, charts, lineups and player logs with draft and trade history |
+| Museum | Trophy room, seasons, records, career honors, Legends, Wrapped and exhibits |
+
+Escape closes the phone menu. Each section has its own links below the header. Data notes live in the footer. The original hash routes remain available.
+
+Draft and deal searches cover every matching season. The lists initially show 24 picks or 12 trades. Use **Show more** to expand them. Search text, owner, season, trade partner and expanded count travel in the link. For example, `#draft/dynasty/2023/jeremy/Bryce%20Young` opens one pick, and `#trades/both/all/bennyg~jaylos` opens the pair’s deals. Trade grades show 12 deals at a time and use the entire selection for standings.
+
+**Draft → Future picks** has one inventory with two views. **By owner** shows picks held across years. **By year** groups them by original slot. Both use the latest saved transfers and show first-round totals by year.
+
+The standard Pages build copies `src/jet-lag.jpg` for link previews. All hash links share the same image and description. Use a weekly share card for a specific matchup or story.
 
 ## Weekly desk
 
@@ -26,7 +42,7 @@ Tuesday’s scheduled refresh uses one player directory and caches each league r
 
 ## Jet Lag Insider
 
-Open **More → Roster moves → Jet Lag Insider** or `#insider/both`. The trade wire uses this season’s completed deals from the saved Sleeper snapshot. The lead is the most recently updated approved tip, or a hypothetical trade idea when no tips are available. Filter by league and owner. A story link uses `#insider/dynasty/tracker/all/story-key`. The current model’s scenarios have individual links, too. A scenario can drop out after a roster or price refresh.
+Open **Trades → Insider** or `#insider/both`. The trade wire uses this season’s completed deals from the saved Sleeper snapshot. The lead is the most recently updated approved tip, or a hypothetical trade idea when no tips are available. Filter by league and owner. A story link uses `#insider/dynasty/tracker/all/story-key`. The current model’s scenarios have individual links, too. A scenario can drop out after a roster or price refresh.
 
 ### Reviewing a story
 
@@ -57,11 +73,11 @@ If browser storage is unavailable, the chosen team lasts for the tab session. Th
 
 ## League museum and team building
 
-- **More → League history → Trophy room** (`#museum/both/room/2025`) opens the championship wall. Select a year for both champions or filter to a league. Titles, runners-up, team names and Finals MVPs come from completed results in `leagueHistory.json`. The asterisks from 2021 remain. A score appears only if the saved championship game matches both finalists and the archived winner. The closest final counts only verified scores. Open **Title card** for a team-colored PNG or SVG with the Finals MVP and archived result. The rivalry trophies remain a separate exhibit.
-- **GM ratings** (`#museum/both/ratings/bennyg`) shows an unofficial report card and allows a PNG or SVG download. Each completed league season with roster and lineup data ranks each skill against peers on a 50–99 scale. Ties share the average rank. Draft class score and graded trade win rate have 20% weight each. Lineup efficiency, points from starts by in-season waiver and free-agent additions, regular-season win rate and playoff finish each have 15%. Ties earn half a win. Non-playoff finishes tie. Unresolved trades and missing skills are omitted. Four skills qualify a season. Career ratings weight the average score for each skill across eligible league seasons and redistribute missing weights. Badges require an 85. Dynasty trade and draft outcomes use the latest saved production, so previous years can change.
+- **Museum → Trophy room** (`#museum/both/room/2025`) opens the championship wall. Select a year for both champions or filter to a league. Titles, runners-up, team names and Finals MVPs come from completed results in `leagueHistory.json`. The asterisks from 2021 remain. A score appears only if the saved championship game matches both finalists and the archived winner. The closest final counts only verified scores. Open **Title card** for a team-colored PNG or SVG with the Finals MVP and archived result. The rivalry trophies remain a separate exhibit.
+- **Teams → GM ratings** (`#museum/both/ratings/bennyg`) shows an unofficial report card and allows a PNG or SVG download. Each completed league season with roster and lineup data ranks each skill against peers on a 50–99 scale. Ties share the average rank. Draft class score and graded trade win rate have 20% weight each. Lineup efficiency, points from starts by in-season waiver and free-agent additions, regular-season win rate and playoff finish each have 15%. Ties earn half a win. Non-playoff finishes tie. Unresolved trades and missing skills are omitted. Four skills qualify a season. Career ratings weight the average score for each skill across eligible league seasons and redistribute missing weights. Badges require an 85. Dynasty trade and draft outcomes use the latest saved production, so previous years can change.
 - **Ask Jet Lag** indexes preset questions and drafted players locally. Home searches the whole selected league. In the museum, filter by manager, type a keyword or surname, and open the source for the answer. The sent-picks question traces two-team Dynasty deals through subsequent transfers. Try `#museum/dynasty/ask/bennyg/flips` or `#museum/dynasty/ask/jeremy/pick-dynasty-2023-3`. **This week in league history** in Weekly replays a close game from the same week in an earlier season. A Dynasty market reveal appears only in the latest saved issue.
-- **Offseason HQ → Team grades** (`#offseason/dynasty/grades`) compares official regular-season PPG with the future value of each roster. Future weights the relative rank of the ten most valuable priced players at 70% and the rank of the next two drafts’ pick value at 30%. Unknown prices, small samples and the as-of dates matter. A team needs ten priced players and all its picks priced for a future grade.
-- **Mock draft** (`#offseason/dynasty/mock/2026/bennyg`) runs locally. Select a manager before editing the board. Dynasty defaults to reverse standings and saved pick transfers. Redraft uses the latest player pool in snake order. Edit the original seats or paste one position and name per line, in ranked order. Search available players by name or position. Simulated trades exchange unspent picks and never change saved rights. Navigation resets the simulation. The board is a practice watchlist. Check declarations and add a new class in `src/mock.js` each offseason. If no class exists, paste a custom board.
+- **Teams → Outlook → Team grades** (`#offseason/dynasty/grades`) compares official regular-season PPG with the future value of each roster. Future weights the relative rank of the ten most valuable priced players at 70% and the rank of the next two drafts’ pick value at 30%. Unknown prices, small samples and the as-of dates matter. A team needs ten priced players and all its picks priced for a future grade.
+- **Draft → Mock draft** (`#offseason/dynasty/mock/2026/bennyg`) runs locally. Select a manager before editing the board. Dynasty defaults to reverse standings and saved pick transfers. Redraft uses the latest player pool in snake order. Edit the original seats or paste one position and name per line, in ranked order. Search available players by name or position. Simulated trades exchange unspent picks and never change saved rights. Navigation resets the simulation. The board is a practice watchlist. Check declarations and add a new class in `src/mock.js` each offseason. If no class exists, paste a custom board.
 - Opponents draw from the top remaining players, favoring earlier ranks and the manager’s historical positions for the round. Each past selection adds 45% relative weight up to three. Rookie tendencies exclude the startup. Availability is the percentage remaining at your next pick in 100 simulations. When on the clock, the simulation assumes you skip your current pick.
 
 ## Make a change
@@ -106,7 +122,7 @@ git diff --stat
 
 ### Draft grades
 
-Under **More → Roster moves → Draft grades**, choose an owner and open a pick. `#assets/dynasty/grades/2025/bennyg/career/13` opens the 13th pick of the 2025 Dynasty draft. **To date** follows Dynasty selections across seasons. **Year 1** limits the same method to the draft season. Redraft always stops at season end. **Original** preserves the old draft-season comparison and the Hall of Fame and Shame records.
+Under **Draft → Grades**, choose an owner and open a pick. `#assets/dynasty/grades/2025/bennyg/career/13` opens the 13th pick of the 2025 Dynasty draft. **To date** follows Dynasty selections across seasons. **Year 1** limits the same method to the draft season. Redraft always stops at season end. **Original** preserves the old draft-season comparison and the Hall of Fame and Shame records.
 
 - Join the draft slot to the player ID in `office.json`, then follow regular-season roster rows in `boxes.json`. The weekly benchmark is the median starter score at the player’s position in that league, including flex and superflex starts. We use the draft position when available for that season, otherwise the saved player directory. Round weekly medians and peer averages to the nearest hundredth before subtracting.
 - Each rostered week earns only points above that benchmark. Include bench results and performances after a trade. Show actual starts for the drafter separately. No playoff games, team score adjustments, trade proceeds or future estimates enter the grade. Missing weeks are unobserved, so limited roster coverage can depress returns.
@@ -134,10 +150,10 @@ Tuesday’s league refresh also checks prices. Run `node scripts/market.mjs` to 
 
 #### Starter points
 
-Open **More → Roster moves → Trade records**. Choose an owner to rank their deals worst or best first. For example, `#verdicts/both/all/jeremy/worst` shows Jeremy’s entire archive. Open a deal, then **Deal & box scores** for a link to that comparison and every counted start. The trade year selects transactions, not the year in which the players scored.
+Open **Trades → Grades → Trade records**. Choose an owner to rank their deals worst or best first. For example, `#verdicts/both/all/jeremy/worst` shows Jeremy’s entire archive. Open a deal, then **Deal & box scores** for a link to that comparison and every counted start. The trade year selects transactions, not the year in which the players scored.
 
 - Each two-owner deal compares the original packages by regular-season starter points in that league, rounded to hundredths per start. The completion week counts only starts attributed to that acquisition or a later one. Dynasty follows production through the latest snapshot. Redraft stops after the trade season. Bench points, commissioner adjustments, postseason games and later returns from flipping the package are excluded.
-- Players follow their IDs across owners. A pick follows the actual player selected for its league, year, round and original slot owner, whoever drafted him. The same player can appear in different deals. **Front office → Trade regrades** separately measures direct starts until each recipient loses the player.
+- Players follow their IDs across owners. A pick follows the actual player selected for its league, year, round and original slot owner, whoever drafted him. The same player can appear in different deals. **Trades → Grades → Recipient points** separately measures direct starts until each recipient loses the player.
 - The higher total earns one win and the other side one loss. Equal totals earn a tie worth half a win in win percentage. Open trades with future picks, incomplete records or more than two sides are listed separately and excluded from W–L–T and net points. These unofficial grades measure production to date. They can change as games are played and favor packages with more time to produce.
 
 ## Season rollover

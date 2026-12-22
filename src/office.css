@@ -1,9 +1,5 @@
-.of-menu,.of-tools,.of-deal,.of-legend{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
-.of-menu{border-block:1px solid var(--line);padding:8px 0;margin-bottom:16px}
-.of-menu a,.of-table a,.of-deal a{font-weight:700;text-decoration:none}
-.of-menu a{font-size:14px;color:var(--ink);padding:10px 14px;border-radius:8px}
-.of-menu a[aria-current]{background:#076e64;color:white}
-.of-menu a:not([aria-current]):hover{background:white}
+.of-tools,.of-deal,.of-legend{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.of-table a,.of-deal a{font-weight:700;text-decoration:none}
 .of-table a:hover,.of-deal a:hover{text-decoration:underline}
 .of-tools{gap:14px;margin:12px 0 18px}
 .of-tools label{min-width:132px;max-width:100%}
@@ -37,8 +33,6 @@
 .of-sides ul{list-style:none;font-size:15px;line-height:1.7;margin-top:8px}
 .of-sides small{margin-top:12px;font-weight:700}
 @media(max-width:640px){
- .of-menu{gap:3px}
- .of-menu a{padding:10px 8px;font-size:13px}
  .of-tools{gap:8px}
  .of-tools label{flex:1;min-width:125px}
  .of-tools span{margin:0}

@@ -328,25 +328,3 @@ select{appearance:none;padding-right:38px;background-image:linear-gradient(45deg
  .ownersTable :is(th,td),.analyticsTable :is(th,td),.season :is(th,td){padding-inline:2px}
  .standings td .mobileAgainst{font-size:.75rem}
 }
-
-/* Keep the four home sections reachable without scrolling through both tables. */
-.home-tools{margin:24px 0 14px}
-.home-fold{margin-top:10px;border-radius:12px}
-.home-fold>summary{display:flex;align-items:center;gap:10px;color:var(--ink);padding:15px 20px;list-style:none;font-size:17px}
-.home-fold>summary::-webkit-details-marker{display:none}
-.home-fold>summary:after{content:'+';color:var(--blue);font-size:20px;margin-left:auto}
-.home-fold[open]>summary:after{content:'−'}
-.home-fold>summary:hover{background:#f8fbff}
-.home-fold[open]{padding:0 16px 16px}
-.home-fold[open]>summary{margin:0 -16px 14px;border-bottom:1px solid var(--line)}
-.home-fold>.sectionbar,.home-fold>.line:first-of-type{margin-top:8px}
-.home-fold>.tableNote{margin-bottom:0}
-@media(max-width:740px){
- .home-tools{margin:20px 0 12px}
- .home-tools .tabs{display:flex;width:100%}
- .home-tools .tabs a{flex:1;padding-inline:6px}
- .home-fold>summary{padding:12px;font-size:16px}
- .home-fold[open]{padding:0 9px 9px}
- .home-fold[open]>summary{margin:0 -9px 12px}
- .home-fold .sectionbar{font-size:14px}
-}

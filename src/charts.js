@@ -302,10 +302,8 @@ function chartsView(f,mode,y,id){
     `<p class="fine">${name(id)} has no records for this selection. Showing ${name(state.id)}.</p>`:'';
   ({f,mode,y,id}=state);
   const {choices,years,list,multi}=state;
-  const tabs=Object.entries(chartsModes).map(([key,text])=>
-    `<a href="${chartsHref(state,id,key)}"${chartsCurrent(mode,key)}>${text}</a>`).join('');
   const showYear=years.includes(y);
-  const controls=`<div class="ch-modes">${tabs}</div><div class="ch-filters">
+  const controls=`<div class="ch-filters">
     ${formatTabs('charts',f,'/'+mode+'/'+y+'/'+id)}
     ${choose(multi?'Through':'Season','ch-year',[...(showYear?[]:[[y,y+' · unavailable']]),...years.map(n=>[n,n])],y)}
     ${choices.length?choose('Owner','ch-owner',choices,id):''}
@@ -321,7 +319,7 @@ function chartsView(f,mode,y,id){
        <div id="ch-boards">${list.map(s=>chartsActivity(s,id)).join('')}</div>
        <p class="fine">Includes preseason moves through the last regular-season week shown. Points come from that season’s box scores while the owner held the player. Later seasons, draft picks and commissioner adjustments earn no points. Select an owner in the table for the underlying moves.</p>`);
   }
-  return `<div class="ch-wrap">${title('<a href="#analytics/'+f+'">Analytics</a>','League charts')+controls+body}</div>`;
+  return `<div class="ch-wrap">${title('Stats',chartsModes[mode])+controls+body}</div>`;
 }
 function bindCharts(f,mode,y,id){
   const when=$('ch-year'),who=$('ch-owner'),metric=$('ch-measure');

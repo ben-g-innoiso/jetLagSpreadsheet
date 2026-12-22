@@ -82,7 +82,7 @@ function networkView(f,y,id){
       <span>${label}</span><i aria-hidden="true"><i style="width:${100*l.items.length/partners[0].items.length}%"></i></i>
       <b>${l.items.length}</b></a>`;
   });
-  const heading=title('<a href="#trades/'+f+'">Trade tracker</a>','Trade network','Select an owner, then choose a partner to explore their trades.');
+  const heading=title('Trades','Trade partners','Select an owner, then choose a partner to explore their trades.');
   const controls=`<div class="nw-filters">${formatTabs('network',f,`/${state.y}/${selected}`)}
     ${choose('Season','nwYear',[['all','All seasons'],...yearOptions(f)],state.y)}
     ${choose('Owner','nwOwner',[['all','All owners'],...options],focus)}
@@ -93,7 +93,7 @@ function networkView(f,y,id){
     ${focus==='all'?`<p>${links.length} pairs across ${state.nodes.length} owners</p>`:
       `<p><a href="${base}all">All owners</a>${partner?` · <a href="${base+focus}">All ${name(focus)} deals</a>`:''}</p>`}</div>`;
   const cards=filtered.length?tradeCards(filtered.slice(0,6))+
-    (filtered.length>6?`<details class="nw-more"><summary>Show ${filtered.length-6} earlier trades</summary>${tradeCards(filtered.slice(6))}</details>`:'')
+    `<a class="history-link" href="#trades/${f}/${state.y}/${selected}">Search all ${filtered.length} matching deals →</a>`
     :empty(`No matching trades in this selection. <a href="${base}all">Clear owner filter</a>`);
   return heading+controls+`<div class="nw-layout">
     <div class="nw-board">${networkDiagram(state)}
@@ -103,7 +103,7 @@ function networkView(f,y,id){
       ${rows.length>7?`<details${partner&&rows.slice(7).some(row=>row.includes('aria-current='))?' open':''}><summary>${rows.length-7} more partners</summary>${rows.slice(7).join('')}</details>`:''}</div>
     </section></div>`+
     (list.some(t=>Object.keys(t.got).length>2)?'<p class="fine">Each pair in a multi-owner deal counts once toward its shared total.</p>':'')+
-    section(focus==='all'?'Deal history':pairLabel,partner?`compare/${focus}/${partner}/${f}`:`trades/${f}/${state.y}/${focus}`,partner?'Compare owners':'Trade tracker')+cards;
+    section(focus==='all'?'Recent deals':pairLabel,partner?`compare/${focus}/${partner}/${f}`:'','Compare owners')+cards;
 }
 
 function bindNetwork(f,y,id){

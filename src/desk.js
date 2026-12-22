@@ -357,20 +357,6 @@ function bindDeskHome(f){
   else $('ds-team').onchange=()=>{if(valid($('ds-team').value))remember($('ds-team').value);};
   if($('ds-clear'))$('ds-clear').onclick=()=>remember('');
 }
-function deskExplore(f){
-  const st=recapState('both',year),next=Math.min(17,st.w+1);
-  const features=[
-    [`double/both/${year}/${next}`,'Game day','Doubleheader',`Replay Week ${next} in both leagues.`],
-    [`charts/${f}/schedule/${year}`,'Charts','Whose schedule?','Swap a season’s worth of opponents.'],
-    [`rewind/${f}/${year}/${st.w}`,'Playoffs','The sixth spot','Watch the race change week by week.'],
-    [`wrapped/${f}/${year}`,'Year in review','Jet Lag Wrapped','Save your season as a shareable card.'],
-    [`offseason/${f==='redraft'?'redraft/board':'dynasty/window'}`,'Offseason','Build a contender','Revisit picks, trades and breakouts.'],
-    [`legends/${f}/lineup`,'Record book','All-time lineups','Put your best starts on one roster.']
-  ];
-  return section('Beyond the scoreboard')+`<div class="ds-explore">${features.map(([link,over,h,p])=>
-    `<a href="#${link}">${kicker(over)}<h3>${h}</h3><span>${p}</span></a>`).join('')}</div>`;
-}
-
 // Career rates use completed seasons. Lower finishing places are better.
 function deskCareer(a,b,f){
   const pool=active.map(({id})=>({id,...stats(entries(id,f))})).filter(t=>t.n);

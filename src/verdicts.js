@@ -155,7 +155,7 @@ const marketNumber=n=>n==null?'—':n.toLocaleString('en-US');
 const marketLeader=o=>!o?'No quote':o.winner?name(o.winner):'Tie';
 const marketCredit='<a href="https://statsguyfantasy.com" target="_blank" rel="noopener noreferrer">Data from Stats Guy Fantasy</a>';
 
-function verdictRules(showMarket=false){
+function verdictRules(showMarket=false,f='both',id='all',y='all'){
   return `<details class="vr-rules box"><summary>How we score a trade</summary>
     ${showMarket?`<p><b>Market then</b> adds the Superflex values of the assets received. We use the last available prices before the archived UTC trade date, looking back up to 14 days. Before the rookie draft we use a generic price for the year and round. Once the draft starts, we use the slot price when available. Startup picks have no rookie price.</p>
     <p><b>Market now</b> uses the latest prices for those same players. A drafted pick becomes the player chosen with it. An unused pick keeps its round estimate. A missing price leaves that comparison open for both owners. “Winner changed” means opposite owners led on two fully priced dates. Ties don’t count as changes.</p>
@@ -163,7 +163,7 @@ function verdictRules(showMarket=false){
     <p>The side with more regular-season starter points since the deal wins. We follow each player in <b>any lineup in that league</b>, even after another trade. The trade week counts only if the start came after the deal. Bench and playoff points stay out.</p>
     <p>A pick follows the player actually drafted at that slot, even if someone else made the selection. We count the original package once per deal. Later trades get their own grades. An undrafted pick or a gap in the records leaves the whole deal open.</p>
     <p>Trade year filters when the deal happened. Redraft ends with that season. Dynasty runs through the latest saved regular-season week. Older trades have had more time to produce. Grades can change and include no projection for future value.</p>
-    <p>Equal points earn a tie, worth half a win in win percentage. Net points add up the margins of graded deals. For starts made only for the original recipient, see <a href="#office/both">Front office</a>.</p></details>`;
+    <p>Equal points earn a tie, worth half a win in win percentage. Net points add up the margins of graded deals. For starts made only for the original recipient, see <a href="#office/${f==='redraft'?'redraft':'dynasty'}/review/${y}/${id}">Recipient points</a>.</p></details>`;
 }
 
 function verdictTable(standings,path,mode){
@@ -230,7 +230,14 @@ function verdictCard(row,id,path,first,full=false,mode='points'){
     `<details class="box vr-deal"${first?' open':''}><summary class="${head}">${summary}</summary>${body}</details>`;
 }
 
-function verdictView(f,y,z,q,metric){
+function verdictReceipt(t,id){
+  const s=typeof officeData==='function'&&officeData(t.league,t.year);
+  if(!s||!boxSeason(t.league,t.year))return '';
+  return '<details class="box vr-receipt"><summary>Points scored for the original recipients</summary>'+
+    '<p class="fine">Only starts for the receiving team before the player left count here. Picks are shown separately. The trade grade above follows assets across all lineups.</p>'+
+    officeReceipt(s,id,officeScore(s),t,true)+'</details>';
+}
+function verdictView(f,y,z,q,metric,offset){
   const id=valid(z)?z:'all',all=id==='all',path=`verdicts/${f}/${y}`;
   const showMarket=f!=='redraft'&&!!market?.trades;
   const modes=[['points','Starter points'],['then','Market then'],['now','Market now']];
@@ -241,23 +248,22 @@ function verdictView(f,y,z,q,metric){
   const list=rows.filter(r=>all||Object.hasOwn(r.t.got,id));
   const focus=list.find(r=>r.t.id===q);
   const compare=showMarket&&(!focus||focus.market);
-  const intro=title('Front office · Unofficial',all?'Trade records':name(id)+'’s trade record',
+  const intro=title('Trades · Unofficial',all?'Trade records':name(id)+'’s trade record',
     compare?'Compare the market before each Dynasty trade with what those assets are worth now. Starter points follow the original packages across all league lineups.':
       'Who got more starter points? We follow the players and draft picks across every lineup in the league. Through '+day(current.asOf)+'.');
   if(focus)return intro+`<div class="jumpLinks"><a href="#${path}/${id}/${all?'big':'worst'}${suffix}">All deals in this view</a>
       ${focus.sides.map(s=>`<a href="#verdicts/${f}/all/${s.id}/worst${suffix}">${name(s.id)}’s record</a>`).join('')}</div>`+
-    verdictCard(focus,id,path,true,true,mode)+verdictRules(compare);
+    verdictCard(focus,id,path,true,true,mode)+verdictReceipt(focus.t,id)+verdictRules(compare,f,id,y);
   const sorts=[...(all?[['big','Largest margins']]:[['worst','Worst first'],['best','Best first']]),['recent','Newest first'],['open','Open first']];
   if(showMarket)sorts.push(['flips','Changed winners only']);
   const order=sorts.some(([key])=>key===q)?q:sorts[0][0];
   const changed=list.filter(r=>r.market?.flip),priced=list.filter(r=>r.market?.then&&r.market?.now);
   const flips=order==='flips',shown=flips?changed:list;
   const header=intro+formatTabs('verdicts',f,`/${y}/${id}/${order}`)+
-    `<div class="jumpLinks"><a href="#insider/${f}/feed/${id}">Jet Lag Insider →</a></div>
-     <div class="filters vr-filters">${choose('Owner','vrOwner',ownerChoices(true),id)}
+    `<div class="filters vr-filters">${choose('Owner','vrOwner',ownerChoices(true),id)}
       ${choose('Trade year','vrYear',[['all','All years'],...yearOptions('both')],y)}
       ${choose('Deal order','vrOrder',sorts,order)}</div>`;
-  if(!list.length)return header+empty('No trades in this selection. Try another owner, year or league.')+verdictRules(compare);
+  if(!list.length)return header+empty('No trades in this selection. Try another owner, year or league.')+verdictRules(compare,f,id,y);
   const changes=changed.length===1?'1 changed winner':changed.length+' changed winners';
   const dealsLabel=list.length===1?'1 deal':list.length+' deals';
   const panel=!showMarket||!list.some(r=>r.market)?'':`<div class="vr-tools">
@@ -284,10 +290,16 @@ function verdictView(f,y,z,q,metric){
       <p>${dealsLabel} · ${record.n} graded · ${record.open} open</p></div></div>`;
   const dynastyCount=list.filter(r=>r.t.league==='dynasty').length;
   const coverage=panel?`<p class="vr-source">${priced.length} of ${dynastyCount} Dynasty ${dynastyCount===1?'deal':'deals'} priced both ways · ${day(market.latest.asOf)} · ${marketCredit}</p>`:'';
-  return header+panel+hero+coverage+verdictRules(compare)+(all&&!flips?verdictTable(standings,path,mode):'')+
-    section(flips?'Changed winners':all?'Every deal':name(id)+'’s deals',all?'trades/'+f:path,all?'Trade tracker ›':'All owners ›')+
+  const start=Number.isSafeInteger(+offset)&&+offset>0&&+offset<shown.length&&+offset%12===0?+offset:0;
+  const pageLink=(n,label)=>`<a href="#${path}/${id}/${order}/${mode}/${n}">${label}</a>`;
+  const pager=shown.length<=12?'':`<div class="grade-pages">
+    ${start?pageLink(start-12,'← Previous'):''}
+    <span>${start+1}–${Math.min(start+12,shown.length)} of ${shown.length}</span>
+    ${start+12<shown.length?pageLink(start+12,'Next →'):''}</div>`;
+  return header+panel+hero+coverage+verdictRules(compare,f,id,y)+(all&&!flips?verdictTable(standings,path,mode):'')+
+    section(flips?'Changed winners':all?'Deal grades':name(id)+'’s deals',all?'trades/'+f+'/'+y+'/'+id:path,all?'Trade tracker ›':'All owners ›')+
     (shown.length?`<p class="fine">${sorts.find(([key])=>key===order)[1]} · Open a deal to compare both sides.</p>`+
-    shown.map((r,i)=>verdictCard(r,id,path,i===0,false,mode)).join(''):empty('No market winners changed in this selection.'));
+    shown.slice(start,start+12).map((r,i)=>verdictCard(r,id,path,i===0,false,mode)).join('')+pager:empty('No market winners changed in this selection.'));
 }
 
 function bindVerdicts(f,metric){

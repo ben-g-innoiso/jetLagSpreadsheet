@@ -247,5 +247,5 @@ function hallView(f='both') {
     <div class="box pf-ranks">${table(['Owner','Win %','Playoffs','Top 3','Titles','Score'],pool.map(t=>tr(
       `<span class="pf-pos">${t.rank}</span>${owner(t.id,f)}`,pct(t.w,t.w+t.l),t.playoffs+'/'+t.n,t.podium,t.rings,
       `<i aria-hidden="true"><span style="width:${t.score}%"></span></i><b>${fixed(t.score)}</b>`)))}</div>`+
-    section('League awards','owners/'+f,'All owners')+awards(f);
+    section('Career honors','owners/'+f,'All owners')+awards(f);
 }

@@ -6,7 +6,7 @@ import vm from 'node:vm';
 const read=p=>readFileSync(p,'utf8');
 const data=Object.fromEntries(['teams','leagueHistory','current','archive','lineups','postseason','boxes','office','community','editions','market'].map(k=>[k,JSON.parse(read(`data/${k}.json`))]));
 const node=()=>({value:'',focus(){},classList:{toggle(){}},setAttribute(){},getAttribute(){return 'false'}});
-const ids=['content','menu','nav','freshness','year','first','second','results','filterOwner','search','snapshot'];
+const ids=['content','menu','nav','sectionNav','archiveFormats','archivePartner','freshness','year','first','second','results','filterOwner','search','snapshot'];
 const nodes=Object.fromEntries(ids.map(k=>[k,node()]));
 nodes.snapshot.textContent=JSON.stringify(data);
 const ctx=vm.createContext({location:{hash:''},window:{scrollTo(){},addEventListener(){}},document:{getElementById:id=>nodes[id]},console});
@@ -113,10 +113,12 @@ test('standings sort by points without changing rank or game order',()=>{
 test('weekly results open the correct Matchup Center in the selected league',()=>{
   for(const s of data.current.seasons){
     const other=s.league==='dynasty'?'redraft':'dynasty';
+    const table=render('standings/'+s.league);
+    assert.ok(table.includes(`id="rank-${s.league}"`));
+    assert.ok(!table.includes(`id="rank-${other}"`));
     for(let w=1;w<=s.through;w++){
       const html=render(`home/${s.league}/${w}`);
-      assert.ok(html.includes(`id="rank-${s.league}"`));
-      assert.ok(!html.includes(`id="rank-${other}"`));
+      assert.equal(render(`scores/${s.league}/${s.year}/${w}`),html);
       const cards=html.match(/<a href="#match\/[^"]+" title="Compare [^"]+">.*?<\/a>/g)??[];
       assert.equal(cards.length,6);
       for(const [,a,b,x,y] of s.games.filter(g=>g[0]===w)){
@@ -325,7 +327,7 @@ test('local favorite falls back to memory, honors explicit owner links and reset
 test('new features can be reached through the main router with missing or hostile parameters',()=>{
   for(const k of ['double','match','rewind','charts','offseason','legends','wrapped']){
     assert.match(render(k),/<h1>/);
-    assert.match(nodes.nav.innerHTML,new RegExp('#'+k+'/'));
+    assert.match(nodes.sectionNav.innerHTML,new RegExp('#'+k+'/'));
     assert.doesNotMatch(render(`${k}/redraft/<bad>/NaN/<bad>`),/<bad>/);
   }
 });
@@ -348,13 +350,13 @@ test('career radar rewards better finishes and paired scoring charts use shared 
 test('first visit offers an owner before the cover and My week never assumes a team',()=>{
   const home=render('home');
   assert.ok(home.indexOf('id="ds-team"')>0 && home.indexOf('id="ds-team"')<home.indexOf('class="hero'));
-  assert.equal((home.match(/class="home-fold/g)||[]).length,4);
-  assert.match(render('home/both/3'),/id="home-scores" open/);
-  const menu=nodes.nav.innerHTML;
-  assert.equal((menu.match(/name="nav-topic"/g)||[]).length,4);
-  assert.equal((menu.match(/<a href=/g)||[]).length,48);
-  assert.ok(menu.includes('href="#insider/both">Jet Lag Insider'));
-  assert.match(menu,/href="#verdicts\/both">Trade records/);
+  assert.doesNotMatch(home,/home-fold|More to explore|League honors/);
+  const links=markup=>Array.from(markup.matchAll(/<a [^>]*>([^<]+)<\/a>/g),m=>m[1]);
+  assert.deepEqual(links(nodes.nav.innerHTML),['Home','Game Day','Teams','Trades','Draft','Stats','Museum']);
+  assert.deepEqual(links(nodes.sectionNav.innerHTML),['My Week','Standings','Scores','Playoffs']);
+  assert.match(render('home/both/3'),/#recaps\/both\/2026\/3/);
+  render('insider/both');
+  assert.deepEqual(links(nodes.sectionNav.innerHTML),['Insider','Deals','Grades','Partners','Trade trees']);
   const first=render('cross/both/2026/15');
   assert.match(first,/Choose your team/);
   assert.doesNotMatch(first,/value="bennyg" selected|class="cr-head"/);
@@ -381,7 +383,8 @@ test('trade records support league, owner, year, sorting and deep links to count
   assert.match(board,/Owner standings/);
   assert.match(board,/#verdicts\/both\/all\/jeremy\/worst/);
   assert.match(render('team/jeremy/both'),/#verdicts\/both\/all\/jeremy/);
-  assert.match(render('trades/dynasty/2025/jeremy'),/#verdicts\/dynasty\/2025\/jeremy/);
+  render('trades/dynasty/2025/jeremy');
+  assert.match(nodes.sectionNav.innerHTML,/#verdicts\/dynasty\/2025\/jeremy/);
   assert.match(render('assets/dynasty/tree/1228025415973490688'),/#verdicts\/dynasty\/all\/all\/1228025415973490688/);
   const report=render('verdicts/both/all/jeremy/worst');
   assert.match(report,/Jeremy’s trade record/);
@@ -400,7 +403,7 @@ test('trade records support league, owner, year, sorting and deep links to count
 });
 
 test('draft search and trade links open the exact selection, including a traded pick',()=>{
-  render('draft/both');
+  render('draft/both/all/all//2000');
   const archive=nodes.results.innerHTML;
   for(const s of [...data.archive,...data.current.seasons])for(const [n,,owner] of s.draft){
     assert.ok(archive.includes(`href="#assets/${s.league}/grades/${s.year}/${owner}/career/${n}"`));
@@ -423,7 +426,8 @@ test('draft search and trade links open the exact selection, including a traded 
 
 test('Insider routes keep trade links, owner scope and rumor labels separate',()=>{
   assert.match(render('home/redraft'),/#insider\/redraft/);
-  assert.match(render('verdicts/dynasty/all/jeremy'),/#insider\/dynasty\/feed\/jeremy/);
+  render('verdicts/dynasty/all/jeremy');
+  assert.match(nodes.sectionNav.innerHTML,/#insider\/dynasty\/feed\/jeremy/);
   for(const l of ['both','redraft','dynasty']){
     const page=render('insider/'+l);
     assert.match(page,/Trade wire/);
@@ -528,4 +532,81 @@ test('Insider renders reviewed tips safely and scores only resolved, attributed 
     assert.match(ctx.insiderDraft(rejected),/Public byline · Anonymous/);
     assert.doesNotMatch(ctx.insiderDraft(insider[2]),/approved|1428862674728390656|done/);
   }finally{ctx.initialize(data);}
+});
+
+test('section and local links preserve league, season, matchup and owner',()=>{
+  for(const f of ['both','dynasty','redraft']){
+    const page=render('compare/'+f);
+    assert.ok(page.includes(`#compare/bennyg/noah/${f}/regular" aria-current="true"`));
+    for(const year of [2023,2025,2026]){
+      render(`analytics/${f}/luck/${year}/jeremy`);
+      assert.ok(nodes.sectionNav.innerHTML.includes(`#lineups/${f}/${year}`));
+      assert.ok(nodes.sectionNav.innerHTML.includes(`#charts/${f}/schedule/${year}/jeremy`));
+    }
+    render('offseason/'+f);
+    assert.ok(nodes.sectionNav.innerHTML.includes('aria-current="page"'));
+  }
+  assert.match(render('museum/redraft/yearbook/2023'),/#history\/redraft\/2023/);
+  assert.doesNotMatch(render('history/redraft/2023'),/2024 Redraft/);
+  assert.match(render('history/redraft/2023'),/2023 Redraft/);
+  assert.match(render('records/redraft'),/#box\/redraft\/2023\/3\/tom"><span>Tom 109.86 · Doorhy 109.84/);
+  const box=render('box/redraft/2023/3/tom');
+  assert.match(box,/109.86/);
+  assert.match(box,/109.84/);
+  render('players/dynasty/9228');
+  assert.match(nodes.sectionNav.innerHTML,/#assets\/dynasty\/player\/Bryce%20Young/);
+  render('assets/dynasty/player/Bryce%20Young');
+  assert.match(nodes.sectionNav.innerHTML,/#players\/dynasty\/9228/);
+});
+
+test('archives search all rows, restore shared filters and limit initial output',()=>{
+  const pickCount=()=>nodes.results.innerHTML.match(/Pick breakdown/g)?.length||0;
+  render('draft/both');
+  assert.equal(pickCount(),24);
+  render('draft/both/all/all//48');
+  assert.equal(pickCount(),48);
+  const history=ctx.window.history;
+  try{
+    ctx.window.history={replaceState(a,b,url){ctx.location.hash=url;}};
+    render('draft/dynasty');
+    nodes.year.value='2023';
+    nodes.filterOwner.value='jeremy';
+    nodes.search.value='Bryce Young';
+    nodes.search.oninput();
+    assert.equal(ctx.location.hash,'#draft/dynasty/2023/jeremy/Bryce%20Young');
+    const back=ctx.location.hash.slice(1),results=nodes.results.innerHTML;
+    assert.equal(pickCount(),1);
+    render('assets/dynasty/grades/2023/jeremy/career/3');
+    assert.match(render(back),/value="Bryce Young"/);
+    assert.equal(nodes.results.innerHTML,results);
+    assert.doesNotMatch(render('draft/both/all/all/%22%3E%3Cimg%3E'),/<img>/);
+    render('draft/both/all/all/%zz');
+  }finally{ctx.window.history=history;}
+  render('trades/both');
+  assert.equal(nodes.results.innerHTML.match(/class="box trade"/g).length,12);
+  const partner=ctx.networkState('both','all','all').links[0];
+  const html=render('network/both/all/'+partner.key);
+  assert.ok(html.includes('#trades/both/all/'+partner.key));
+  assert.equal(html.match(/class="box trade"/g).length,Math.min(6,partner.items.length));
+  render('trades/both/all/'+partner.key+'//1000');
+  assert.equal(nodes.results.innerHTML.match(/class="box trade"/g).length,partner.items.length);
+  for(const t of partner.items)assert.ok(nodes.results.innerHTML.includes('/tree/'+t.id));
+});
+
+test('two pick views and both trade trees use the same underlying assets',()=>{
+  for(const path of ['offseason','office']){
+    assert.match(render(path+'/dynasty/picks/2026/bennyg'),/4 in 2027 · 1 in 2028 · 5 total/);
+  }
+  assert.doesNotMatch(render('office/dynasty/needs/2026/connor'),/Contender|Outside top 6/);
+  const id='1228025415973490688';
+  assert.match(render('verdicts/dynasty/all/jeremy/'+id),/Points scored for the original recipients/);
+  assert.ok(nodes.sectionNav.innerHTML.includes('#assets/dynasty/tree/'+id));
+  render('assets/dynasty/tree/'+id);
+  const returns='offseason/dynasty/trees/2026/all/'+id;
+  assert.ok(nodes.sectionNav.innerHTML.includes('#'+returns));
+  assert.ok(render(returns).includes(`value="${id}" selected`));
+  assert.ok(nodes.sectionNav.innerHTML.includes('#assets/dynasty/tree/'+id));
+  const grades=render('verdicts/both');
+  assert.equal(grades.match(/class="box vr-deal"/g).length,12);
+  assert.ok(!render('verdicts/both/all/all/big/points/12').includes(grades.match(/href="#verdicts\/both\/all\/all\/\d{12,}/)[0]));
 });

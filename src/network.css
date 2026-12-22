@@ -29,7 +29,7 @@
 .nw-links a i {display:block;height:7px;border-radius:2px;background:#e0e9f3}
 .nw-links a i i {background:#245b9e}
 .nw-links a:hover i i,.nw-links a[aria-current] i i {background:#d59a00}
-.nw-links summary,.nw-more summary {padding:12px 0;font-size:.915rem}
+.nw-links summary {padding:12px 0;font-size:.915rem}
 @media(max-width:900px){
   .nw-layout {grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px}
   .nw-links {padding-inline:14px}

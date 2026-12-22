@@ -1,16 +1,7 @@
 /* Jet Lag museum */
-.mu-tabs,.mu-controls,.mu-links,.mu-actions{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center}
-.mu-tabs{padding:0 0 15px;margin-bottom:19px;border-bottom:1px solid #cbd4dc;gap:6px}
-.mu-tabs a,.mu-links a,.mu-actions a,.mu-actions button,.mu-quiz button{font-size:.93rem;font-weight:750;text-decoration:none;padding:10px 14px;border-radius:8px}
-.mu-tabs select{max-width:220px;margin:0;font-size:15px}
-.mu-tabs select:last-child{display:none}
-@media(max-width:960px){
- .mu-tabs{margin-bottom:12px;padding:0;border:0}
- .mu-tabs a,.mu-tabs select:first-of-type{display:none}
- .mu-tabs select:last-child{display:block;max-width:none}
-}
-.mu-tabs a[aria-current]{background:#10354a;color:#fff}
-.mu-tabs a:hover,.mu-links a:hover,.mu-actions a:hover,.mu-roster a:hover,.mu-sources a:hover,.mu-name div a:hover{background:#e0f4ef;color:#0c4550}
+.mu-controls,.mu-links,.mu-actions{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center}
+.mu-links a,.mu-actions a,.mu-actions button,.mu-quiz button{font-size:.93rem;font-weight:750;text-decoration:none;padding:10px 14px;border-radius:8px}
+.mu-links a:hover,.mu-actions a:hover,.mu-roster a:hover,.mu-sources a:hover,.mu-name div a:hover{background:#e0f4ef;color:#0c4550}
 .mu-controls{align-items:end;margin-bottom:18px}
 .mu-controls>label{width:min(220px,100%);min-width:0}
 .mu-controls>a{padding:15px 0;font-weight:700}

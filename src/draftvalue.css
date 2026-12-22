@@ -1,7 +1,6 @@
 .dv-page .title{margin-bottom:16px}
 .dv-full{max-width:840px;margin-inline:auto}
-.dv-foot,.dv-more{margin-top:18px}
-.dv-more a{font-size:14px}
+.dv-foot{margin-top:18px}
 .dv-controls{display:flex;align-items:flex-end;flex-wrap:wrap;gap:10px 18px;margin-bottom:10px}
 .dv-controls .ax-two{flex:1 1 430px}
 .dv-tabs{margin:0 0 4px}
@@ -10,7 +9,6 @@
 @media(max-width:760px){
  .dv-controls{display:block}
  .dv-tabs{margin-top:8px}
- .dv-more a{padding:10px 6px;font-size:13px}
  .dv-page .title{margin-top:0}
  .dv-page .title h1{font-size:32px}
  .dv-full .dv-tabs{margin-top:0}

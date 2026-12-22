@@ -1,15 +1,3 @@
-/* Shared section navigation */
-.navMore{position:relative}
-.navMore summary{font-weight:750;font-size:15px;color:#d0deef;padding:24px 0;cursor:pointer;list-style:none}
-.navMore summary::-webkit-details-marker{display:none}
-.navMore summary:after{content:'';display:inline-block;width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 2px 3px 8px}
-.navMore summary:hover,.navMore[open]>summary,.navMore .chosen,.navMore details[open]>summary{color:var(--gold)}
-.navMore[open]>summary:after,.navMore details[open]>summary:after{transform:rotate(225deg);margin-bottom:0}
-.navMore>div{position:absolute;top:92%;right:0;z-index:12;background:var(--ink);box-shadow:0 14px 24px #00163436;padding:6px 20px 12px;border-radius:0 0 12px 12px;width:390px;max-height:calc(100dvh - 82px);overflow:auto}
-.navMore details summary{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #385069;padding:12px 0}
-.navMore details div{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;padding-bottom:8px}
-.navMore details a{display:flex;align-items:center;font-size:14px;padding:9px 2px;min-height:44px;line-height:1.25;border:0}
-.navMore a[aria-current]{box-shadow:none}
 .jumpLinks a,.nav-action{display:flex;align-items:center;justify-content:center;font-weight:750;text-decoration:none;gap:10px;font-size:15px}
 .jumpLinks a:hover{background:#deedff}
 .jumpLinks{display:inline-flex;gap:7px;flex-wrap:wrap;margin-bottom:18px;vertical-align:top}
@@ -40,12 +28,9 @@
 .edition blockquote{margin:15px 0;padding:18px;font-size:18px;border-left:4px solid var(--gold)}
 .rewind summary{font-weight:700;cursor:pointer;padding:16px 20px}
 .rewind p{padding:0 20px 12px}
-@media(min-width:961px) and (max-width:1130px){nav{gap:14px}nav a,.navMore summary{font-size:14px}}
+@media(min-width:961px) and (max-width:1130px){nav{gap:14px}nav a{font-size:14px}}
 @media(max-width:960px){
  .issue-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
- .navMore,.navMore[open]{grid-column:1/-1}
- .navMore summary{border-top:1px solid #385069;padding:12px 0}
- .navMore>div{width:100%;padding:0 0 0 12px;box-shadow:none;position:static;max-height:none;overflow:visible}
  .issue-tools .tabs{width:100%}
  .issue-tools .tabs a{flex:1}
 }

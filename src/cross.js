@@ -290,7 +290,7 @@ function crossManagers(sheet,r){
       if(!rows.length)return '';
       const moves=typeof office!=='undefined'?office?.seasons?.find(s=>s.league===l&&s.year===y)?.moves:null;
       const model=lineups?.seasons?.find(s=>s.league===l&&s.year===y)?.owners;
-      return `<article class="box cr-managers"><div class="cr-pair">${badge(l)}<a href="#office/${l}/review/${y}/${r.id}">Front office →</a></div>
+      return `<article class="box cr-managers"><div class="cr-pair">${badge(l)}<a href="#office/${l}/review/${y}/${r.id}">Recipient points →</a></div>
         ${table(['#','Owner','W–L','Points','All-play','Eff.',...(moves?['Moves']:[])],rows.map(t=>{
           const lineup=model?.[t.id]?.slice(0,week);
           const efficiency=lineup?.length===week?pct(sum(lineup,g=>crossCents(g[0])),sum(lineup,g=>crossCents(g[1]))):'—';

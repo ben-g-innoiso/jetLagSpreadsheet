@@ -53,18 +53,14 @@ function lineupView(f,seasonYear){
   const seasons=lineups?.seasons||[];
   const years=[...new Set(seasons.map(s=>s.year))].sort((a,b)=>b-a);
   const y=years.includes(Number(seasonYear))?Number(seasonYear):years[0]||year;
-  const tabs=[['power','Power rankings'],['luck','Expected wins'],['scoring','Weekly scoring'],['swap','Schedule swap']];
   const panels=formats.filter(l=>f==='both'||l===f).map(l=>{
     const s=seasons.find(r=>r.year===y&&r.league===l);
     return s&&Object.keys(s.owners).length?lineupPanel(s):empty(`No ${y} ${labels[l]} lineups available.`);
   });
   return `<div class="an-wrap">
-    ${title('Regular season','Analytics')}
-    <div class="an-modes">${tabs.map(([mode,label])=>`<a href="#analytics/${f}/${mode}/${y}">${label}</a>`).join('')}
-      <a href="#lineups/${f}/${y}" aria-current="page">Lineup efficiency</a></div>
+    ${title('Regular season','Lineup efficiency')}
     <div class="an-filters">${formatTabs('lineups',f,'/'+y)}
       ${years.length?choose('Season','lineupYear',years.map(n=>[n,n]),y):''}</div>
-    <div class="line"><h2>Lineup efficiency</h2></div>
     <p class="fine">The rate shows how much of each roster’s scoring potential made the starting lineup. Select an owner to explore the weekly scores.</p>
     <details class="an-method"><summary>How we estimate the best lineup</summary>
       <p>We fill each league’s starting slots using that week’s highest-scoring combination, including flex and superflex. A player can occupy only one slot. We divide total starter points by total optimal points. Perfect weeks have no gap.</p>

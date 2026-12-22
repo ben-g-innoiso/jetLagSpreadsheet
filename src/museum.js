@@ -44,7 +44,7 @@ function museumPages(s,id){
   const ranking=s.live?'Rank':'Finish';
   const score=final?name(final.a)+' '+fixed(final.x)+' · '+name(final.b)+' '+fixed(final.y):'';
   const label=s.live?'No. 1 through Week '+s.through:'Champion';
-  const source=s.live?'#home/'+l:'#history/'+l;
+  const source=s.live?'#standings/'+l:'#history/'+l+'/'+y;
   return '<article class="mu-book box"><div class="mu-cover">'+museumPennant(l,champId)+
     '<div>'+kicker(season(s)+(y===2021?'*':'')+' &nbsp;/&nbsp; '+label)+'<h2>'+owner(champId,l)+'</h2>'+
     '<p>'+(champ.teamName?esc(champ.teamName)+' · ':'')+record(champ)+' · No. '+champ.regularSeasonRank+' regular season</p>'+
@@ -489,12 +489,7 @@ function museumView(format,mode,z,q){
   if(['cards','yearbook','names'].includes(tab))suffix='/'+(/^\d{4}$/.test(z)?Number(z):'all')+'/'+validId(q);
   const content={room:museumRoom,ask:(l,k,key)=>askView(l,k,key),ratings:(l,k)=>gmView(l,k),yearbook:museumYearbook,cards:museumCards,posters:museumPosters,timeline:museumTimeline,names:museumNames,trophies:museumTrophies,
     trivia:l=>'<section class="mu-quiz box" id="mu-quiz">'+museumQuestion(museumDeck(l).slice(0,5))+'</section>'};
-  const exhibits=Object.entries(museumTabs);
-  const primary=exhibits.slice(0,5),extra=exhibits.slice(5);
-  const menu=(items,label)=>'<select aria-label="'+label+'">'+items.map(([k,v])=>'<option value="'+k+'"'+(k?'':' disabled')+(tab===k?' selected':'')+'>'+v+'</option>').join('')+'</select>';
-  return (tab==='room'?museumRoomCover(museumTitles(f)):title('Jet Lag · Since 2015','League museum'))+
-    '<div class="mu-tabs">'+primary.map(([key,label])=>'<a href="#museum/'+f+'/'+key+'"'+(key===tab?' aria-current="page"':'')+'>'+label+'</a>').join('')+
-    menu([['','More exhibits'],...extra],'More exhibits')+menu(exhibits,'Museum exhibit')+'</div>'+
+  return (tab==='room'?museumRoomCover(museumTitles(f)):title('League museum',museumTabs[tab]))+
     formatTabs('museum',f,'/'+tab+suffix)+content[tab](f,z,q);
 }
 function museumDownload(button){
@@ -526,9 +521,6 @@ function bindMuseum(format,mode){
   const f=formats.includes(format)?format:'both';
   const tab=Object.hasOwn(museumTabs,mode)?mode:'room';
   const route=(a,b)=>{location.hash='museum/'+f+'/'+tab+'/'+encodeURIComponent(a.value)+'/'+encodeURIComponent(b.value);};
-  for(const menu of document.querySelectorAll?.('.mu-tabs select')||[]){
-    menu.onchange=()=>{if(menu.value)location.hash='museum/'+f+'/'+menu.value;};
-  }
   const first=$('mu-first'),second=$('mu-second'),yr=$('mu-year'),who=$('mu-owner');
   if(first&&second)first.onchange=second.onchange=()=>route(first,second);
   if(yr&&who)yr.onchange=who.onchange=()=>route(yr,who);

@@ -94,7 +94,7 @@ function clubSurvival(s){
   return {alive,rounds};
 }
 
-const clubModes=[['picks','Pick’em'],['belt','Traveling belt'],['survival','Survival'],['awards','Awards']];
+const clubModes=[['picks','Pick’em'],['belt','Traveling belt'],['survival','Survival'],['awards','Season voting']];
 const clubAwards=[['mvp','Manager of the year'],['rival','Toughest opponent'],['gm','Best dealmaker']];
 const clubMemory=new Map();
 function clubRead(key){
@@ -341,7 +341,7 @@ function clubView(f,mode,y,w){
         'Everyone starts in. Each week the lowest remaining scorer drops out. Tied for last? Everyone stays in. Stop when one team remains.'} League standings stay unchanged.</p>
       <div class="club-grid">${seasons.map(belt?clubBeltView:clubSurvivalView).join('')}</div>`+review(seasons);
   };
-  return `<div id="club">${title('League clubhouse','Game day')}
+  return `<div id="club">${title('Game Day','Clubhouse')}
     <div class="club-controls">
       <div class="tabs club-modes">${tabs}</div>
       ${formatTabs('club',f,'/'+mode+'/'+y+(w?'/'+w:''))}

@@ -112,19 +112,20 @@ function officeLink(s,mode,id,text){
 function officePickBoard(s,id){
   const snap=current.seasons.find(a=>a.league===s.league);
   const order=[...snap.standings].sort((a,b)=>b.rank-a.rank);
-  const years=[...new Set([s.year+1,...s.picks.map(a=>a[0])])].sort();
-  const who=(y,r,k)=>s.picks.find(p=>p[0]===y&&p[1]===r&&p[2]===k)?.[3]||k;
+  const ledger=offseasonCapital(s);
+  const {years,rounds,picks}=ledger;
+  const who=(y,r,k)=>picks.find(p=>p.y===y&&p.r===r&&p.origin===k)?.id||k;
   const counts=order.map(a=>({id:a.id,total:order.filter(b=>who(years[0],1,b.id)===a.id).length})).sort((a,b)=>b.total-a.total);
   const focus=id==='all'?counts[0]:counts.find(t=>t.id===id);
   const origins=order.filter(b=>who(years[0],1,b.id)===focus.id);
-  const rounds=Array.from({length:s.rounds},(_,i)=>i+1);
   const cell=(y,r,k)=>{
     const now=who(y,r,k);
     const link='#assets/dynasty/player/pick-'+y+'-'+r+'-'+k;
     return now===k?'<span class="of-own">'+name(now)+'</span>':'<a class="of-held" href="'+link+'" title="Pick history for '+name(k)+'">'+name(now)+' ↗</a>';
   };
-  return officeLead('First-round capital · '+years[0],owner(focus.id,'dynasty')+' controls '+focus.total+' first'+(focus.total===1?'':'s'),
-    origins.length?'The records to follow belong to '+origins.map(t=>name(t.id)+' ('+wl(t)+')').join(', ')+'.':'The first originally assigned to this team now belongs to '+name(who(years[0],1,id))+'.')+
+  return officeLead('First-round capital · '+years[0],owner(focus.id,'dynasty')+' controls '+focus.total+' first'+(focus.total===1?'':'s')+' in '+years[0],
+    firstRoundSummary(ledger,focus.id)+'. '+(
+    origins.length?'The records to follow belong to '+origins.map(t=>name(t.id)+' ('+wl(t)+')').join(', ')+'.':'The first originally assigned to this team now belongs to '+name(who(years[0],1,id))+'.'))+
     years.map((y,i)=>section(y+' rookie picks',i?'':'office/dynasty/class/'+s.year+'/'+id,i?'':'Prior classes ›')+
       '<p class="fine">'+(i?'Listed by original owner. Future draft order is open.':'What if the order were simply the reverse of the regular-season standings? Numbers below use that assumption. Playoff results and league rules may change the actual order.')+
       ' Highlighted owners hold another team’s pick. Select one for its trade history. Untraded picks assume one per round for each original roster.</p>'+
@@ -132,7 +133,9 @@ function officePickBoard(s,id){
         (i?[...order].sort((a,b)=>name(a.id).localeCompare(name(b.id))):order)
           .filter(a=>id==='all'||a.id===id||rounds.some(r=>who(y,r,a.id)===id))
           .map(a=>tr((i?'':'<b class="of-num">'+String(order.indexOf(a)+1).padStart(2,'0')+'</b>')+owner(a.id,'dynasty'),...(i?[]:[wl(a)]),...rounds.map(r=>cell(y,r,a.id)))))).join('')+
-      section('Draft capital by owner')+officeGrid(['Owner',...years.map(y=>y+' firsts'),'All picks'],counts.filter(t=>id==='all'||id===t.id).map(t=>tr(officeLink(s,'picks',t.id,name(t.id)),...years.map(y=>order.filter(a=>who(y,1,a.id)===t.id).length),sum(years,y=>sum(rounds,r=>order.filter(a=>who(y,r,a.id)===t.id).length)))));
+      section('Draft capital by owner','offseason/dynasty/picks/'+s.year+'/'+id,'All rounds ›')+
+      officeGrid(['Owner',...years.map(y=>y+' firsts'),'All picks'],counts.filter(t=>id==='all'||id===t.id).map(t=>tr(
+        officeLink(s,'picks',t.id,name(t.id)),...years.map(y=>picks.filter(p=>p.y===y&&p.r===1&&p.id===t.id).length),picks.filter(p=>p.id===t.id).length)));
 }
 function officeNeeds(s,id,book){
   const stats=current.seasons.find(a=>a.league===s.league).standings;
@@ -148,11 +151,11 @@ function officeNeeds(s,id,book){
   });
   for(const t of rows)for(const [i,p] of t.points.entries())p.rank=1+rows.filter(r=>r.points[i].avg>p.avg).length;
   return officeLead('Roster outlook · '+s.year,'Where could each team improve?',
-    'The top six teams by record and points scored make the contender group. The need shown is the lowest league rank in points per start at QB, RB, WR or TE, with ties going to the smaller position group.')+
+    'Rank reflects the regular-season standings. The final playoff berth goes to the highest scorer outside the top five. The need shown is the lowest league rank in points per start at QB, RB, WR or TE, with ties going to the smaller position group.')+
     section('Depth chart')+'<p class="fine">Each position shows points per start and current headcount, including reserve and taxi players. Mean ages use available ages at these four positions only.</p>'+
-    officeGrid(['Owner','Outlook','Avg age','Need',...positions],rows.filter(t=>id==='all'||t.id===id).map(t=>{
+    officeGrid(['Owner','Reg. rank','Avg age','Need',...positions],rows.filter(t=>id==='all'||t.id===id).map(t=>{
       const need=[...t.points].sort((a,b)=>b.rank-a.rank||a.n-b.n)[0];
-      return tr(owner(t.id,s.league)+'<small>'+t.record+'</small>',t.rank<=6?'Contender':'Outside top 6',t.age+'<small>'+t.coverage+' known</small>','<b>'+need.pos+' · #'+need.rank+'</b>',...t.points.map(p=>fixed(p.avg)+'<small>'+p.n+' rostered</small>'));
+      return tr(owner(t.id,s.league)+'<small>'+t.record+'</small>','#'+t.rank,t.age+'<small>'+t.coverage+' known</small>','<b>'+need.pos+' · #'+need.rank+'</b>',...t.points.map(p=>fixed(p.avg)+'<small>'+p.n+' rostered</small>'));
     }));
 }
 function officeClass(s,id,book){
@@ -271,23 +274,24 @@ function officeReview(s,id,book){
   return (hit?officeLead('Return to sender · Best game against the former owner',
     officePlayer(hit.pid)+' put up '+fixed(hit.points)+' against '+owner(hit.from,s.league),
     owner(hit.owner,s.league)+' started him in <a href="#box/'+s.league+'/'+hit.year+'/'+hit.week+'/'+hit.owner+'">Week '+hit.week+' of '+hit.year+'</a> after <a href="#assets/'+s.league+'/tree/'+hit.trade+'">the '+hit.tradeYear+' trade</a>.'):'')+
-    section('Trade regrades','verdicts/'+s.league+'/all/'+id,'Trade records ›')+
+    section('Points before the next move','verdicts/'+s.league+'/'+s.year+'/'+id,'Trade records ›')+
     '<p class="fine">Regular-season starter points for each recipient until the next exit. Dynasty returns carry forward across seasons. Picks are tracked separately, with no points credited for a future player or a later trade.</p>'+
-    trades.map(t=>{
-      const sides=Object.entries(t.got).map(([k,assets])=>{
-        const received=book.adds.filter(a=>a.id===t.id&&a.owner===k);
-        const picks=assets.filter(Array.isArray).map(p=>{
-          const [y,round,origin]=p;
-          const result=snapshots.find(v=>v.year===y&&v.league===s.league)?.draft.find(d=>d[1]===round&&d[5]===origin);
-          const live=officeData(s.league,year)?.picks.find(v=>v[0]===y&&v[1]===round&&v[2]===origin);
-          return '<li><a href="#assets/'+s.league+'/player/pick-'+p.join('-')+'">'+y+' R'+round+' · '+name(origin)+'</a> → '+(result?esc(result[3])+' ('+name(result[2])+')':'Open'+(y>year?' · '+name(live?.[3]||origin):''))+'</li>';
-        });
-        return {k,pts:sum(received,a=>a.points),received,picks};
-      }).sort((a,b)=>b.pts-a.pts);
-      return '<article class="box of-review"><div class="of-deal"><b>'+day(t.date)+'</b><a href="#verdicts/'+s.league+'/all/'+id+'/'+t.id+'">'+(s.league==='dynasty'?'Then vs. now':'Trade grade')+' ›</a><a href="#assets/'+s.league+'/tree/'+t.id+'">Trade tree ›</a></div><div class="of-sides">'+sides.map(r=>
-        '<div><h3>'+owner(r.k,s.league)+' · '+fixed(r.pts)+'</h3><ul>'+r.received.map(a=>'<li>'+officePlayer(a.pid)+' · '+a.starts.length+' starts · '+fixed(a.points)+'</li>').join('')+'</ul>'+
-        (r.picks.length?'<small>Picks received</small><ul>'+r.picks.join('')+'</ul>':'')+'</div>').join('')+'</div></article>';
-    }).join('');
+    trades.map(t=>officeReceipt(s,id,book,t)).join('');
+}
+function officeReceipt(s,id,book,t,inline=false){
+  const sides=Object.entries(t.got).map(([k,assets])=>{
+    const received=book.adds.filter(a=>a.id===t.id&&a.owner===k);
+    const picks=assets.filter(Array.isArray).map(p=>{
+      const [y,round,origin]=p;
+      const result=snapshots.find(v=>v.year===y&&v.league===s.league)?.draft.find(d=>d[1]===round&&d[5]===origin);
+      const live=officeData(s.league,year)?.picks.find(v=>v[0]===y&&v[1]===round&&v[2]===origin);
+      return '<li><a href="#assets/'+s.league+'/player/pick-'+p.join('-')+'">'+y+' R'+round+' · '+name(origin)+'</a> → '+(result?esc(result[3])+' ('+name(result[2])+')':'Open'+(y>year?' · '+name(live?.[3]||origin):''))+'</li>';
+    });
+    return {k,pts:sum(received,a=>a.points),received,picks};
+  }).sort((a,b)=>b.pts-a.pts);
+  return '<article class="box of-review">'+(inline?'':'<div class="of-deal"><b>'+day(t.date)+'</b><a href="#verdicts/'+s.league+'/all/'+id+'/'+t.id+'">'+(s.league==='dynasty'?'Then vs. now':'Trade grade')+' ›</a><a href="#assets/'+s.league+'/tree/'+t.id+'">Trade tree ›</a></div>')+'<div class="of-sides">'+sides.map(r=>
+    '<div><h3>'+owner(r.k,s.league)+' · '+fixed(r.pts)+'</h3><ul>'+r.received.map(a=>'<li>'+officePlayer(a.pid)+' · '+a.starts.length+' starts · '+fixed(a.points)+'</li>').join('')+'</ul>'+
+    (r.picks.length?'<small>Picks received</small><ul>'+r.picks.join('')+'</ul>':'')+'</div>').join('')+'</div></article>';
 }
 function officeMoves(s,id){
   const list=s.moves.filter(r=>officeMine(id,r)).reverse();
@@ -302,12 +306,12 @@ function officeMoves(s,id){
     }))+'</div>';
 }
 function officeView(f,mode,y,id){
-  const intro=title('Transactions & team building','Front office','Follow future picks, revisit trades and see how roster moves changed the scoring.');
-  if(typeof office==='undefined'||!office?.seasons?.length||typeof boxSeason!=='function')return intro+empty('Roster snapshots are unavailable.');
   const l=f==='redraft'?'redraft':'dynasty';
-  const choices=l==='dynasty'?{picks:'Pick tracker',needs:'Team needs',class:'Rookie classes',tenure:'Tenure'}:{build:'Roster build',drops:'Drops',undrafted:'Undrafted team'};
-  Object.assign(choices,{wire:'Pickups & FAAB',review:'Trade regrades',moves:'Move log'});
+  const choices=l==='dynasty'?{picks:'Future picks by year',needs:'Team needs',class:'Rookie classes',tenure:'Tenure'}:{build:'Roster build',drops:'Drops',undrafted:'Undrafted team'};
+  Object.assign(choices,{wire:'Pickups & FAAB',review:'Recipient points',moves:'Move log'});
   if(!Object.hasOwn(choices,mode))mode=Object.keys(choices)[0];
+  const intro=title(labels[l]+' · '+(mode==='review'?'Trades':['class','picks'].includes(mode)?'Draft':'Teams'),choices[mode]);
+  if(typeof office==='undefined'||!office?.seasons?.length||typeof boxSeason!=='function')return intro+empty('Roster snapshots are unavailable.');
   const live=['picks','needs','tenure'].includes(mode);
   const years=office.seasons.filter(s=>s.league===l).map(s=>s.year).sort((a,b)=>b-a);
   const s=officeData(l,!live&&years.includes(Number(y))?Number(y):years[0]);
@@ -315,12 +319,11 @@ function officeView(f,mode,y,id){
   const keys=Object.keys(s.rosters).sort((a,b)=>name(a).localeCompare(name(b)));
   if(!keys.includes(id))id='all';
   const both=['wire','review','moves'].includes(mode);
-  const header=tabs(l,formats,k=>'office/'+k+'/'+(both?mode:k==='dynasty'?'picks':'build')+'/'+s.year+'/'+id)+
-    '<div class="of-menu">'+Object.entries(choices).map(([k,v])=>'<a href="#office/'+l+'/'+k+'/'+s.year+'/'+id+'"'+(k===mode?' aria-current="page"':'')+'>'+v+'</a>').join('')+'</div>'+
+  const header=(both?tabs(l,formats,k=>'office/'+k+'/'+mode+'/'+s.year+'/'+id):'')+
     '<div class="of-tools">'+(live?'':choose('Season','of-year',years.map(v=>[v,v]),s.year))+
     choose('Owner','of-owner',[['all','All owners'],...keys.map(k=>[k,owners[k].owner])],id)+'</div>';
   const render={picks:officePickBoard,needs:officeNeeds,class:officeClass,tenure:officeTenure,build:officeBuild,wire:officeWire,review:officeReview,moves:officeMoves,drops:officeDrops,undrafted:officeUndrafted};
-  return intro+'<div class="jumpLinks"><a href="#offseason/dynasty/window">Dynasty outlook</a><a href="#offseason/redraft/board">Redraft board</a><a href="#charts/'+l+'/activity/'+s.year+'">Activity charts</a></div><div id="of-page" data-route="office/'+l+'/'+mode+'" data-season="'+s.year+'">'+header+render[mode](s,id,['moves','picks'].includes(mode)?null:officeScore(s))+'</div>';
+  return intro+'<div id="of-page" data-route="office/'+l+'/'+mode+'" data-season="'+s.year+'">'+header+render[mode](s,id,['moves','picks'].includes(mode)?null:officeScore(s))+'</div>';
 }
 function bindOffice(){
   const page=$('of-page'),who=$('of-owner'),when=$('of-year');
