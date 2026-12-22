@@ -7,6 +7,13 @@ export const ids={dynasty:'1312482000380108800',redraft:'1389344537117220864'};
 const root='https://api.sleeper.app/v1/';
 const cents=n=>Math.round(n*100);
 const points=(row,key)=>row[key]+(row[key+'_decimal']||0)/100;
+// Sleeper reports potential points separately from the actual standings score.
+export function sleeperMaxPF({ppts,ppts_decimal=0}){
+  if(ppts==null)return null;
+  assert.ok(Number.isInteger(ppts)&&ppts>=0&&Number.isInteger(ppts_decimal)&&
+    ppts_decimal>=0&&ppts_decimal<100,'Invalid Max PF');
+  return (ppts*100+ppts_decimal)/100;
+}
 const read=async name=>JSON.parse(await readFile(`data/${name}.json`,'utf8'));
 async function get(path){
   const response=await fetch(root+path,{signal:AbortSignal.timeout(30000)});
@@ -67,7 +74,9 @@ async function collect(league,teams,previous,request,players){
     assert.ok(owner,`Unknown ${league} roster ${r.roster_id}`);
     mapping.set(r.roster_id,owner.id);
     const v=r.settings;
-    return {id:owner.id,w:v.wins,l:v.losses,t:v.ties,pf:points(v,'fpts'),pa:points(v,'fpts_against')};
+    const row={id:owner.id,w:v.wins,l:v.losses,t:v.ties,pf:points(v,'fpts'),pa:points(v,'fpts_against')};
+    if(league==='dynasty')row.maxPF=sleeperMaxPF(v);
+    return row;
   }).sort((a,b)=>(b.w+b.t/2)-(a.w+a.t/2)||b.pf-a.pf);
   standings.forEach((v,i)=>{v.rank=i+1;});
   const owner=k=>{assert.ok(mapping.has(k),'Unknown roster '+k);return mapping.get(k);};

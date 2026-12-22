@@ -117,7 +117,7 @@ function mockOdds(pool,upcoming,habits,random=Math.random){
 }
 function mockSetup(s){
   const snap=offseasonSnap(s),dynasty=s.league==='dynasty';
-  const seats=dynasty?snap.standings.slice().sort((a,b)=>b.rank-a.rank).map(r=>r.id):
+  const seats=dynasty?dynastyDraftOrder(s).rows.map(r=>r.id):
     snap.draft.filter(d=>d[1]===1).map(d=>d[2]);
   const board=dynasty?mockProspects[s.year+1]||'':snap.draft.map(d=>d[4]+' '+d[3]).join('\n');
   return {seats,board};
@@ -128,7 +128,7 @@ function mockView(s,id){
   if(!seats.length||new Set(seats).size!==seats.length||seats.length!==offseasonOwners(s).length||seats.some(k=>!Object.hasOwn(s.rosters,k)))return empty('Draft seats unavailable.');
   const controls=seats.map((k,i)=>[k,(i+1)+' · '+museumTeam(k)]);
   return offseasonLead('Unofficial simulation · '+labels[s.league],dynasty?(s.year+1)+' rookie mock':'Redraft practice',
-    (dynasty?'The provisional order reverses the standings, then applies traded picks. Prospects may still change.':
+    (dynasty?'Non-playoff teams pick from lowest to highest Max PF. Open slots, including playoff teams, use alphabetical placeholders for practice. Traded picks follow the original team.':
       'Practice a snake draft with the '+s.year+' picks and player pool. Lineup requirements aren’t enforced.')+
     ' Pick a seat above or spectate. Leaving resets the draft.')+
     `<div id="mock" data-owner="${id}" data-league="${s.league}">
@@ -191,7 +191,7 @@ function bindMock(s){
         <small id="mock-count" role="status"></small>
         <div class="mk-scroll" id="mock-players">${pool.map((p,i)=>`<div class="mk-row"><small>#${p.rank} · ${p.pos}</small><b>${esc(p.player)}</b>
           ${odds?`<span>${odds.get(p)}%</span>`:''}${turn?`<button data-move="draft" data-index="${i}" aria-label="Draft ${esc(p.player)}">Draft</button>`:''}</div>`).join('')}</div>
-        </div><div>${section('Draft order')}<div class="mk-scroll">${order.map((v,i)=>`<div class="mk-row${v.id===id?' mk-mine':''}${cursor===i?' mk-current':''}"><small>${v.slot}</small><b>${name(v.id)}</b>
+        </div><div>${section(s.league==='dynasty'?'Practice order':'Draft order')}<div class="mk-scroll">${order.map((v,i)=>`<div class="mk-row${v.id===id?' mk-mine':''}${cursor===i?' mk-current':''}"><small>${v.slot}</small><b>${name(v.id)}</b>
           <span>${log[i]?esc(log[i].player):cursor===i?'On the clock':v.id!==v.origin?'via '+name(v.origin):'—'}</span></div>`).join('')}</div></div></div>`:''}
       ${history.length?section('Selections')+table(['Pick','Owner','Player','Pos','Board rank'],history.reverse()):''}`;
     if(!seat)return;

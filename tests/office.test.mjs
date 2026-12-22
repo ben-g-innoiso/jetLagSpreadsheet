@@ -72,7 +72,8 @@ test('a second pickup resets attribution and four-week production',()=>{
 });
 test('future picks use original owners, regrades resolve selections and keep future picks open',()=>{
   const html=ctx.officeView('dynasty','picks',2026,'bennyg');
-  assert.match(html,/reverse of the regular-season standings/);
+  assert.match(html,/Max PF/);
+  assert.doesNotMatch(html,/reverse of the regular-season standings/);
   assert.match(html,/pick-2027-1-jeremy/);
   assert.match(html,/controls 4 firsts/);
   assert.match(ctx.officeView('dynasty','review',2026),/Open/);

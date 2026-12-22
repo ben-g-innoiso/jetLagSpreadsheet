@@ -98,6 +98,48 @@ test('historian filters by owner and league and points to individual picks and d
   }
 });
 
+test('Dynasty rookie slots use official Max PF for non-playoff origins, then apply transfers',()=>{
+  const s=ctx.officeData('dynasty',2026);
+  const {rows}=ctx.dynastyDraftOrder(s);
+  const early=['fuzzy','bennyg','doorhy','jaylos','connor','noah'];
+  assert.deepEqual(Array.from(rows.slice(0,6),r=>r.id),early);
+  assert.deepEqual(Array.from(rows.slice(0,6),r=>r.maxPF),[1394.20,1587.18,1876.62,1943.02,1952.62,2086.22]);
+  assert.ok(rows.slice(6).every(r=>r.playoff&&r.slot===null));
+  assert.equal(rows.find(r=>r.id==='chris').playoff,true);
+  const {seats}=ctx.mockSetup(s);
+  assert.deepEqual(Array.from(seats.slice(0,6)),early);
+  const picks=ctx.mockOrder(s,seats);
+  assert.deepEqual(Array.from(picks.slice(0,6),p=>p.id),['fuzzy','bennyg','doorhy','bennyg','fuzzy','bennyg']);
+  const byYear=ctx.officePickBoard(s,'bennyg');
+  assert.ok(byYear.includes('1.02 (own) · 1.04 (Jaylos) · 1.06 (Noah) · TBD (Jeremy)'));
+  const tickets=ctx.offseasonPicks(s,'bennyg');
+  for(const label of ['1.02 · Benny G','1.04 · Jaylos','1.06 · Noah','TBD · Jeremy'])assert.ok(tickets.includes(label));
+  assert.doesNotMatch(tickets,/1\.0[789] · Jeremy/);
+  assert.match(ctx.mockView(s,'bennyg'),/alphabetical placeholders/);
+  assert.doesNotMatch(ctx.mockView(ctx.officeData('redraft',2026),'all'),/Max PF|placeholder[s] for practice/);
+});
+
+test('unresolved slots never use standings, a simulated field or missing scores as zero',()=>{
+  const copy=structuredClone(data);
+  const season=copy.current.seasons.find(v=>v.league==='dynasty');
+  const s=ctx.officeData('dynasty',season.year);
+  const row=id=>season.standings.find(r=>r.id===id);
+  const order=()=>ctx.dynastyDraftOrder(s).rows;
+  ctx.initialize(copy);
+  try{
+    row('doorhy').maxPF=row('jaylos').maxPF;
+    assert.deepEqual(Array.from(order().slice(0,6),r=>r.slot),[1,2,null,null,5,6]);
+    row('doorhy').maxPF=null;
+    assert.ok(order().every(r=>r.slot===null));
+    row('doorhy').maxPF=1800;
+    season.through=13;
+    assert.ok(order().every(r=>r.slot===null));
+    season.through=14;
+    copy.postseason.seasons.find(v=>v.year===season.year&&v.league==='dynasty').winners=[];
+    assert.ok(order().every(r=>r.slot===null));
+  }finally{ctx.initialize(data);}
+});
+
 test('practice drafts use the saved rights, keep swaps local and never pick twice',()=>{
   for(const s of data.office.seasons.filter(v=>v.year===2026)){
     const {seats,board}=ctx.mockSetup(s),pool=ctx.mockPool(board),habits=ctx.mockHabits(s);

@@ -86,18 +86,23 @@ function offseasonWindow(s,id){
 function offseasonPicks(s,id){
   const ledger=offseasonCapital(s);
   const {years,rounds,picks}=ledger;
+  const {rows,note}=dynastyDraftOrder(s);
+  const slots=new Map(rows.map(r=>[r.id,r.slot]));
   const teams=offseasonOwners(s).map(k=>{
     const list=picks.filter(p=>p.id===k);
     return {k,list,firsts:list.filter(p=>p.r===1).length};
   }).sort((a,b)=>b.firsts-a.firsts||b.list.length-a.list.length);
   const focus=teams.find(t=>t.k===id)||teams[0];
+  focus.list.sort((a,b)=>a.y===s.year+1&&a.y===b.y?
+    (slots.get(a.origin)??rows.length)-(slots.get(b.origin)??rows.length):a.y-b.y);
   const token=p=>{
-    const caption=`${p.y} R${p.r} · ${name(p.origin)}`;
-    const body=`<b style="${offseasonColors(p.origin)}" class="os-ticket">${name(p.origin)}</b>`;
+    const label=(p.y===s.year+1?rookiePick(p.r,slots.get(p.origin))+' · ':'')+name(p.origin);
+    const caption=`${p.y} R${p.r} · ${label}`;
+    const body=`<b style="${offseasonColors(p.origin)}" class="os-ticket">${label}</b>`;
     return p.origin===p.id?body:`<a href="#assets/dynasty/player/pick-${p.y}-${p.r}-${p.origin}" aria-label="Pick history for ${caption}">${body}</a>`;
   };
   return offseasonLead('Draft capital · '+years.join(' / '),`${name(focus.k)} holds ${focus.firsts} first-round pick${focus.firsts===1?'':'s'}`,
-    `${firstRoundSummary(ledger,focus.k)}. Each ticket shows the original owner. Select a transferred pick for its history. Each roster gets one pick per round unless the latest ledger shows a transfer. Draft order remains open.`)+
+    `${firstRoundSummary(ledger,focus.k)}. Each ticket shows the original owner. Non-playoff teams pick from lowest to highest Max PF. ${note}`)+
     `<div class="os-panels">${years.map(y=>`<article class="box os-inventory"><h3>${y} · ${focus.list.filter(p=>p.y===y).length} picks</h3>
       ${rounds.map(r=>`<div><b>R${r}</b><span>${focus.list.filter(p=>p.y===y&&p.r===r).map(token).join('')||'—'}</span></div>`).join('')}</article>`).join('')}</div>`+
     section('Future picks by owner',`office/dynasty/picks/${s.year}/${id}`,'Original slots ›')+

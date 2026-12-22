@@ -110,8 +110,7 @@ function officeLink(s,mode,id,text){
   return '<a href="#office/'+s.league+'/'+mode+'/'+s.year+'/'+id+'">'+text+'</a>';
 }
 function officePickBoard(s,id){
-  const snap=current.seasons.find(a=>a.league===s.league);
-  const order=[...snap.standings].sort((a,b)=>b.rank-a.rank);
+  const {rows:order,note}=dynastyDraftOrder(s);
   const ledger=offseasonCapital(s);
   const {years,rounds,picks}=ledger;
   const who=(y,r,k)=>picks.find(p=>p.y===y&&p.r===r&&p.origin===k)?.id||k;
@@ -125,14 +124,17 @@ function officePickBoard(s,id){
   };
   return officeLead('First-round capital · '+years[0],owner(focus.id,'dynasty')+' controls '+focus.total+' first'+(focus.total===1?'':'s')+' in '+years[0],
     firstRoundSummary(ledger,focus.id)+'. '+(
-    origins.length?'The records to follow belong to '+origins.map(t=>name(t.id)+' ('+wl(t)+')').join(', ')+'.':'The first originally assigned to this team now belongs to '+name(who(years[0],1,id))+'.'))+
+    origins.length?origins.map(t=>rookiePick(1,t.slot)+' ('+(t.id===focus.id?'own':name(t.id))+')').join(' · '):'The original first now belongs to '+name(who(years[0],1,focus.id))+'.'))+
     years.map((y,i)=>section(y+' rookie picks',i?'':'office/dynasty/class/'+s.year+'/'+id,i?'':'Prior classes ›')+
-      '<p class="fine">'+(i?'Listed by original owner. Future draft order is open.':'What if the order were simply the reverse of the regular-season standings? Numbers below use that assumption. Playoff results and league rules may change the actual order.')+
-      ' Highlighted owners hold another team’s pick. Select one for its trade history. Untraded picks assume one per round for each original roster.</p>'+
-      officeGrid(['Origin',i?'':'Record',...rounds.map(r=>'Round '+r)].filter(Boolean),
+      '<p class="fine">'+(i?'Listed by original owner. Future draft order is open.':
+        'Teams that missed the <a href="#playoffs/dynasty/'+s.year+'">playoffs</a> pick in ascending order of Sleeper Max PF. '+note)+
+      ' Select a highlighted owner for the pick’s trade history.</p>'+
+      officeGrid([i?'Origin':'Slot · origin',...(i?[]:['Max PF']),...rounds.map(r=>'Round '+r)],
         (i?[...order].sort((a,b)=>name(a.id).localeCompare(name(b.id))):order)
           .filter(a=>id==='all'||a.id===id||rounds.some(r=>who(y,r,a.id)===id))
-          .map(a=>tr((i?'':'<b class="of-num">'+String(order.indexOf(a)+1).padStart(2,'0')+'</b>')+owner(a.id,'dynasty'),...(i?[]:[wl(a)]),...rounds.map(r=>cell(y,r,a.id)))))).join('')+
+          .map(a=>tr((i?'':'<b class="of-num">'+(a.slot?String(a.slot).padStart(2,'0'):'TBD')+'</b>')+owner(a.id,'dynasty'),
+            ...(i?[]:[a.playoff?'<small>Playoffs</small>':a.maxPF===null?'—':fixed(a.maxPF)]),
+            ...rounds.map(r=>cell(y,r,a.id)))))).join('')+
       section('Draft capital by owner','offseason/dynasty/picks/'+s.year+'/'+id,'All rounds ›')+
       officeGrid(['Owner',...years.map(y=>y+' firsts'),'All picks'],counts.filter(t=>id==='all'||id===t.id).map(t=>tr(
         officeLink(s,'picks',t.id,name(t.id)),...years.map(y=>picks.filter(p=>p.y===y&&p.r===1&&p.id===t.id).length),picks.filter(p=>p.id===t.id).length)));

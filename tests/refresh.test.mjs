@@ -1,9 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {validate,collect,ids} from '../scripts/refresh.mjs';
+import {validate,collect,ids,sleeperMaxPF} from '../scripts/refresh.mjs';
 const load=name=>JSON.parse(readFileSync(`data/${name}.json`,'utf8'));
 const teams=load('teams'),current=load('current');
+test('Sleeper potential points retain hundredths and missing totals stay unknown',()=>{
+  assert.equal(sleeperMaxPF({ppts:1943,ppts_decimal:2}),1943.02);
+  assert.equal(sleeperMaxPF({ppts:0}),0);
+  assert.equal(sleeperMaxPF({fpts:1100}),null);
+  assert.throws(()=>sleeperMaxPF({ppts:1370,ppts_decimal:101}),/Invalid Max PF/);
+});
 test('reject missing games, mismatched scores, missing trades and unknown leagues',async()=>{
   for(const s of current.seasons){
     validate(s,s);
@@ -27,7 +33,7 @@ test('read only the two allowed IDs, respect overrides and attribute a re-traded
       if(path===prefix)return {league_id:ids[s.league],season:'2026',settings:{playoff_week_start:15}};
       if(path.endsWith('/rosters'))return s.standings.map(r=>({
         owner_id:teams.find(t=>t.id===r.id).sleeperUserId,roster_id:map.get(r.id),
-        settings:{wins:r.w,losses:r.l,ties:r.t,fpts:r.pf,fpts_against:r.pa}
+        settings:{wins:r.w,losses:r.l,ties:r.t,fpts:r.pf,fpts_against:r.pa,ppts:1943,ppts_decimal:2}
       }));
       const week=Number(path.split('/').pop());
       if(path.includes('/matchups/'))return s.games.filter(g=>g[0]===week).flatMap(([,a,b,x,y],i)=>[
@@ -39,6 +45,7 @@ test('read only the two allowed IDs, respect overrides and attribute a re-traded
     };
     const out=await collect(s.league,teams,old,request,{123:{full_name:'Example'}});
     assert.deepEqual(out.games,s.games);
+    assert.equal(out.standings[0].maxPF,s.league==='dynasty'?1943.02:undefined);
     assert.deepEqual(out.trades[0].got[s.standings[1].id],[[2027,1,s.standings[2].id]]);
   }
 });

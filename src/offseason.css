@@ -38,6 +38,7 @@
 .os-years details>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:15px;padding:16px}
 .os-years details>div>div>b{display:block;margin-bottom:8px}
 .os-inventory>div{border-top:1px solid var(--line);display:flex;align-items:center;gap:20px;padding:10px 0;font-size:14px}
+.os-inventory>div>b{flex:none;white-space:nowrap}
 .os-inventory span{display:flex;flex-wrap:wrap;gap:6px}
 .os-ticket,.os-blocks i{display:inline-block;background:var(--os-field);color:white;border-radius:5px;padding:5px 9px;border-left:5px solid var(--os-trim)}
 .os-inventory a .os-ticket{text-decoration:underline;text-underline-offset:3px}

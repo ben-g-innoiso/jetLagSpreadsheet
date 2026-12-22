@@ -332,6 +332,37 @@ function allPlay(s){
   }
   return Object.values(rows).map(r=>({...r,luck:r.w+r.t/2-r.expected})).sort((a,b)=>b.luck-a.luck);
 }
+// Only direct championship entrants count, including the two semifinal byes.
+// A reassigned points berth can put a team outside the top six into this field.
+function dynastyDraftOrder(s){
+  const same=v=>v.league==='dynasty'&&v.year===s.year;
+  const season=current.seasons.find(same);
+  const bracket=postseason?.seasons?.find(same);
+  const entrants=(bracket?.winners||[]).flatMap(g=>[!g.fromA&&g.a,!g.fromB&&g.b]).filter(Boolean);
+  const field=new Set(entrants);
+  const ids=Object.keys(s.rosters).sort((a,b)=>name(a).localeCompare(name(b)));
+  const confirmed=season?.through===14&&ids.length===12&&entrants.length===6&&field.size===6&&
+    entrants.every(id=>ids.includes(id));
+  const rows=ids.map(id=>{
+    const value=season?.standings.find(t=>t.id===id)?.maxPF;
+    return {id,maxPF:Number.isFinite(value)?value:null,playoff:confirmed?field.has(id):null,slot:null};
+  });
+  if(!confirmed)return {rows,note:'Draft slots are pending the final regular-season totals and confirmed playoff field.'};
+  const early=rows.filter(r=>!r.playoff),late=rows.filter(r=>r.playoff);
+  let note='Playoff teams are listed alphabetically until the ordering rule is confirmed.';
+  if(early.some(r=>r.maxPF===null)){
+    note='Missing Max PF totals leave the first six slots open. '+note;
+  }else{
+    early.sort((a,b)=>a.maxPF-b.maxPF);
+    early.forEach((row,i)=>{
+      if(row.maxPF!==early[i-1]?.maxPF&&row.maxPF!==early[i+1]?.maxPF)row.slot=i+1;
+    });
+    if(early.some(r=>!r.slot))note='Tied teams are pending a tiebreaker. '+note;
+  }
+  return {rows:early.concat(late),note};
+}
+const rookiePick=(round,slot)=>slot?round+'.'+String(slot).padStart(2,'0'):'TBD';
+
 // The pick belongs to its original seat unless a live transfer says otherwise.
 function offseasonCapital(s){
   const years=[...new Set([s.year+1,...s.picks.map(v=>v[0])])].sort((a,b)=>a-b);
@@ -355,7 +386,8 @@ function about(){
     <h2>Jet Lag Weekly</h2><p>Issues come from saved scores, lineups, moves and brackets. Earlier previews use only past results. Replay panels hold everyone else’s points fixed. Bench comparisons are hindsight, with no claim about injuries or start times. Game previews use each league’s own scoring.</p>
     <p>Pick ’em grades only saved predictions. A pick, vote or simulation on your device doesn’t send anything to the league. Share entries in the group chat for review. Quotes appear only when supplied.</p>
     <p>Five playoff spots go by record. The highest-scoring owner among the rest gets the sixth. Playoff odds simulate possible results, with assumed tiebreakers. The official bracket settles each field.</p>
-    <p>The future picks table estimates draft order by reversing regular-season rank. A missing waiver bid stays unknown. The move log uses Denver time. The Deals page shows the completion date in UTC.</p>
+    <p>Dynasty rookie picks use Sleeper’s regular-season Max PF for teams that missed the playoffs. The lowest total gets the first pick. Traded picks keep their original team’s slot. Playoff slots stay open until the league confirms its rule.</p>
+    <p>A missing waiver bid stays unknown. The move log uses Denver time. The Deals page shows the completion date in UTC.</p>
     <h2>Team settings and charts</h2><p>Choose your team on Home to save it in this browser. Change team lets you switch or reset. Shared links with a specific owner take priority. Doubleheader replays earlier weekly scores against two confirmed opponents. It compares points and leaves both brackets unchanged.</p>
     <p>Matchup Center shows what was known before a game. Open its result to see how it ended. In Compare, career rankings use completed seasons while the weekly chart uses the season you choose. Wrapped updates through the last saved week. Downloading a card saves it on your device.</p>
     <h2>Different start dates</h2><p>Final placements and owner profiles use the completed league archive from 2015 onward. Each league in a year counts as a separate season. Career playoff appearances count top-six finishes in the archived final table. Season totals exclude any year without final results.</p>
