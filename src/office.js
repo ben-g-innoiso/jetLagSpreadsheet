@@ -110,7 +110,7 @@ function officeLink(s,mode,id,text){
   return '<a href="#office/'+s.league+'/'+mode+'/'+s.year+'/'+id+'">'+text+'</a>';
 }
 function officePickBoard(s,id){
-  const {rows:order,note}=dynastyDraftOrder(s);
+  const {rows:order,groups,note}=dynastyDraftOrder(s);
   const ledger=offseasonCapital(s);
   const {years,rounds,picks}=ledger;
   const who=(y,r,k)=>picks.find(p=>p.y===y&&p.r===r&&p.origin===k)?.id||k;
@@ -127,13 +127,15 @@ function officePickBoard(s,id){
     origins.length?origins.map(t=>rookiePick(1,t.slot)+' ('+(t.id===focus.id?'own':name(t.id))+')').join(' · '):'The original first now belongs to '+name(who(years[0],1,focus.id))+'.'))+
     years.map((y,i)=>section(y+' rookie picks',i?'':'office/dynasty/class/'+s.year+'/'+id,i?'':'Prior classes ›')+
       '<p class="fine">'+(i?'Listed by original owner. Future draft order is open.':
-        'Teams that missed the <a href="#playoffs/dynasty/'+s.year+'">playoffs</a> pick in ascending order of Sleeper Max PF. '+note)+
-      ' Select a highlighted owner for the pick’s trade history.</p>'+
+        'Picks 1–6 go to non-playoff teams, lowest Max PF first. '+note+
+        (groups&&groups.length<3?' <a href="#playoffs/dynasty/'+s.year+'/championship">Try playoff outcomes</a>.':''))+
+      ' Highlighted owners link to trade history.</p>'+
       officeGrid([i?'Origin':'Slot · origin',...(i?[]:['Max PF']),...rounds.map(r=>'Round '+r)],
         (i?[...order].sort((a,b)=>name(a.id).localeCompare(name(b.id))):order)
           .filter(a=>id==='all'||a.id===id||rounds.some(r=>who(y,r,a.id)===id))
-          .map(a=>tr((i?'':'<b class="of-num">'+(a.slot?String(a.slot).padStart(2,'0'):'TBD')+'</b>')+owner(a.id,'dynasty'),
-            ...(i?[]:[a.playoff?'<small>Playoffs</small>':a.maxPF===null?'—':fixed(a.maxPF)]),
+          .map(a=>tr((i?'':'<b class="of-num">'+(a.slot?String(a.slot).padStart(2,'0'):'TBD')+'</b>')+owner(a.id,'dynasty')+
+            (!i&&a.status?'<small>'+a.status+'</small>':''),
+            ...(i?[]:[a.maxPF===null?'—':fixed(a.maxPF)]),
             ...rounds.map(r=>cell(y,r,a.id)))))).join('')+
       section('Draft capital by owner','offseason/dynasty/picks/'+s.year+'/'+id,'All rounds ›')+
       officeGrid(['Owner',...years.map(y=>y+' firsts'),'All picks'],counts.filter(t=>id==='all'||id===t.id).map(t=>tr(

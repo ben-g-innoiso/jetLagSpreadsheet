@@ -102,7 +102,7 @@ function offseasonPicks(s,id){
     return p.origin===p.id?body:`<a href="#assets/dynasty/player/pick-${p.y}-${p.r}-${p.origin}" aria-label="Pick history for ${caption}">${body}</a>`;
   };
   return offseasonLead('Draft capital · '+years.join(' / '),`${name(focus.k)} holds ${focus.firsts} first-round pick${focus.firsts===1?'':'s'}`,
-    `${firstRoundSummary(ledger,focus.k)}. Each ticket shows the original owner. Non-playoff teams pick from lowest to highest Max PF. ${note}`)+
+    `${firstRoundSummary(ledger,focus.k)}. Tickets show original owners. Picks 1–6 go to non-playoff teams, lowest Max PF first. ${note}`)+
     `<div class="os-panels">${years.map(y=>`<article class="box os-inventory"><h3>${y} · ${focus.list.filter(p=>p.y===y).length} picks</h3>
       ${rounds.map(r=>`<div><b>R${r}</b><span>${focus.list.filter(p=>p.y===y&&p.r===r).map(token).join('')||'—'}</span></div>`).join('')}</article>`).join('')}</div>`+
     section('Future picks by owner',`office/dynasty/picks/${s.year}/${id}`,'Original slots ›')+

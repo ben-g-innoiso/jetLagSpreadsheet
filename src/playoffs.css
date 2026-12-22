@@ -42,6 +42,14 @@ button.po-side:focus-visible{outline-offset:-3px}
 .po-foot:not(:has(strong:empty)){padding:0 2.25% 16px}
 .po-foot svg,.po-history svg{color:#825500;fill:var(--gold)}
 .po-foot button{background:white;border:1px solid #b8c8dc;border-radius:7px;color:var(--blue);font-weight:650;padding:9px 14px;font-size:.875rem;white-space:nowrap}
+.po-rookies{background:white;border-top:1px solid var(--line);padding:16px max(14px,2.25%);font-size:.92rem}
+.po-rookies>div:first-child{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:4px}
+.po-rookies a{color:var(--blue);font-weight:700}
+.po-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--po-gap);margin-top:14px}
+.po-slots h4{font-size:.88rem;padding:0 0 6px;border-bottom:2px solid var(--gold);margin:0 0 6px}
+.po-slots p{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap;padding:4px 0}
+.po-slots b{color:var(--blue);font:700 .85rem ui-monospace,Menlo,monospace}
+.po-slots p small{margin-left:auto}
 .po-extra{background:#fff9;border-top:1px solid var(--line)}
 .po-extra summary,.po-extra>div{padding:14px 2.25%}
 .po-extra summary{font-size:.9rem}
@@ -68,6 +76,7 @@ button.po-side:focus-visible{outline-offset:-3px}
   .po-side,.po-game{padding-inline:10px;gap:6px}
 }
 @media(max-width:800px){
+  .po-slots{grid-template-columns:minmax(0,1fr);gap:13px}
   .po-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
   .po-controls .tabs{width:100%}
   .po-controls .tabs a{padding-inline:4px;flex:1}

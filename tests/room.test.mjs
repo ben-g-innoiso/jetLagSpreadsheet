@@ -98,8 +98,22 @@ test('historian filters by owner and league and points to individual picks and d
   }
 });
 
-test('Dynasty rookie slots use official Max PF for non-playoff origins, then apply transfers',()=>{
-  const s=ctx.officeData('dynasty',2026);
+// Hold the opening field fixed even after a weekly refresh settles these games.
+function openingField(t){
+  const copy=structuredClone(data);
+  const bracket=copy.postseason.seasons.find(s=>s.league==='dynasty'&&s.year===2026);
+  for(const game of bracket.winners){
+    game.winner=game.x=game.y=null;
+    if(game.fromA)game.a=null;
+    if(game.fromB)game.b=null;
+  }
+  ctx.initialize(copy);
+  t.after(()=>ctx.initialize(data));
+  return {copy,bracket,s:ctx.officeData('dynasty',2026)};
+}
+
+test('Dynasty rookie slots use official Max PF for non-playoff origins, then apply transfers',t=>{
+  const {s}=openingField(t);
   const {rows}=ctx.dynastyDraftOrder(s);
   const early=['fuzzy','bennyg','doorhy','jaylos','connor','noah'];
   assert.deepEqual(Array.from(rows.slice(0,6),r=>r.id),early);
@@ -108,6 +122,7 @@ test('Dynasty rookie slots use official Max PF for non-playoff origins, then app
   assert.equal(rows.find(r=>r.id==='chris').playoff,true);
   const {seats}=ctx.mockSetup(s);
   assert.deepEqual(Array.from(seats.slice(0,6)),early);
+  assert.deepEqual(Array.from(seats.slice(6)),['joemass','chris','jeremy','gil','nihal','david']);
   const picks=ctx.mockOrder(s,seats);
   assert.deepEqual(Array.from(picks.slice(0,6),p=>p.id),['fuzzy','bennyg','doorhy','bennyg','fuzzy','bennyg']);
   const byYear=ctx.officePickBoard(s,'bennyg');
@@ -119,25 +134,120 @@ test('Dynasty rookie slots use official Max PF for non-playoff origins, then app
   assert.doesNotMatch(ctx.mockView(ctx.officeData('redraft',2026),'all'),/Max PF|placeholder[s] for practice/);
 });
 
-test('unresolved slots never use standings, a simulated field or missing scores as zero',()=>{
+test('the provisional rules replay all 12 original seats in the 2026 rookie draft',t=>{
   const copy=structuredClone(data);
+  const dynasty=v=>v.league==='dynasty'&&v.year===2025;
+  const season=copy.archive.find(dynasty);
+  const {owners,reported}=copy.lineups.seasons.find(dynasty);
+  const standings=Object.entries(owners).map(([id,weeks])=>({
+    id,maxPF:reported[id]??weeks.reduce((sum,w)=>sum+Math.round(w[1]*100),0)/100
+  }));
+  const actual=copy.current.seasons.find(s=>s.league==='dynasty').draft.filter(d=>d[1]===1).map(d=>d[5]);
+  copy.current.seasons.unshift({...season,standings});
+  ctx.initialize(copy);
+  t.after(()=>ctx.initialize(data));
+  const s=ctx.officeData('dynasty',2025);
+  const order=()=>ctx.dynastyDraftOrder(s).rows;
+  assert.deepEqual(Array.from(order(),r=>r.id),actual);
+  assert.deepEqual(Array.from(order(),r=>r.slot),Array.from({length:12},(_,i)=>i+1));
+  assert.deepEqual(Array.from(ctx.mockSetup(s).seats),actual);
+  // Third and fifth place are irrelevant. The final itself overrides Max PF.
+  for(const g of copy.postseason.seasons.find(dynasty).winners.filter(g=>g.place>1))g.winner=g.a===g.winner?g.b:g.a;
+  assert.deepEqual(Array.from(order(),r=>r.id),actual);
+  standings.find(r=>r.id==='noah').maxPF=1;
+  assert.equal(order()[11].id,'noah');
+  standings.find(r=>r.id==='david').maxPF=null;
+  standings.find(r=>r.id==='joemass').maxPF=standings.find(r=>r.id==='jeremy').maxPF;
+  assert.deepEqual(Array.from(order().slice(6),r=>r.slot),[null,null,null,null,11,12]);
+});
+
+test('playoff scenarios update traded picks locally and reset when a winner changes',t=>{
+  const {s,bracket}=openingField(t);
+  const picks=new Map(),games=bracket.winners;
+  const render=()=>ctx.poRounds(bracket,games,picks,'winners');
+  const choose=(match,winner)=>{
+    const {a,b}=ctx.poResolve(games,picks).find(g=>g.match===match);
+    assert.ok([a,b].includes(winner));
+    picks.set(match,{a,b,winner});
+  };
+  assert.match(render(),/2027 rookie picks · Provisional/);
+  choose(1,'joemass');
+  assert.doesNotMatch(render(),/via Jeremy/);
+  choose(2,'chris');
+  assert.match(render(),/1\.07<\/b> Benny G via Jeremy/);
+  choose(3,'david');
+  choose(4,'nihal');
+  choose(6,'nihal');
+  assert.match(render(),/1\.11<\/b> David/);
+  assert.match(render(),/1\.12<\/b> Nihal/);
+  choose(2,'gil');
+  assert.match(render(),/1\.08<\/b> Benny G via Jeremy/);
+  assert.doesNotMatch(render(),/1\.12<\/b>/);
+  assert.ok(!picks.has(4)&&!picks.has(6));
+  assert.match(ctx.officePickBoard(s,'bennyg'),/TBD \(Jeremy\)/);
+  assert.ok(games.every(g=>g.winner===null));
+  picks.clear();
+  assert.doesNotMatch(render(),/via Jeremy|Your scenario/);
+  for(const [f,y,side] of [['redraft',2026,'championship'],['both',2026,'consolation'],['dynasty',2025,'championship']]){
+    assert.doesNotMatch(ctx.playoffView(f,y,side),/po-rookies/);
+  }
+});
+
+test('every possible 2026 title path assigns each playoff origin once, using the lower Max PF first',t=>{
+  const {s,bracket}=openingField(t);
+  const games=bracket.winners.filter(g=>!(g.place>1));
+  const totals={chris:2036.40,gil:2143.70,jeremy:2042.54,joemass:2014.10,david:2261.56,nihal:2165.14};
+  for(let mask=0;mask<32;mask++){
+    const picks=new Map(),expected=[];
+    for(const [i,game] of games.entries()){
+      const {a,b,match}=ctx.poResolve(games,picks).find(m=>m.match===game.match);
+      const winner=mask&(1<<i)?a:b;
+      picks.set(match,{a,b,winner});
+      expected.push(winner===a?b:a);
+      if(i===4)expected.push(winner);
+    }
+    for(const i of [0,2])if(totals[expected[i]]>totals[expected[i+1]]){
+      [expected[i],expected[i+1]]=[expected[i+1],expected[i]];
+    }
+    const {rows}=ctx.dynastyDraftOrder(s,ctx.poResolve(games,picks));
+    assert.equal(new Set(rows.map(r=>r.id)).size,12);
+    assert.deepEqual(Array.from(rows.slice(6),r=>r.id),expected);
+    assert.deepEqual(Array.from(rows.slice(6),r=>r.slot),[7,8,9,10,11,12]);
+  }
+});
+
+test('a settled exit pair carries through all views and rounds before the semifinals',t=>{
+  const {s,bracket}=openingField(t);
+  const [one,two,semiA,semiB]=bracket.winners;
+  semiA.b=one.winner='joemass';
+  assert.ok(ctx.dynastyDraftOrder(s).rows.slice(6).every(r=>r.slot===null));
+  assert.equal(ctx.dynastyDraftOrder(s).rows.find(r=>r.id==='jeremy').status,'Round 1 exit');
+  semiB.b=two.winner='gil';
+  const {rows}=ctx.dynastyDraftOrder(s);
+  assert.deepEqual(Array.from(rows.slice(6),r=>r.slot),[7,8,null,null,null,null]);
+  assert.match(ctx.officePickBoard(s,'bennyg'),/1\.08 \(Jeremy\)/);
+  assert.match(ctx.offseasonPicks(s,'bennyg'),/3\.08 · Jeremy/);
+  const mock=ctx.mockOrder(s,ctx.mockSetup(s).seats);
+  assert.equal(mock[7].origin,'jeremy');
+  assert.equal(mock[7].id,'bennyg');
+  assert.equal(mock[31].id,'bennyg');
+});
+
+test('unresolved slots never use standings, a simulated field or missing scores as zero',t=>{
+  const {copy,s,bracket}=openingField(t);
   const season=copy.current.seasons.find(v=>v.league==='dynasty');
-  const s=ctx.officeData('dynasty',season.year);
   const row=id=>season.standings.find(r=>r.id===id);
   const order=()=>ctx.dynastyDraftOrder(s).rows;
-  ctx.initialize(copy);
-  try{
-    row('doorhy').maxPF=row('jaylos').maxPF;
-    assert.deepEqual(Array.from(order().slice(0,6),r=>r.slot),[1,2,null,null,5,6]);
-    row('doorhy').maxPF=null;
-    assert.ok(order().every(r=>r.slot===null));
-    row('doorhy').maxPF=1800;
-    season.through=13;
-    assert.ok(order().every(r=>r.slot===null));
-    season.through=14;
-    copy.postseason.seasons.find(v=>v.year===season.year&&v.league==='dynasty').winners=[];
-    assert.ok(order().every(r=>r.slot===null));
-  }finally{ctx.initialize(data);}
+  row('doorhy').maxPF=row('jaylos').maxPF;
+  assert.deepEqual(Array.from(order().slice(0,6),r=>r.slot),[1,2,null,null,5,6]);
+  row('doorhy').maxPF=null;
+  assert.ok(order().every(r=>r.slot===null));
+  row('doorhy').maxPF=1800;
+  season.through=13;
+  assert.ok(order().every(r=>r.slot===null));
+  season.through=14;
+  bracket.winners=[];
+  assert.ok(order().every(r=>r.slot===null));
 });
 
 test('practice drafts use the saved rights, keep swaps local and never pick twice',()=>{

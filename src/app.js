@@ -334,11 +334,12 @@ function allPlay(s){
 }
 // Only direct championship entrants count, including the two semifinal byes.
 // A reassigned points berth can put a team outside the top six into this field.
-function dynastyDraftOrder(s){
+function dynastyDraftOrder(s,scenario){
   const same=v=>v.league==='dynasty'&&v.year===s.year;
   const season=current.seasons.find(same);
   const bracket=postseason?.seasons?.find(same);
-  const entrants=(bracket?.winners||[]).flatMap(g=>[!g.fromA&&g.a,!g.fromB&&g.b]).filter(Boolean);
+  const games=(bracket?.winners||[]).filter(g=>!(g.place>1));
+  const entrants=games.flatMap(g=>[!g.fromA&&g.a,!g.fromB&&g.b]).filter(Boolean);
   const field=new Set(entrants);
   const ids=Object.keys(s.rosters).sort((a,b)=>name(a).localeCompare(name(b)));
   const confirmed=season?.through===14&&ids.length===12&&entrants.length===6&&field.size===6&&
@@ -348,18 +349,61 @@ function dynastyDraftOrder(s){
     return {id,maxPF:Number.isFinite(value)?value:null,playoff:confirmed?field.has(id):null,slot:null};
   });
   if(!confirmed)return {rows,note:'Draft slots are pending the final regular-season totals and confirmed playoff field.'};
-  const early=rows.filter(r=>!r.playoff),late=rows.filter(r=>r.playoff);
-  let note='Playoff teams are listed alphabetically until the ordering rule is confirmed.';
-  if(early.some(r=>r.maxPF===null)){
-    note='Missing Max PF totals leave the first six slots open. '+note;
-  }else{
-    early.sort((a,b)=>a.maxPF-b.maxPF);
-    early.forEach((row,i)=>{
-      if(row.maxPF!==early[i-1]?.maxPF&&row.maxPF!==early[i+1]?.maxPF)row.slot=i+1;
+  const warnings=new Set();
+  function byMaxPF(group,first){
+    // Alphabetical placeholders are for the mock only. A tie never gets a number.
+    const byName=(a,b)=>name(a.id).localeCompare(name(b.id));
+    if(group.some(r=>r.maxPF===null)){
+      group.sort(byName);
+      warnings.add('Missing Max PF keeps the affected group open.');
+      return;
+    }
+    group.sort((a,b)=>a.maxPF-b.maxPF||byName(a,b));
+    group.forEach((row,i)=>{
+      if(row.maxPF===group[i-1]?.maxPF||row.maxPF===group[i+1]?.maxPF){
+        warnings.add('Tied teams await a tiebreaker.');
+      }else row.slot=first+i;
     });
-    if(early.some(r=>!r.slot))note='Tied teams are pending a tiebreaker. '+note;
   }
-  return {rows:early.concat(late),note};
+  const early=rows.filter(r=>!r.playoff),late=rows.filter(r=>r.playoff);
+  byMaxPF(early,1);
+  // Only the bracket preview and mock can supply a local scenario. Never read
+  // placement games or use projected scores to decide a saved pick.
+  const path=scenario?scenario.filter(g=>!(g.place>1)):games;
+  const remaining=new Map(late.map(r=>[r.id,r]));
+  const groups=[];
+  for(const round of [1,2,3]){
+    const matches=path.filter(g=>g.round===round);
+    const exits=[];
+    for(const g of matches){
+      const winner=scenario?g.decided:g.winner;
+      if(!g.a||!g.b||g.a===g.b||!remaining.has(g.a)||!remaining.has(g.b)||![g.a,g.b].includes(winner))continue;
+      const loser=remaining.get(winner===g.a?g.b:g.a);
+      loser.status=round===1?'Round 1 exit':round===2?'Semifinal exit':'Runner-up';
+      exits.push(loser);
+      if(round===3){
+        const champ=remaining.get(winner);
+        champ.status='Champion';
+        exits.push(champ);
+      }
+    }
+    if(matches.length!==(round===3?1:2)||new Set(exits).size!==2)break;
+    if(round===3){
+      exits[0].slot=11;
+      exits[1].slot=12;
+    }else byMaxPF(exits,round===1?7:9);
+    for(const r of exits)remaining.delete(r.id);
+    groups.push(exits);
+  }
+  const pending=[...remaining.values()];
+  for(const r of pending){
+    const last=path.filter(g=>g.a===r.id||g.b===r.id).at(-1);
+    r.round=last?.round;
+    r.status??=r.round===3?'Finalist':r.round===2?'Semifinals':'Round 1';
+  }
+  pending.sort((a,b)=>a.round-b.round);
+  const note=['Playoff order is provisional. Lower regular-season Max PF picks first within each elimination round.',...warnings].join(' ');
+  return {rows:[...early,...groups.flat(),...pending],groups,note};
 }
 const rookiePick=(round,slot)=>slot?round+'.'+String(slot).padStart(2,'0'):'TBD';
 
@@ -386,7 +430,8 @@ function about(){
     <h2>Jet Lag Weekly</h2><p>Issues come from saved scores, lineups, moves and brackets. Earlier previews use only past results. Replay panels hold everyone else’s points fixed. Bench comparisons are hindsight, with no claim about injuries or start times. Game previews use each league’s own scoring.</p>
     <p>Pick ’em grades only saved predictions. A pick, vote or simulation on your device doesn’t send anything to the league. Share entries in the group chat for review. Quotes appear only when supplied.</p>
     <p>Five playoff spots go by record. The highest-scoring owner among the rest gets the sixth. Playoff odds simulate possible results, with assumed tiebreakers. The official bracket settles each field.</p>
-    <p>Dynasty rookie picks use Sleeper’s regular-season Max PF for teams that missed the playoffs. The lowest total gets the first pick. Traded picks keep their original team’s slot. Playoff slots stay open until the league confirms its rule.</p>
+    <p>Dynasty rookie picks 1–6 go to teams that missed the playoffs, from lowest to highest regular-season Max PF on Sleeper. Traded picks keep the original team’s slot in each round.</p>
+    <p>Playoff order is provisional. First-round exits get 7–8 and semifinal exits get 9–10. We project lower Max PF first within each pair, pending league confirmation. The runner-up gets 11 and the champion gets 12. Third- and fifth-place games have no effect. Future picks use saved results only. Trying winners in Playoffs changes only your bracket preview.</p>
     <p>A missing waiver bid stays unknown. The move log uses Denver time. The Deals page shows the completion date in UTC.</p>
     <h2>Team settings and charts</h2><p>Choose your team on Home to save it in this browser. Change team lets you switch or reset. Shared links with a specific owner take priority. Doubleheader replays earlier weekly scores against two confirmed opponents. It compares points and leaves both brackets unchanged.</p>
     <p>Matchup Center shows what was known before a game. Open its result to see how it ended. In Compare, career rankings use completed seasons while the weekly chart uses the season you choose. Wrapped updates through the last saved week. Downloading a card saves it on your device.</p>

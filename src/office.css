@@ -38,5 +38,6 @@
  .of-tools span{margin:0}
  .of-table :is(th,td){padding:11px 10px}
  .of-table td:first-child{white-space:normal;min-width:110px;max-width:140px;overflow-wrap:anywhere}
+ .of-table td:first-child:has(.of-num){white-space:nowrap}
  .of-sides>div+div{border-top:1px solid var(--line)}
 }

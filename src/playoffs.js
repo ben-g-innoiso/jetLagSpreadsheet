@@ -79,6 +79,34 @@ function poCard(s,g,isFinal,toilet,championship){
     ${side(g.a,g.x,g.fromA)}${side(g.b,g.y,g.fromB)}${poRivalry(g.a,g.b,s.league)}
   </article>`;
 }
+// Reuse the picks board's ordering and ownership, with this bracket's
+// temporary winners. No user picks are copied to the season snapshot.
+function poRookiePicks(s,matches){
+  if(s.league!=='dynasty'||s.year!==year||!s.winners?.length)return '';
+  const ledger=office.seasons.find(t=>t.league===s.league&&t.year===s.year);
+  if(!ledger)return '';
+  const {groups}=dynastyDraftOrder(ledger,matches);
+  if(!groups)return '';
+  const holders=new Map(offseasonCapital(ledger).picks.filter(p=>p.y===s.year+1&&p.r===1).map(p=>[p.origin,p.id]));
+  const pick=row=>{
+    const id=holders.get(row.id);
+    const via=id===row.id?'':' via '+name(row.id);
+    return `<p><b>${rookiePick(1,row.slot)}</b> ${name(id)}${via}<small>${row.slot>10?row.status:row.maxPF===null?'Max PF unavailable':fixed(row.maxPF)+' Max PF'}</small></p>`;
+  };
+  const simulated=matches.some(g=>!g.final&&g.decided);
+  const labels=['Round 1 exits','Semifinal exits','Finalists'];
+  const pending=['Decided after Round 1.','Decided after the semifinals.','Runner-up first, champion last.'];
+  return `<section class="po-rookies">
+    <div><h3>${s.year+1} rookie picks · ${simulated?'Your scenario':'Provisional'}</h3>
+      <a href="#office/dynasty/picks/${s.year}/all">All picks ›</a></div>
+    <small>${simulated?'Provisional order for this bracket only. ':groups.length<3?'Pick winners above to see who gets each pick. ':''}Lower regular-season Max PF picks first within each elimination round.</small>
+    <div class="po-slots" aria-live="polite">${labels.map((label,i)=>{
+      const pair=groups[i],first=7+i*2;
+      const range=rookiePick(1,first)+'–'+rookiePick(1,first+1);
+      return `<div><h4>${label} · ${range}</h4>${pair?pair.map(pick).join(''):'<small>'+pending[i]+'</small>'}</div>`;
+    }).join('')}</div>
+  </section>`;
+}
 function poRounds(s,games,picks,side){
   const matches=poResolve(games,picks);
   const primary=matches.filter(g=>!(g.place>1));
@@ -101,6 +129,7 @@ function poRounds(s,games,picks,side){
     picks.size?`${picks.size} pick${picks.size===1?'':'s'} made`:'';
   return `<div class="po-grid" style="--po-rounds:${rounds.length}">${rounds.map(renderRound).join('')}</div>
     <div class="po-foot"><strong role="status">${summary}</strong>${picks.size?'<button type="button" data-clear>Reset picks</button>':''}</div>
+    ${championship?poRookiePicks(s,primary):''}
     ${extras.length?`<details class="po-extra"><summary>Placement games · ${extras.length}</summary>
       <div>${extras.map(g=>poCard(s,g,false,toilet,championship)).join('')}</div></details>`:''}`;
 }

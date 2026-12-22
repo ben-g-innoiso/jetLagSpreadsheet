@@ -115,9 +115,27 @@ function mockOdds(pool,upcoming,habits,random=Math.random){
   }
   return hits;
 }
+// Fill only open games for practice. Respect byes, settled games and the two
+// bracket paths so that a bye team can never draft in the first exit pair.
+function mockRookieSeats(s){
+  const order=dynastyDraftOrder(s);
+  if(!order.groups||order.groups.length===3)return order.rows.map(r=>r.id);
+  const games=postseason.seasons.find(v=>v.league===s.league&&v.year===s.year).winners.filter(g=>!(g.place>1));
+  const totals=new Map(order.rows.map(r=>[r.id,r.maxPF]));
+  const picks=new Map();
+  for(const round of [1,2,3]){
+    for(const g of poResolve(games,picks)){
+      if(g.round!==round||g.final||!g.a||!g.b)continue;
+      const a=totals.get(g.a),b=totals.get(g.b);
+      const advanceA=a===null||b===null||a===b?name(g.a).localeCompare(name(g.b))>0:a>b;
+      picks.set(g.match,{a:g.a,b:g.b,winner:advanceA?g.a:g.b});
+    }
+  }
+  return dynastyDraftOrder(s,poResolve(games,picks)).rows.map(r=>r.id);
+}
 function mockSetup(s){
   const snap=offseasonSnap(s),dynasty=s.league==='dynasty';
-  const seats=dynasty?dynastyDraftOrder(s).rows.map(r=>r.id):
+  const seats=dynasty?mockRookieSeats(s):
     snap.draft.filter(d=>d[1]===1).map(d=>d[2]);
   const board=dynasty?mockProspects[s.year+1]||'':snap.draft.map(d=>d[4]+' '+d[3]).join('\n');
   return {seats,board};
@@ -128,7 +146,7 @@ function mockView(s,id){
   if(!seats.length||new Set(seats).size!==seats.length||seats.length!==offseasonOwners(s).length||seats.some(k=>!Object.hasOwn(s.rosters,k)))return empty('Draft seats unavailable.');
   const controls=seats.map((k,i)=>[k,(i+1)+' · '+museumTeam(k)]);
   return offseasonLead('Unofficial simulation · '+labels[s.league],dynasty?(s.year+1)+' rookie mock':'Redraft practice',
-    (dynasty?'Non-playoff teams pick from lowest to highest Max PF. Open slots, including playoff teams, use alphabetical placeholders for practice. Traded picks follow the original team.':
+    (dynasty?'Provisional playoff order. For practice, higher Max PF advances in undecided games. Lower Max PF picks first among teams out in the same round. Ties and missing totals use alphabetical placeholders.':
       'Practice a snake draft with the '+s.year+' picks and player pool. Lineup requirements aren’t enforced.')+
     ' Pick a seat above or spectate. Leaving resets the draft.')+
     `<div id="mock" data-owner="${id}" data-league="${s.league}">
