@@ -69,8 +69,13 @@
 #in-form textarea{display:block;min-width:0;width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;padding:12px;border:1px solid #afbfcd;border-radius:8px;margin:4px 0;resize:vertical}
 #in-form .in-consent{display:flex;align-items:start;gap:10px;margin-bottom:18px}
 .in-consent input{flex:none;width:18px;min-height:18px;margin:2px 0}
-#in-result .in-btn{margin:6px 3px 8px 0}
-#in-result{border-top:1px solid var(--line);margin-top:20px}
+#in-fields{min-width:0;border:0;padding:0;margin:0}
+#in-fields:disabled .in-btn{opacity:.6;cursor:progress}
+#in-form #in-code-help{font-size:14px;margin-top:6px}
+#in-status:not(:empty),#in-sync{margin:12px 0;font-weight:700;color:var(--blue)}
+#in-sync button{color:var(--blue);font-weight:700;background:none;border:0;text-decoration:underline}
+#in-form .in-consent[hidden]{display:none}
+.in-strip span{overflow-wrap:anywhere}
 @media(max-width:880px){
   .in-columns,.in-grid{grid-template-columns:1fr}
   .in-nav{gap:10px;justify-content:space-around;padding:0 8px}

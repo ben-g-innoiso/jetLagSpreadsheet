@@ -502,6 +502,7 @@ function route(){
   if(page==='players')bindPlayers(f,y,z,q);
   if(page==='office')bindOffice(f,y,z,q);
   if(page==='insider')bindInsider();
+  syncInsider(page,f,y,z,q);
   if(page==='verdicts')bindVerdicts(f,gradeScope);
   if(page==='cross')bindCross(f,y,z,chosen);
   if(page==='race')bindRace(f,y,z,chosen);

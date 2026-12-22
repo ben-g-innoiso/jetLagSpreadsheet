@@ -6,13 +6,15 @@ import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import vm from 'node:vm';
 
-test('Pages artifact contains the two leagues with no runtime requests or account metadata',t=>{
+test('Pages keeps league data offline and uses only the tip service at runtime',t=>{
   const temp=mkdtempSync(join(tmpdir(),'jet-lag-build-'));
   t.after(()=>rmSync(temp,{recursive:true,force:true}));
   const dest=join(temp,'index.html');
   execFileSync(process.execPath,['scripts/build.mjs',dest]);
   const html=readFileSync(dest,'utf8');
-  assert.doesNotMatch(html,/<script src=|<link rel="stylesheet"|fetch\(|https?:\/\/api\.sleeper/);
+  assert.doesNotMatch(html,/<script src=|<link rel="stylesheet"|https?:\/\/api\.sleeper|LEAGUE_CODE_SHA256/);
+  assert.match(html,/const tipEndpoint='https:\/\/jetlag-insider\.bengriffith\.chatgpt\.site\/tips'/);
+  assert.deepEqual(html.match(/\bfetch\(\w+/g),['fetch(tipEndpoint']);
   const image='https://bgriff26.github.io/jetLagSpreadsheet/jet-lag.jpg';
   assert.ok(html.includes(`property="og:image" content="${image}"`));
   assert.ok(html.includes(`name="twitter:image" content="${image}"`));

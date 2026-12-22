@@ -48,11 +48,19 @@ Tuesday’s scheduled refresh uses one player directory and caches each league r
 
 ## Jet Lag Insider
 
-Open **Trades → Insider** or `#insider/both`. The trade wire uses this season’s completed deals from the saved Sleeper snapshot. The lead is the most recently updated approved tip, or a hypothetical trade idea when no tips are available. Filter by league and owner. A story link uses `#insider/dynasty/tracker/all/story-key`. The current model’s scenarios have individual links, too. A scenario can drop out after a roster or price refresh.
+Open **Trades → Insider** or `#insider/both`. The trade wire uses this season’s completed deals from the saved Sleeper snapshot. The lead is the latest league tip or editorial update, or a hypothetical trade idea when no tips are available. Filter by league and owner. A story link uses `#insider/dynasty/tracker/all/story-key`. The current model’s scenarios have individual links, too. A scenario can drop out after a roster or price refresh.
 
-### Reviewing a story
+### Posting a tip
 
-**Submit a tip** creates a local message for the sender to copy or share privately with Ben. The site has no inbox, login, or access to private Sleeper offers. The sender chooses the recipient. Leaving the byline blank hides their name from readers. The messaging app can still identify them to Ben.
+**Submit a tip** uses the shared league code and explicit public consent. A rumor appears immediately as **Rumored**. Rejected offers require an extra confirmation that both managers agreed to publish the terms. The sender goes straight to the story after a successful post. An empty byline displays as Anonymous. A code proves access to the league code only, so aliases and reports are unverified. There is no access to private Sleeper offers.
+
+Home and the Insider feed, tracker and rejected offers use one public endpoint, `https://jetlag-insider.bengriffith.chatgpt.site/tips`. These views refresh when opened and every minute while visible. The latest 500 submissions live separately from GitHub Pages in the Jet Lag Insider service’s D1 database. If the service is down the league archive still works. The form keeps its text for a retry. Identical submissions return the existing story. No submissions are written to the league repository automatically.
+
+The service checks the code, managers, field lengths, consent and common contact details. It limits new stories to 12 a minute across both leagues. Keep the code out of public copy, source, URLs and the browser’s saved preferences. Share it privately with members. To rotate, set the service’s `LEAGUE_CODE_SHA256` secret to the lowercase SHA-256 hex digest of the new 12-character uppercase alphanumeric code without separators and redeploy the service. To withdraw a live submission add its story key to the comma-separated `HIDDEN_TIPS` service variable and redeploy. Also remove any editorial copy. If league membership changes, update the service’s active manager lists.
+
+### Updating a story or adding an editorial report
+
+Initial tips require no editor review. To update a published report, reuse its story key and original date in the saved list below. The saved entry takes precedence on the league site. Only editorial reports can change status or count toward a source’s record.
 
 1. Keep drafts and private messages out of Git. Verify consent for the public wording and alias, including permission from both managers for a rejected offer. Remove contact details, screenshots, account IDs and identifying material. Check the relevant assets and dates.
 2. Add only reviewed public copy to `insider` in `data/community.json`. Each entry needs `approved: true`, a unique lowercase `key` (letters, digits and hyphens), `league`, manager keys `a` and `b`, first publication `date` (UTC YYYY-MM-DD), `headline` (up to 100 characters) and `body` (up to 500). Optional `byline` is a public alias of up to 24 characters. Omit it for Anonymous. Reserve `all` and the four status words for filters.
@@ -146,7 +154,7 @@ On **To date**, open [Bryce Young’s pick](https://bgriff26.github.io/jetLagSpr
 
 [Data from Stats Guy Fantasy](https://statsguyfantasy.com) via the [rankings API](https://statsguyfantasy.com/developers/docs). Use Superflex Dynasty, four-point passing TDs and no TE premium. The market reflects trades across leagues and does not filter for our exact half-PPR settings. Compare ranks across dates. The value scale can change. “No quote” means the player was missing from that snapshot.
 
-Tuesday’s league refresh also checks prices. Run `node scripts/market.mjs` to update `data/market.json` separately. The importer joins by player ID and saves drafted and traded Dynasty players as `[position, position rank, overall rank, trade value]`. It reuses the day before each draft and September 1 of the latest season when available. Add the day before each new Denver-local draft date to `cutoff` in the script. A failed lookup keeps the previous file. The standalone page makes no API requests.
+Tuesday’s league refresh also checks prices. Run `node scripts/market.mjs` to update `data/market.json` separately. The importer joins by player ID and saves drafted and traded Dynasty players as `[position, position rank, overall rank, trade value]`. It reuses the day before each draft and September 1 of the latest season when available. Add the day before each new Denver-local draft date to `cutoff` in the script. A failed lookup keeps the previous file. No market or Sleeper requests run in the browser.
 
 ### Trade records
 

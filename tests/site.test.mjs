@@ -435,7 +435,11 @@ test('Insider routes keep trade links, owner scope and rumor labels separate',()
     assert.match(render('insider/'+l+'/ideas'),/Hypothetical swaps/);
     assert.match(render('insider/'+l+'/tracker'),/Rumor tracker/);
     assert.match(render('insider/'+l+'/rejected'),/Rejected Trade Hall of Shame/);
-    assert.match(render('insider/'+l+'/submit'),/Nothing posts automatically/);
+    const submit=render('insider/'+l+'/submit');
+    assert.match(submit,/Post rumor/);
+    assert.match(submit,/type="password"[^>]*required id="in-code"/);
+    assert.match(submit,/goes public/);
+    assert.doesNotMatch(submit,/Copy draft|Share privately|to Ben|in-draft/);
   }
   assert.doesNotMatch(render('insider/redraft/ideas/all'),/market value|Data from Stats Guy Fantasy/);
   assert.doesNotMatch(render('insider/dynasty/ideas/unknown/<unknown>'),/<unknown>/);
@@ -528,9 +532,8 @@ test('Insider renders reviewed tips safely and scores only resolved, attributed 
     assert.doesNotMatch(render('insider/redraft/tracker/all'),/Test report/);
     assert.match(render('insider/redraft/rejected/tom/test-offer'),/Example A/);
     assert.doesNotMatch(render('insider/dynasty/rejected/jeremy'),/Example A/);
-    assert.match(ctx.insiderDraft(rejected),/Tom would get Example A\nJeremy would get Example B/);
-    assert.match(ctx.insiderDraft(rejected),/Public byline · Anonymous/);
-    assert.doesNotMatch(ctx.insiderDraft(insider[2]),/approved|1428862674728390656|done/);
+    assert.match(render('insider/redraft/submit/tom/rejected'),/Both managers agreed/);
+    assert.match(render('insider/redraft/submit/tom/rejected'),/Post rejected offer/);
   }finally{ctx.initialize(data);}
 });
 
@@ -609,4 +612,52 @@ test('two pick views and both trade trees use the same underlying assets',()=>{
   const grades=render('verdicts/both');
   assert.equal(grades.match(/class="box vr-deal"/g).length,12);
   assert.ok(!render('verdicts/both/all/all/big/points/12').includes(grades.match(/href="#verdicts\/both\/all\/all\/\d{12,}/)[0]));
+});
+
+test('a live rumor is unverified, escaped, scoped to the correct managers and superseded by editorial copy',()=>{
+  const story={kind:'tip',key:'wire-11111111-1111-4111-8111-111111111111',status:'rumored',league:'dynasty',
+    a:'jeremy',b:'bennyg',headline:'<b>A WR?</b>',body:'Testing the wire',date:'2026-12-22',posted:'2026-12-22T12:00:00.000Z'};
+  const r=ctx.wireReport({...story,approved:true,code:'INTERNAL',tradeId:'not-public'});
+  assert.ok(r);assert.equal(r.status,'rumored');
+  assert.doesNotMatch(JSON.stringify(r),/approved|INTERNAL|not-public/);
+  for(const bad of [{b:'jeremy'},{b:'tom'},{status:'done'},{status:'confirmed'},{key:'<bad>'},{date:'2026-12-23'},{kind:'rejected'},{posted:'bad'}])
+    assert.equal(ctx.wireReport({...story,...bad}),null);
+  ctx.reportForTest=r;
+  vm.runInContext('wireReports=[reportForTest]',ctx);
+  try{
+    const html=render('insider/both/tracker/jeremy/rumored');
+    assert.match(html,/&lt;b&gt;A WR/);assert.match(html,/Submitted by Anonymous/);assert.match(html,/Unverified tip/);
+    assert.doesNotMatch(html,/<b>A WR|Insider track records/);
+    assert.match(render('home/dynasty'),/A WR\?/);
+    assert.match(render('insider/dynasty/tracker/all/'+r.key),/Testing the wire/);
+    assert.doesNotMatch(render('insider/redraft/tracker'),/Testing the wire/);
+    assert.doesNotMatch(render('insider/both/tracker/noah'),/Testing the wire/);
+    const edited={...r,approved:true,status:'dead'};
+    const merged=ctx.wireMerge([edited],[r,r]);
+    assert.equal(merged.length,1);assert.equal(merged[0].status,'dead');
+  }finally{vm.runInContext('wireReports=[]',ctx);delete ctx.reportForTest;}
+});
+
+test('the posting client uses the tip endpoint and requires an actual matching receipt',async()=>{
+  const fake={kind:'tip',league:'redraft',a:'tom',b:'jeremy',headline:'Test',body:'Another test',permission:true,code:'private'};
+  const tip={...fake,status:'rumored',key:'wire-11111111-1111-4111-8111-111111111111',date:'2026-12-22',posted:'2026-12-22T05:00:00.000Z'};
+  const calls=[];
+  ctx.AbortSignal=AbortSignal;
+  ctx.fetch=async(url,request)=>{
+    calls.push([url,request]);
+    return {ok:true,json:async()=>({tip,duplicate:true})};
+  };
+  try{
+    const result=await ctx.postInsiderTip(fake);
+    assert(result.duplicate);
+    assert.equal(result.tip.code,undefined);
+    const [[url,request]]=calls;
+    assert.equal(url,'https://jetlag-insider.bengriffith.chatgpt.site/tips');
+    assert.equal(request.method,'POST');assert.equal(request.credentials,'omit');
+    assert.equal(request.redirect,'error');assert.deepEqual(JSON.parse(request.body),fake);
+    ctx.fetch=async()=>({ok:true,json:async()=>({tip:{...tip,status:'done'}})});
+    await assert.rejects(()=>ctx.postInsiderTip(fake),/Unexpected response/);
+    ctx.fetch=async()=>({ok:false,status:401,json:async()=>({error:'Wrong code'})});
+    await assert.rejects(()=>ctx.postInsiderTip(fake),e=>e.reason==='Wrong code');
+  }finally{delete ctx.AbortSignal;delete ctx.fetch;vm.runInContext('wireReports=[]',ctx);}
 });

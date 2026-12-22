@@ -75,12 +75,13 @@ const insiderDealLink=t=>`#verdicts/${t.league}/all/all/${t.id}`;
 const insiderInvolves=(id,...ids)=>id==='all'||ids.includes(id);
 const insiderDate=r=>r.updated||r.date;
 function insiderReports(f,id,kind){
-  return (community.insider||[]).filter(r=>r.approved===true&&r.kind===kind&&
-    inFormat(r,f)&&insiderInvolves(id,r.a,r.b)).sort((a,b)=>insiderDate(b).localeCompare(insiderDate(a)));
+  return wireMerge(community.insider||[],wireReports).filter(r=>r.kind===kind&&
+    inFormat(r,f)&&insiderInvolves(id,r.a,r.b)).sort((a,b)=>
+      insiderDate(b).localeCompare(insiderDate(a))||(b.posted||'').localeCompare(a.posted||''));
 }
 function insiderStrip(f){
   const tip=insiderReports(f,'all','tip')[0];
-  return `<a class="in-strip" href="#insider/${f}"><b>Jet Lag Insider</b><span>${tip?insiderStatus[tip.status]+' · '+esc(tip.headline):'Trade ideas, league rumors and rejected offers'}</span><strong>Read →</strong></a>`;
+  return `<a id="in-strip" class="in-strip" href="#insider/${f}"><b>Jet Lag Insider</b><span>${tip?insiderStatus[tip.status]+' · '+esc(tip.headline):'Trade ideas, league rumors and rejected offers'}</span><strong>Read →</strong></a>`;
 }
 function insiderArt(a,b){
   const helmet=(id,flip)=>`<div style="--field:${museumPalette(id).field};--trim:${museumPalette(id).trim}">
@@ -184,7 +185,7 @@ function insiderSources(tips){
 }
 function insiderEmpty(f,id,rejected=false){
   return `<div class="box in-copy in-empty"><h3>${rejected?'No rejected offers published here yet.':'No tips published here yet.'}</h3>
-    <p>${rejected?'Have an offer both sides are happy to laugh about? Send the packages and the story behind the rejection.':'Heard about a possible deal? Send Ben a tip for review. You can leave your public byline blank.'}</p>
+    <p>${rejected?'Have an offer both sides are happy to laugh about? Share the packages and the story behind the rejection.':'Heard about a possible deal? Use the league code to post it here. Leave your byline blank to stay anonymous.'}</p>
     <a class="in-more" href="#insider/${f}/submit/${id}/${rejected?'rejected':'tip'}">${rejected?'Share a rejected offer':'Send a tip'} →</a></div>`;
 }
 function insiderBrowse(f,tab,id,key){
@@ -232,7 +233,8 @@ function insiderForm(f,id,kind){
   const options=insiderManagers(league);
   return `<div class="in-columns in-intake"><form id="in-form" class="box in-copy" autocomplete="off">
     <h2>Send a tip</h2>
-    <p class="fine">Make a draft here, then send it privately to Ben. Nothing posts automatically.</p>
+    <p class="fine">Your story goes public as soon as you post. Trade rumors start as unverified.</p>
+    <fieldset id="in-fields">
     <div class="in-fields">${choose('Story type','in-kind',[['tip','Trade rumor'],['rejected','Rejected offer']],kind)}
     ${choose('League','in-league',formats.map(l=>[l,labels[l]]),league)}
     ${choose('First manager','in-a',options,id)}${choose('Second manager','in-b',options,'')}</div>
@@ -243,18 +245,19 @@ function insiderForm(f,id,kind){
     <label>Headline<input id="in-headline" required maxlength="100" placeholder="Who’s on the move?"></label>
     <label>What happened?<textarea id="in-body" required maxlength="500" rows="4" placeholder="Stick to what you know firsthand."></textarea></label>
     <label>Public alias (optional)<input id="in-byline" maxlength="24" placeholder="Anonymous"></label>
-    <label class="in-consent"><input type="checkbox" id="in-permission" required><span>I have permission to share these details publicly, including both managers’ permission for a rejected offer.</span></label>
-    <button class="in-btn" type="submit">Preview draft →</button>
-    <div id="in-result" hidden>
-      <label>Private draft for Ben<textarea id="in-draft" rows="7" readonly></textarea></label>
-      <button type="button" class="in-btn" id="in-copy">Copy draft</button>
-      <button type="button" class="in-btn" id="in-share" hidden>Share privately</button>
-      <p role="status" id="in-status" class="fine"></p></div>
+    <label>League code<input type="password" autocomplete="off" required id="in-code" maxlength="32" autocapitalize="characters" spellcheck="false" aria-describedby="in-code-help"></label>
+    <small id="in-code-help">Use the code shared with league members. It stays off the public report.</small>
+    <label class="in-consent"><input type="checkbox" id="in-permission" required><span>I have permission to post these details publicly.</span></label>
+    <label class="in-consent" id="in-both" hidden><input type="checkbox" id="in-bothConsent"><span>Both managers agreed to publish the terms of this rejected offer.</span></label>
+    <button id="in-post" class="in-btn" type="submit">${kind==='rejected'?'Post rejected offer':'Post rumor'}</button>
+    </fieldset>
+    <p role="status" id="in-status" class="fine" aria-live="polite"></p>
     </form>
-    <aside class="box in-copy in-guide"><h3>Before you send</h3>
-      <p>This site is public. Leave out screenshots, private messages, contact info and account IDs.</p>
-      <p>Use a public alias if you want credit on the tracker. A blank byline appears as Anonymous. Your messaging app may still identify you to Ben.</p>
-      <p>Copy the draft into a private message or choose Ben in the share sheet. Ben reviews each story before it can appear here.</p></aside></div>`;
+    <aside class="box in-copy in-guide"><h3>What gets posted?</h3>
+      <p>Anyone can read the headline, story, league and managers. Leave your alias blank to appear as <b>Anonymous</b>.</p>
+      <p>Keep it to trade talk. Leave out screenshots, private messages, links, contact details and account IDs.</p>
+      <p>Tips go straight to the Rumor tracker. Rejected offers go to the Hall of Shame. Only a completed Sleeper trade can count as a done deal.</p>
+      <a class="in-more" href="#insider/${f}/tracker/${id}">View rumor tracker</a></aside></div>`;
 }
 function insiderManagers(l){
   return [['','Choose…'],...active.filter(t=>t[l+'Active']).map(t=>[t.id,t.owner])];
@@ -266,23 +269,14 @@ function insiderView(f,section,id,key){
   const filter=tab==='tracker'&&Object.hasOwn(insiderStatus,key)?'/'+key:'';
   const opts=f==='both'?ownerChoices(true):[['all','All owners'],...insiderManagers(f).slice(1)];
   const submitKind=tab==='rejected'||(submitting&&key==='rejected')?'rejected':'tip';
+  const notice=wireNotice&&wireNotice.key===key?wireNotice.message:'';
+  wireNotice=null;
   return `<div class="insider">
     <div class="in-head"><div><h1>Jet Lag <em>Insider</em></h1><small>Trade desk · Rosters through ${day(current.asOf)}</small></div>
     ${submitting?'':`<a class="in-btn" href="#insider/${f}/submit/${id}/${submitKind}">Submit a tip</a>`}</div>
     <div class="in-nav">${Object.entries(insiderSections).map(([k,v])=>`<a href="#insider/${f}/${k}/${id}"${tab===k?' aria-current="page"':''}>${v}</a>`).join('')}</div>
     ${submitting?insiderForm(f,id,submitKind):`<div class="in-filters">${formatTabs('insider',f,'/'+tab+'/'+id+filter)}
-      ${choose('Owner','in-owner',opts,id)}</div>${insiderBrowse(f,tab,id,key)}`}</div>`;
-}
-function insiderDraft(d){
-  const rejected=d.kind==='rejected';
-  const a=owners[d.a].owner,b=owners[d.b].owner;
-  return [
-    'Jet Lag Insider · Private draft for Ben',
-    labels[d.league]+' · '+(rejected?'Rejected offer':'Trade rumor')+' · '+a+' & '+b,
-    '',d.headline,d.body,
-    ...(rejected?['',a+' would get '+d.toA,b+' would get '+d.toB]:[]),
-    '','Public byline · '+(d.byline||'Anonymous')
-  ].join('\n');
+      ${choose('Owner','in-owner',opts,id)}</div>${notice?`<p class="strip" role="status">${notice}</p>`:''}<p id="in-sync" class="fine" role="status" hidden></p><div id="in-reports">${insiderBrowse(f,tab,id,key)}</div>`}</div>`;
 }
 function bindInsider(){
   const select=$('in-owner'),form=$('in-form');
@@ -293,14 +287,14 @@ function bindInsider(){
   };
   if(!form)return;
   const field=k=>$('in-'+k),value=k=>field(k).value.trim();
-  const hideDraft=()=>{
-    field('result').hidden=true;
-    field('draft').value='';
-    field('status').textContent='';
-  };
+  const status=field('status');
   const update=()=>{
-    hideDraft();
+    status.textContent='';
     const rejected=value('kind')==='rejected';
+    field('post').textContent=rejected?'Post rejected offer':'Post rumor';
+    field('both').hidden=!rejected;
+    field('bothConsent').required=rejected;
+    if(!rejected)field('bothConsent').checked=false;
     field('terms').hidden=!rejected;
     for(const [key,label,side] of [['a','first','toA'],['b','second','toB']]){
       field(key).required=true;
@@ -321,31 +315,36 @@ function bindInsider(){
     }
     update();
   };
-  form.oninput=update;
+  form.oninput=e=>{
+    if(!['permission','bothConsent','code'].includes(e.target.id.slice(3))){
+      field('permission').checked=false;
+      field('bothConsent').checked=false;
+    }
+    update();
+  };
   update();
-  form.onsubmit=e=>{
+  form.onsubmit=async e=>{
     e.preventDefault();
+    const fields=field('fields');
+    if(fields.disabled)return;
     update();
     if(!form.reportValidity())return;
-    const draft=Object.fromEntries(['kind','league','a','b','headline','body','byline','toA','toB']
+    const draft=Object.fromEntries(['kind','league','a','b','headline','body','byline','toA','toB','code']
       .filter(k=>value(k)&&(value('kind')==='rejected'||!['toA','toB'].includes(k))).map(k=>[k,value(k)]));
-    field('draft').value=insiderDraft(draft);
-    field('result').hidden=false;
-    field('share').hidden=!navigator.share;
-    field('draft').focus();
-    field('result').scrollIntoView({block:'nearest'});
-  };
-  field('copy').onclick=async()=>{
+    draft.permission=field('permission').checked;
+    if(draft.kind==='rejected')draft.bothConsent=field('bothConsent').checked;
+    fields.disabled=true;
+    status.textContent='Posting to Jet Lag Insider…';
     try{
-      await navigator.clipboard.writeText(value('draft'));
-      field('status').textContent='Copied. Paste into a private message to Ben.';
-    }catch{
-      field('draft').select();
-      field('status').textContent='Copy the selected text and send it privately to Ben.';
+      const {tip,duplicate}=await postInsiderTip(draft);
+      if(!form.isConnected)return;
+      field('code').value='';
+      wireNotice={key:tip.key,message:duplicate?'Already posted. Here’s the original report.':'Posted to Jet Lag Insider.'};
+      location.hash=`insider/${tip.league}/${tip.kind==='tip'?'tracker':'rejected'}/all/${tip.key}`;
+    }catch(err){
+      fields.disabled=false;
+      status.textContent=err.reason||'Couldn’t confirm your post. Your text is still here. Try again and we’ll check for duplicates.';
+      if(form.isConnected&&err.reason?.includes('Check your league code'))field('code').select();
     }
-  };
-  field('share').onclick=async()=>{
-    try{await navigator.share({text:value('draft')});}
-    catch(e){if(e.name!=='AbortError')field('status').textContent='Use Copy draft to share instead.';}
   };
 }
