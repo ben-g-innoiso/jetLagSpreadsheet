@@ -87,7 +87,7 @@ function mockSwap(order,first,second,cursor){
 function mockHabits(s){
   const rows=snapshots.filter(v=>v.league===s.league&&v.year<=s.year&&
     (s.league==='redraft'||v.draft.length<=s.rounds*offseasonOwners(s).length)).flatMap(v=>v.draft);
-  return Object.fromEntries(offseasonOwners(s).map(k=>{
+  const habits=Object.fromEntries(offseasonOwners(s).map(k=>{
     const picks=rows.filter(d=>d[2]===k);
     const rounds={};
     for(const [,r,,,pos] of picks){
@@ -96,21 +96,87 @@ function mockHabits(s){
     }
     return [k,{rounds,n:picks.length}];
   }));
+  if(s.league==='dynasty'&&s.year===year&&boxSeason(s.league,s.year))mockRosters(s,habits);
+  return habits;
 }
-function mockChoice(pool,seat,habits,random=Math.random){
-  const count=habits[seat.id]?.rounds[seat.round]||{};
-  // A small sample can nudge a selection but never force a position.
+
+// Use the same regular-season starts and outlook as Team needs and Team grades.
+// In Superflex compare QB2s, so one expensive QB cannot mask a lack of depth.
+function mockRosters(s,habits){
+  const rows=officePositionRows(s,officeScore(s)),slots=boxSeason(s.league,s.year).slots;
+  const outlook=new Map(dynastyGrades(s).map(t=>[t.id,t.outlook]));
+  for(const team of rows){
+    const h=habits[team.id];
+    h.outlook=outlook.get(team.id);
+    h.needs={};
+    for(const p of team.points){
+      const required=slots.filter(v=>v===p.pos||(v==='SUPER_FLEX'&&p.pos==='QB')).length;
+      const prices=s.rosters[team.id].filter(pid=>boxes.players[pid]?.[1]===p.pos)
+        .map(pid=>market?.latest?.players?.[pid]?.[3]).filter(Number.isFinite).sort((a,b)=>b-a);
+      h.needs[p.pos]={...p,required,starter:prices[required-1]??null};
+    }
+  }
+  for(const pos of officePositions){
+    const peers=rows.map(t=>habits[t.id].needs[pos]);
+    // Unavailable observations carry neutral weight, never a zero price or score.
+    const gap=(p,measure)=>1-(gmRank(measure(p),peers.map(measure))??.5);
+    for(const p of peers){
+      p.need=.5*gap(p,v=>v.starts?v.avg:null)+.35*gap(p,v=>v.starter)+.15*gap(p,v=>v.n);
+    }
+  }
+}
+function mockNeed(p,taken){
+  return p.need*.35**(taken?.[p.pos]||0);
+}
+function mockWindow(outlook,pos){
+  if(outlook==='Contender'||outlook==='Win now')return pos==='RB'?1:.5;
+  if(outlook==='Building'||outlook==='Retool')return pos==='QB'||pos==='WR'?1:pos==='RB'?0:.5;
+  return .5;
+}
+// One set of weights drives the live auto-pick, displayed odds and every trial.
+function mockWeights(pool,seat,habits,drafted={}){
+  const team=habits[seat.id],count=team?.rounds[seat.round]||{};
   const spread=2+Math.min(seat.round,6);
-  const weights=pool.slice(0,spread*3).map((p,i)=>Math.exp(-i/spread)*(1+Math.min(3,count[p.pos]||0)*.45));
+  const candidates=pool.slice(0,spread*3);
+  if(!team?.needs)return candidates.map((p,i)=>Math.exp(-i/spread)*(1+Math.min(3,count[p.pos]||0)*.45));
+  const supply={};
+  for(const {pos} of pool.slice(0,12))supply[pos]=(supply[pos]||0)+1;
+  return candidates.map(({pos},i)=>{
+    const group=team.needs[pos];
+    const board=1-i/(spread*3);
+    const need=group?mockNeed(group,drafted[seat.id]):0;
+    const history=Math.min(3,count[pos]||0)/3;
+    const scarcity=group?.required?group.required/(group.required+(supply[pos]||0)):0;
+    const score=45*board+25*need+15*history+10*scarcity+5*mockWindow(team.outlook,pos);
+    // At equal positional scores this retains the original exponential rank curve.
+    return Math.exp((score-45)/15);
+  });
+}
+function mockChoice(pool,seat,habits,random=Math.random,drafted={}){
+  const weights=mockWeights(pool,seat,habits,drafted);
   let target=random()*sum(weights,n=>n);
   for(const [i,v] of weights.entries())if((target-=v)<=0)return i;
   return weights.length-1;
 }
-function mockOdds(pool,upcoming,habits,random=Math.random){
+// Replace the owner's counts on each pick. Trials can share untouched rows.
+function mockRecord(drafted,seat,player){
+  const prev=drafted[seat.id],pos=player.pos;
+  drafted[seat.id]={...prev,[pos]:(prev?.[pos]||0)+1};
+}
+function mockDrafted(order,log){
+  const drafted={};
+  log.forEach((player,i)=>mockRecord(drafted,order[i],player));
+  return drafted;
+}
+function mockOdds(pool,upcoming,habits,random=Math.random,drafted={}){
   const hits=new Map(pool.map(p=>[p,0]));
   for(let i=0;i<100;i++){
-    const remaining=pool.slice();
-    for(const seat of upcoming)remaining.splice(mockChoice(remaining,seat,habits,random),1);
+    const remaining=pool.slice(),trial={...drafted};
+    for(const seat of upcoming){
+      const pick=mockChoice(remaining,seat,habits,random,trial);
+      const [player]=remaining.splice(pick,1);
+      if(habits[seat.id]?.needs)mockRecord(trial,seat,player);
+    }
     for(const p of remaining)hits.set(p,hits.get(p)+1);
   }
   return hits;
@@ -140,13 +206,39 @@ function mockSetup(s){
   const board=dynasty?mockProspects[s.year+1]||'':snap.draft.map(d=>d[4]+' '+d[3]).join('\n');
   return {seats,board};
 }
+function mockReadout(pool,seat,habits,drafted){
+  const team=habits[seat.id],taken=drafted[seat.id]||{};
+  const history=team.rounds[seat.round]||{};
+  const positions=Object.values(team.needs).map(p=>({...p,score:mockNeed(p,taken)}))
+    .sort((a,b)=>b.score-a.score);
+  const weights=mockWeights(pool,seat,habits,drafted),total=sum(weights,n=>n);
+  const share=Object.fromEntries(officePositions.map(pos=>[pos,0]));
+  weights.forEach((w,i)=>{
+    const pos=pool[i].pos;
+    share[pos]=(share[pos]||0)+100*w/total;
+  });
+  const bars=Object.entries(share).sort((a,b)=>b[1]-a[1]).map(([pos,n])=>
+    `<div><b>${pos}</b> ${n>0&&n<1?'&lt;1':Math.round(n)}%<i aria-hidden="true" style="--share:${n}%"></i></div>`).join('');
+  return `<div class="mk-report">
+    <div><small class="kicker">${team.outlook==='Incomplete'?'Team needs':team.outlook+' · Top needs'}</small>
+      <strong>${positions.slice(0,2).map(p=>p.pos).join(' / ')}</strong></div>
+    <div><small class="kicker">Auto-pick odds · ${seat.slot}</small><div class="mk-shares">${bars}</div></div>
+  </div>
+  <details class="mk-depth"><summary>Why these odds for ${name(seat.id)}?</summary>
+    <small>Higher need means a bigger roster gap. Each pick reduces that position’s need by 65% for this team. Auto-pick odds also depend on who’s left on the board.</small>
+    ${table(['Pos','Need / 100','Drafted','Rostered','Pts/start','Market depth','R'+seat.round+' history'],positions.map(p=>
+      tr('<b>'+p.pos+'</b>',Math.round(100*p.score),taken[p.pos]||0,p.n,p.starts?fixed(p.avg)+' · #'+p.rank:'—',
+        p.starter==null?'—':p.pos+p.required+' · '+marketNumber(p.starter),history[p.pos]||0)))}
+    <small>Market depth uses the last required starter by value, including a second QB in Superflex. ${market?.latest?.asOf?esc(market.source)+' · '+esc(market.latest.asOf)+'. ':''}Round history counts past rookie picks.</small>
+  </details>`;
+}
 function mockView(s,id){
   const dynasty=s.league==='dynasty';
   const {seats,board}=mockSetup(s);
   if(!seats.length||new Set(seats).size!==seats.length||seats.length!==offseasonOwners(s).length||seats.some(k=>!Object.hasOwn(s.rosters,k)))return empty('Draft seats unavailable.');
   const controls=seats.map((k,i)=>[k,(i+1)+' · '+museumTeam(k)]);
   return offseasonLead('Unofficial simulation · '+labels[s.league],dynasty?(s.year+1)+' rookie mock':'Redraft practice',
-    (dynasty?'Provisional playoff order. For practice, higher Max PF advances in undecided games. Lower Max PF picks first among teams out in the same round. Ties and missing totals use alphabetical placeholders.':
+    (dynasty?'Each team weighs the board against its roster. Needs change as picks come in. The mock advances higher Max PF in open playoff games.':
       'Practice a snake draft with the '+s.year+' picks and player pool. Lineup requirements aren’t enforced.')+
     ' Pick a seat above or spectate. Leaving resets the draft.')+
     `<div id="mock" data-owner="${id}" data-league="${s.league}">
@@ -159,7 +251,12 @@ function mockView(s,id){
       <button type="button" data-move="apply">Use this board</button></details>
       <p id="mock-message" role="status"></p><div id="mock-stage"></div>
       <details class="box jl-note"><summary>How picks are simulated</summary>
-        <p>Opponents draw from the highest remaining players, with more variation in later rounds. Each previous pick at that position in the same round adds 45% to its relative weight, capped at three picks. Rookie drafts exclude the startup. With no history the model uses board order and randomness.</p>
+        ${dynasty?`<p><b>45% board rank · 25% roster need · 15% draft history · 10% scarcity · 5% team outlook</b></p>
+        <p>In Round 1, the mock draws from the top nine players left on your board. The pool grows by three each round. Higher scores improve a player’s odds. The board sets rookie value. Market prices apply to current rosters.</p>
+        <p>Need compares points per start (50%), starter market depth (35%) and roster size at that position (15%) across the league. Missing data gets neutral weight. Each rookie drafted at a position cuts that team’s remaining need there by 65%.</p>
+        <p>History counts up to three past picks at the position in this round, excluding the startup. Scarcity compares required starters with the next 12 prospects, counting Superflex as a second QB. Win-now teams lean toward RBs. Rebuilding teams lean toward QBs and WRs.</p>
+        <p>Playoff order is provisional. Lower Max PF picks first among teams out in the same round. Ties and missing totals use alphabetical placeholders for practice.</p>`:
+        '<p>Opponents draw from the highest remaining players, with more variation in later rounds. Each previous pick at that position in the same round adds 45% to its relative weight, capped at three picks. With no history the model uses board order and randomness.</p>'}
         <p>Availability is the share of 100 simulations where a player survives until your next turn. If you’re on the clock, it assumes you pass this pick. Estimates update with each selection.</p>
         ${dynasty&&s.year===2026?`<p>December 2026 practice board · Jet Lag order. Prospect references include
           <a href="https://www.dynastynerds.com/mock/2027-superflex-rookie-mock-draft-4-0/embed/">Dynasty Nerds</a>,
@@ -183,7 +280,9 @@ function bindMock(s){
   function render(){
     const cursor=log.length,seat=order[cursor],turn=seat?.id===id;
     const next=order.findIndex((v,i)=>v.id===id&&i>cursor);
-    const odds=next<0?null:mockOdds(pool,order.slice(cursor+Number(turn),next),habits);
+    const drafted=mockDrafted(order,log);
+    const odds=next<0?null:mockOdds(pool,order.slice(cursor+Number(turn),next),habits,Math.random,drafted);
+    const keepDepth=stage.querySelector('.mk-depth')?.open;
     const history=log.map((p,i)=>tr(order[i].slot,name(order[i].id),esc(p.player),p.pos,p.rank));
     const mine=log.flatMap((p,i)=>order[i].id===id?[order[i].slot+' · '+esc(p.player)]:[]);
     const give=options(true),get=options(false);
@@ -192,7 +291,8 @@ function bindMock(s){
     stage.innerHTML=`<section class="box jl-note">
       ${kicker(cursor+' of '+order.length+' picks · '+(id==='all'?'Spectating':name(id)))}
       <h2 tabindex="-1" id="mock-clock">${seat?seat.slot+' · '+name(seat.id)+(turn?' · Your pick':' on the clock'):'Draft complete'}</h2>
-      ${seat?`<p>${name(seat.id)} has made ${habits[seat.id]?.n||0} archived picks. ${Object.entries(habits[seat.id]?.rounds[seat.round]||{}).map(([pos,n])=>n+' '+pos).join(' · ')||'No picks'} in round ${seat.round}.</p>`:''}
+      ${seat&&habits[seat.id]?.needs?mockReadout(pool,seat,habits,drafted):
+        seat?`<p>${name(seat.id)} has made ${habits[seat.id]?.n||0} archived picks. ${Object.entries(habits[seat.id]?.rounds[seat.round]||{}).map(([pos,n])=>n+' '+pos).join(' · ')||'No picks'} in round ${seat.round}.</p>`:''}
       ${id==='all'?'':`<p><b>Your remaining picks</b> · ${give.map(([i])=>order[i].slot).join(', ')||'None'}</p>
         <p><b>Your class</b> · ${mine.join(' / ')||'No selections yet'}</p>`}
       <div class="mk-tools">
@@ -213,6 +313,7 @@ function bindMock(s){
           <span>${log[i]?esc(log[i].player):cursor===i?'On the clock':v.id!==v.origin?'via '+name(v.origin):'—'}</span></div>`).join('')}</div></div></div>`:''}
       ${history.length?section('Selections')+table(['Pick','Owner','Player','Pos','Board rank'],history.reverse()):''}`;
     if(!seat)return;
+    if(keepDepth)stage.querySelector('.mk-depth').open=true;
     const search=$('mock-search'),position=$('mock-pos'),players=$('mock-players');
     const filter=()=>{
       const term=search.value.trim().toLowerCase();
@@ -266,9 +367,13 @@ function bindMock(s){
     }else if(action==='undo'){
       pool.push(log.pop());pool.sort((a,b)=>a.rank-b.rank);
     }else{
+      const drafted=mockDrafted(order,log);
       do{
-        const index=action==='draft'?+button.dataset.index:mockChoice(pool,order[log.length],habits);
-        log.push(pool.splice(index,1)[0]);
+        const seat=order[log.length];
+        const index=action==='draft'?+button.dataset.index:mockChoice(pool,seat,habits,Math.random,drafted);
+        const [player]=pool.splice(index,1);
+        mockRecord(drafted,seat,player);
+        log.push(player);
       }while(log.length<order.length&&(action==='end'||(action==='skip'&&order[log.length].id!==id)));
     }
     render();

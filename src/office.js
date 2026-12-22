@@ -141,23 +141,27 @@ function officePickBoard(s,id){
       officeGrid(['Owner',...years.map(y=>y+' firsts'),'All picks'],counts.filter(t=>id==='all'||id===t.id).map(t=>tr(
         officeLink(s,'picks',t.id,name(t.id)),...years.map(y=>picks.filter(p=>p.y===y&&p.r===1&&p.id===t.id).length),picks.filter(p=>p.id===t.id).length)));
 }
-function officeNeeds(s,id,book){
+const officePositions=['QB','RB','WR','TE'];
+function officePositionRows(s,book){
   const stats=current.seasons.find(a=>a.league===s.league).standings;
-  const positions=['QB','RB','WR','TE'];
   const rows=stats.map(t=>{
-    const roster=s.rosters[t.id].map(p=>boxes.players[p]).filter(p=>positions.includes(p?.[1]));
+    const roster=s.rosters[t.id].map(p=>boxes.players[p]).filter(p=>officePositions.includes(p?.[1]));
     const age=roster.map(p=>p[2]).filter(Number.isFinite);
-    const points=positions.map(pos=>{
+    const points=officePositions.map(pos=>{
       const group=book.starts.filter(r=>r.year===s.year&&r.owner===t.id&&boxes.players[r.pid]?.[1]===pos);
-      return {pos,n:roster.filter(p=>p[1]===pos).length,avg:sum(group,r=>r.points)/(group.length||1)};
+      return {pos,n:roster.filter(p=>p[1]===pos).length,starts:group.length,avg:sum(group,r=>r.points)/(group.length||1)};
     });
     return {id:t.id,record:wl(t),rank:t.rank,points,age:age.length?(sum(age,a=>a)/age.length).toFixed(1):'—',coverage:age.length+'/'+roster.length};
   });
   for(const t of rows)for(const [i,p] of t.points.entries())p.rank=1+rows.filter(r=>r.points[i].avg>p.avg).length;
+  return rows;
+}
+function officeNeeds(s,id,book){
+  const rows=officePositionRows(s,book);
   return officeLead('Roster outlook · '+s.year,'Where could each team improve?',
     'Rank reflects the regular-season standings. The final playoff berth goes to the highest scorer outside the top five. The need shown is the lowest league rank in points per start at QB, RB, WR or TE, with ties going to the smaller position group.')+
     section('Depth chart')+'<p class="fine">Each position shows points per start and current headcount, including reserve and taxi players. Mean ages use available ages at these four positions only.</p>'+
-    officeGrid(['Owner','Reg. rank','Avg age','Need',...positions],rows.filter(t=>id==='all'||t.id===id).map(t=>{
+    officeGrid(['Owner','Reg. rank','Avg age','Need',...officePositions],rows.filter(t=>id==='all'||t.id===id).map(t=>{
       const need=[...t.points].sort((a,b)=>b.rank-a.rank||a.n-b.n)[0];
       return tr(owner(t.id,s.league)+'<small>'+t.record+'</small>','#'+t.rank,t.age+'<small>'+t.coverage+' known</small>','<b>'+need.pos+' · #'+need.rank+'</b>',...t.points.map(p=>fixed(p.avg)+'<small>'+p.n+' rostered</small>'));
     }));

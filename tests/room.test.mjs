@@ -310,3 +310,102 @@ test('opponents factor their past picks into the same round and the same league 
   assert.equal(ctx.mockChoice(pool,seat,{bennyg:{rounds:{1:{QB:3}}}},()=>.5),1);
   assert.equal(ctx.mockChoice(pool,seat,{bennyg:{rounds:{2:{QB:3}}}},()=>.5),0);
 });
+
+test('the Dynasty mock shares real scoring, market depth and team outlook with the league pages',()=>{
+  const s=ctx.officeData('dynasty',2026),habits=ctx.mockHabits(s);
+  const {needs,outlook}=habits.fuzzy;
+  assert.equal(outlook,ctx.dynastyGrades(s).find(t=>t.id==='fuzzy').outlook);
+  assert.equal(needs.QB.required,2);
+  assert.equal(needs.TE.required,1);
+  const prices=s.rosters.fuzzy.filter(pid=>data.boxes.players[pid]?.[1]==='QB')
+    .map(pid=>data.market.latest.players[pid]?.[3]).filter(Number.isFinite).sort((a,b)=>b-a);
+  assert.equal(needs.QB.starter,prices[1]??null);
+  assert.equal(needs.RB.rank,12);
+  assert.equal(needs.WR.rank,12);
+  assert.equal(needs.RB.avg.toFixed(2),'6.34');
+  assert.ok(needs.RB.need>needs.QB.need);
+  for(const h of Object.values(habits))for(const group of Object.values(h.needs)){
+    assert.ok(group.need>=0&&group.need<=1);
+  }
+  const pool=ctx.mockPool(ctx.mockSetup(s).board);
+  const html=ctx.mockReadout(pool,{id:'fuzzy',slot:'1.01',round:1},habits,{});
+  assert.match(html,/Auto-pick odds · 1.01/);
+  assert.match(html,/Why these odds for Fuzzy/);
+  assert.doesNotMatch(html,/NaN|Infinity|undefined/);
+});
+
+test('the five Dynasty factors affect selection weights and history stops at three',()=>{
+  const seat={id:'a',round:1},pool=ctx.mockPool('QB First\nRB Second\nWR Third');
+  const profile={rounds:{1:{}},outlook:'Incomplete',needs:{}};
+  for(const p of pool)profile.needs[p.pos]={pos:p.pos,need:.5,required:1};
+  const weights=()=>ctx.mockWeights(pool,seat,{a:profile});
+  const base=weights();
+  assert.ok(Math.abs(base[1]/base[0]-Math.exp(-1/3))<1e-10);
+  profile.needs.RB.need=1;
+  assert.ok(weights()[1]>weights()[0]);
+  profile.needs.QB.required=2;
+  assert.ok(weights()[0]>base[0]);
+  profile.rounds[1].WR=3;
+  const boosted=weights()[2];
+  assert.ok(boosted>base[2]);
+  profile.rounds[1].WR=8;
+  assert.equal(weights()[2],boosted);
+  profile.outlook='Building';
+  const rebuild=weights();
+  profile.outlook='Contender';
+  assert.ok(weights()[1]>rebuild[1]&&weights()[0]<rebuild[0]);
+  pool.push({pos:'QB'});
+  assert.ok(weights()[0]<base[0]*Math.exp(10*(2/3-1/2)/15));
+});
+
+test('drafted needs follow pick holders through trades and undo, without changing other teams',()=>{
+  const s=ctx.officeData('dynasty',2026),habits=ctx.mockHabits(s);
+  const pool=ctx.mockPool('QB One\nRB Two\nWR Three');
+  const order=ctx.mockOrder(s,ctx.mockSetup(s).seats);
+  assert.ok(ctx.mockSwap(order,0,1,0));
+  const seat=order[0],other=order[1];
+  assert.equal(seat.id,'bennyg');
+  const drafted=ctx.mockDrafted(order,[pool[0]]);
+  const before=ctx.mockWeights(pool,seat,habits);
+  const after=ctx.mockWeights(pool,seat,habits,drafted);
+  assert.ok(after[0]<before[0]);
+  assert.equal(after[1],before[1]);
+  assert.deepEqual(ctx.mockWeights(pool,other,habits,drafted),ctx.mockWeights(pool,other,habits));
+  assert.deepEqual(ctx.mockWeights(pool,seat,habits,ctx.mockDrafted(order,[])),before);
+  assert.equal(ctx.mockNeed(habits.bennyg.needs.QB,drafted.bennyg),habits.bennyg.needs.QB.need*.35);
+});
+
+test('each availability trial carries forward existing and simulated picks independently',()=>{
+  const pool=ctx.mockPool('QB First\nQB Second\nRB Third\nWR Fourth\nTE Fifth');
+  const seat={id:'a',round:1},habits={a:{rounds:{},needs:{}}};
+  for(const {pos} of pool)habits.a.needs[pos]={pos,need:1,required:1};
+  const drafted={a:{TE:1}},remaining=pool.slice(1);
+  const chance=(counts)=>{
+    const w=ctx.mockWeights(remaining,seat,habits,counts);
+    return w[0]/w.reduce((a,b)=>a+b);
+  };
+  const first=chance(drafted),second=chance({a:{TE:1,QB:1}});
+  assert.ok(first>second);
+  let calls=0;
+  const hits=ctx.mockOdds(pool,[seat,seat],habits,()=>calls++%2?(first+second)/2:0,drafted);
+  assert.equal(calls,200);
+  assert.equal(hits.get(pool[0]),0);
+  assert.equal(hits.get(pool[1]),100);
+  assert.equal(hits.get(pool[2]),0);
+  assert.deepEqual(drafted,{a:{TE:1}});
+  assert.equal(pool.length,5);
+});
+
+test('missing market prices stay neutral and Redraft keeps its original selection curve',t=>{
+  ctx.initialize({...data,market:null});
+  t.after(()=>ctx.initialize(data));
+  const h=ctx.mockHabits(ctx.officeData('dynasty',2026));
+  assert.equal(h.fuzzy.needs.QB.starter,null);
+  assert.ok(Number.isFinite(h.fuzzy.needs.QB.need));
+  assert.equal(h.fuzzy.outlook,'Incomplete');
+  const red=ctx.mockHabits(ctx.officeData('redraft',2026));
+  assert.equal(red.bennyg.needs,undefined);
+  const seat={id:'bennyg',round:1},pool=ctx.mockPool('RB One\nQB Two');
+  const w=ctx.mockWeights(pool,seat,red,{bennyg:{RB:2}});
+  assert.equal(w[0],1+.45*Math.min(3,red.bennyg.rounds[1]?.RB||0));
+});
