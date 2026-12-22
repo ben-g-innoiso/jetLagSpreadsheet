@@ -114,7 +114,9 @@
 .mk-depth{font-size:14px}
 .mk-depth .table,.mk-depth small{margin-block:8px}
 .mk-depth :is(td,th){padding:8px 10px;font-size:13px}
-.mk-depth td:first-child{position:sticky;left:0;background:white}
+#mock .mk-depth th{white-space:nowrap}
+.mk-depth :is(td,th):first-child{position:sticky;left:0}
+.mk-depth td:first-child{background:white}
 @media(max-width:650px){
  .mk-report{grid-template-columns:1fr;gap:12px;padding:12px}
  .mk-report>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:6px}
