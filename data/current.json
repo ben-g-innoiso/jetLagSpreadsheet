@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-15",
+  "asOf": "2026-12-24",
   "seasons": [
     {
       "year": 2026,
@@ -8,123 +8,123 @@
       "standings": [
         {
           "id": "david",
-          "rank": 1,
           "w": 11,
           "l": 3,
           "t": 0,
           "pf": 1817.42,
           "pa": 1610.54,
-          "maxPF": 2261.56
+          "maxPF": 2261.56,
+          "rank": 1
         },
         {
           "id": "nihal",
-          "rank": 2,
           "w": 9,
           "l": 5,
           "t": 0,
           "pf": 1946.24,
           "pa": 1768.96,
-          "maxPF": 2165.14
+          "maxPF": 2165.14,
+          "rank": 2
         },
         {
           "id": "gil",
-          "rank": 3,
           "w": 9,
           "l": 5,
           "t": 0,
           "pf": 1783.86,
           "pa": 1663.28,
-          "maxPF": 2143.7
+          "maxPF": 2143.7,
+          "rank": 3
         },
         {
           "id": "jeremy",
-          "rank": 4,
           "w": 9,
           "l": 5,
           "t": 0,
           "pf": 1760.9,
           "pa": 1756.86,
-          "maxPF": 2042.54
+          "maxPF": 2042.54,
+          "rank": 4
         },
         {
           "id": "joemass",
-          "rank": 5,
           "w": 8,
           "l": 6,
           "t": 0,
           "pf": 1757.18,
           "pa": 1660.42,
-          "maxPF": 2014.1
+          "maxPF": 2014.1,
+          "rank": 5
         },
         {
           "id": "connor",
-          "rank": 6,
           "w": 8,
           "l": 6,
           "t": 0,
           "pf": 1687.74,
           "pa": 1552.18,
-          "maxPF": 1952.62
+          "maxPF": 1952.62,
+          "rank": 6
         },
         {
           "id": "doorhy",
-          "rank": 7,
           "w": 8,
           "l": 6,
           "t": 0,
           "pf": 1675.8,
           "pa": 1527.1,
-          "maxPF": 1876.62
+          "maxPF": 1876.62,
+          "rank": 7
         },
         {
           "id": "jaylos",
-          "rank": 8,
           "w": 8,
           "l": 6,
           "t": 0,
           "pf": 1657.82,
           "pa": 1557.88,
-          "maxPF": 1943.02
+          "maxPF": 1943.02,
+          "rank": 8
         },
         {
           "id": "chris",
-          "rank": 9,
           "w": 6,
           "l": 8,
           "t": 0,
           "pf": 1714.2,
           "pa": 1760.36,
-          "maxPF": 2036.4
+          "maxPF": 2036.4,
+          "rank": 9
         },
         {
           "id": "noah",
-          "rank": 10,
           "w": 5,
           "l": 9,
           "t": 0,
           "pf": 1696.46,
           "pa": 1808.22,
-          "maxPF": 2086.22
+          "maxPF": 2086.22,
+          "rank": 10
         },
         {
           "id": "bennyg",
-          "rank": 11,
           "w": 2,
           "l": 12,
           "t": 0,
           "pf": 1287.98,
           "pa": 1590.5,
-          "maxPF": 1587.18
+          "maxPF": 1587.18,
+          "rank": 11
         },
         {
           "id": "fuzzy",
-          "rank": 12,
           "w": 1,
           "l": 13,
           "t": 0,
           "pf": 1088.74,
           "pa": 1618.04,
-          "maxPF": 1394.2
+          "maxPF": 1394.2,
+          "rank": 12
         }
       ],
       "games": [
@@ -265,6 +265,176 @@
       ],
       "trades": [
         {
+          "id": "1428862674728390656",
+          "date": "2026-11-18",
+          "got": {
+            "jeremy": [
+              [2028, 3, "nihal"]
+            ],
+            "nihal": [
+              "Joe Milton"
+            ]
+          }
+        },
+        {
+          "id": "1421252013156495360",
+          "date": "2026-10-29",
+          "got": {
+            "jeremy": [
+              "Baker Mayfield"
+            ],
+            "doorhy": [
+              [2028, 2, "jeremy"],
+              [2027, 2, "jaylos"]
+            ]
+          }
+        },
+        {
+          "id": "1418708427009466368",
+          "date": "2026-10-21",
+          "got": {
+            "david": [
+              [2028, 2, "joemass"]
+            ],
+            "joemass": [
+              "Brian Thomas Jr."
+            ]
+          }
+        },
+        {
+          "id": "1418706817860501504",
+          "date": "2026-10-21",
+          "got": {
+            "noah": [
+              "Travis Kelce"
+            ],
+            "fuzzy": [
+              "AJ Barner",
+              [2027, 4, "noah"]
+            ]
+          }
+        },
+        {
+          "id": "1418377573078945792",
+          "date": "2026-10-20",
+          "got": {
+            "bennyg": [
+              [2027, 1, "jaylos"],
+              [2027, 3, "jaylos"]
+            ],
+            "jaylos": [
+              "DeVonta Smith"
+            ]
+          }
+        },
+        {
+          "id": "1418377492548321280",
+          "date": "2026-10-20",
+          "got": {
+            "jeremy": [
+              [2027, 2, "jaylos"]
+            ],
+            "jaylos": [
+              "DJ Moore"
+            ]
+          }
+        },
+        {
+          "id": "1417630657970012160",
+          "date": "2026-10-20",
+          "got": {
+            "bennyg": [
+              [2028, 4, "jaylos"]
+            ],
+            "jaylos": [
+              "Ka'imi Fairbairn"
+            ]
+          }
+        },
+        {
+          "id": "1417576109293256704",
+          "date": "2026-10-18",
+          "got": {
+            "noah": [
+              "Kyler Murray",
+              [2027, 2, "gil"]
+            ],
+            "jaylos": [
+              "Matthew Stafford",
+              "Romeo Doubs"
+            ]
+          }
+        },
+        {
+          "id": "1417252043252375552",
+          "date": "2026-10-17",
+          "got": {
+            "jeremy": [
+              "Jameis Winston"
+            ],
+            "bennyg": [
+              [2027, 3, "jeremy"]
+            ]
+          }
+        },
+        {
+          "id": "1412508460020494336",
+          "date": "2026-10-04",
+          "got": {
+            "doorhy": [
+              "Jacoby Brissett",
+              [2027, 4, "bennyg"]
+            ],
+            "jaylos": [
+              [2027, 3, "doorhy"],
+              [2028, 3, "doorhy"]
+            ]
+          }
+        },
+        {
+          "id": "1412301592274735104",
+          "date": "2026-10-04",
+          "got": {
+            "noah": [
+              "Jakobi Meyers",
+              "Tony Pollard"
+            ],
+            "jaylos": [
+              "Malik Willis",
+              [2027, 3, "noah"]
+            ]
+          }
+        },
+        {
+          "id": "1410334030678736896",
+          "date": "2026-09-28",
+          "got": {
+            "gil": [
+              "David Montgomery"
+            ],
+            "jaylos": [
+              [2027, 2, "gil"]
+            ]
+          }
+        },
+        {
+          "id": "1405959271379648512",
+          "date": "2026-09-16",
+          "got": {
+            "connor": [
+              "Joe Burrow",
+              "Tucker Kraft"
+            ],
+            "fuzzy": [
+              "Drew Allar",
+              "Makai Lemon",
+              [2027, 1, "connor"],
+              [2027, 4, "connor"],
+              [2028, 1, "connor"]
+            ]
+          }
+        },
+        {
           "id": "1403222707079811072",
           "date": "2026-09-09",
           "got": {
@@ -349,176 +519,6 @@
               "Jordan Addison"
             ]
           }
-        },
-        {
-          "id": "1405959271379648512",
-          "date": "2026-09-16",
-          "got": {
-            "connor": [
-              "Joe Burrow",
-              "Tucker Kraft"
-            ],
-            "fuzzy": [
-              "Drew Allar",
-              "Makai Lemon",
-              [2027, 1, "connor"],
-              [2027, 4, "connor"],
-              [2028, 1, "connor"]
-            ]
-          }
-        },
-        {
-          "id": "1410334030678736896",
-          "date": "2026-09-28",
-          "got": {
-            "gil": [
-              "David Montgomery"
-            ],
-            "jaylos": [
-              [2027, 2, "gil"]
-            ]
-          }
-        },
-        {
-          "id": "1412301592274735104",
-          "date": "2026-10-04",
-          "got": {
-            "noah": [
-              "Jakobi Meyers",
-              "Tony Pollard"
-            ],
-            "jaylos": [
-              "Malik Willis",
-              [2027, 3, "noah"]
-            ]
-          }
-        },
-        {
-          "id": "1412508460020494336",
-          "date": "2026-10-04",
-          "got": {
-            "doorhy": [
-              "Jacoby Brissett",
-              [2027, 4, "bennyg"]
-            ],
-            "jaylos": [
-              [2027, 3, "doorhy"],
-              [2028, 3, "doorhy"]
-            ]
-          }
-        },
-        {
-          "id": "1418377573078945792",
-          "date": "2026-10-20",
-          "got": {
-            "bennyg": [
-              [2027, 1, "jaylos"],
-              [2027, 3, "jaylos"]
-            ],
-            "jaylos": [
-              "DeVonta Smith"
-            ]
-          }
-        },
-        {
-          "id": "1418377492548321280",
-          "date": "2026-10-20",
-          "got": {
-            "jeremy": [
-              [2027, 2, "jaylos"]
-            ],
-            "jaylos": [
-              "DJ Moore"
-            ]
-          }
-        },
-        {
-          "id": "1417630657970012160",
-          "date": "2026-10-20",
-          "got": {
-            "bennyg": [
-              [2028, 4, "jaylos"]
-            ],
-            "jaylos": [
-              "Ka'imi Fairbairn"
-            ]
-          }
-        },
-        {
-          "id": "1417576109293256704",
-          "date": "2026-10-18",
-          "got": {
-            "noah": [
-              "Kyler Murray",
-              [2027, 2, "gil"]
-            ],
-            "jaylos": [
-              "Matthew Stafford",
-              "Romeo Doubs"
-            ]
-          }
-        },
-        {
-          "id": "1417252043252375552",
-          "date": "2026-10-17",
-          "got": {
-            "jeremy": [
-              "Jameis Winston"
-            ],
-            "bennyg": [
-              [2027, 3, "jeremy"]
-            ]
-          }
-        },
-        {
-          "id": "1418708427009466368",
-          "date": "2026-10-21",
-          "got": {
-            "david": [
-              [2028, 2, "joemass"]
-            ],
-            "joemass": [
-              "Brian Thomas Jr."
-            ]
-          }
-        },
-        {
-          "id": "1418706817860501504",
-          "date": "2026-10-21",
-          "got": {
-            "noah": [
-              "Travis Kelce"
-            ],
-            "fuzzy": [
-              "AJ Barner",
-              [2027, 4, "noah"]
-            ]
-          }
-        },
-        {
-          "id": "1421252013156495360",
-          "date": "2026-10-29",
-          "got": {
-            "jeremy": [
-              "Baker Mayfield"
-            ],
-            "doorhy": [
-              [2028, 2, "jeremy"],
-              [2027, 2, "jaylos"]
-            ]
-          }
-        },
-        {
-          "id": "1428862674728390656",
-          "date": "2026-11-18",
-          "got": {
-            "jeremy": [
-              [2028, 3, "nihal"]
-            ],
-            "nihal": [
-              "Joe Milton"
-            ]
-          }
         }
       ]
     },
@@ -529,111 +529,111 @@
       "standings": [
         {
           "id": "noah",
-          "rank": 1,
           "w": 11,
           "l": 3,
           "t": 0,
           "pf": 1893.96,
-          "pa": 1455.56
+          "pa": 1455.56,
+          "rank": 1
         },
         {
           "id": "tom",
-          "rank": 2,
           "w": 9,
           "l": 5,
           "t": 0,
           "pf": 1624.3,
-          "pa": 1632.38
+          "pa": 1632.38,
+          "rank": 2
         },
         {
           "id": "jaylos",
-          "rank": 3,
           "w": 8,
           "l": 6,
           "t": 0,
           "pf": 1773.42,
-          "pa": 1567.54
+          "pa": 1567.54,
+          "rank": 3
         },
         {
           "id": "connor",
-          "rank": 4,
           "w": 8,
           "l": 6,
           "t": 0,
           "pf": 1679.24,
-          "pa": 1614.28
+          "pa": 1614.28,
+          "rank": 4
         },
         {
           "id": "joemass",
-          "rank": 5,
           "w": 8,
           "l": 6,
           "t": 0,
           "pf": 1673.08,
-          "pa": 1655.58
+          "pa": 1655.58,
+          "rank": 5
         },
         {
           "id": "bennyg",
-          "rank": 6,
           "w": 7,
           "l": 7,
           "t": 0,
           "pf": 1546.7,
-          "pa": 1646.74
+          "pa": 1646.74,
+          "rank": 6
         },
         {
           "id": "chris",
-          "rank": 7,
           "w": 7,
           "l": 7,
           "t": 0,
           "pf": 1522.62,
-          "pa": 1568.66
+          "pa": 1568.66,
+          "rank": 7
         },
         {
           "id": "david",
-          "rank": 8,
           "w": 6,
           "l": 8,
           "t": 0,
           "pf": 1540.22,
-          "pa": 1661.58
+          "pa": 1661.58,
+          "rank": 8
         },
         {
           "id": "doorhy",
-          "rank": 9,
           "w": 6,
           "l": 8,
           "t": 0,
           "pf": 1523.04,
-          "pa": 1583.28
+          "pa": 1583.28,
+          "rank": 9
         },
         {
           "id": "jeremy",
-          "rank": 10,
           "w": 5,
           "l": 9,
           "t": 0,
           "pf": 1571.88,
-          "pa": 1736.28
+          "pa": 1736.28,
+          "rank": 10
         },
         {
           "id": "nihal",
-          "rank": 11,
           "w": 5,
           "l": 9,
           "t": 0,
           "pf": 1482.12,
-          "pa": 1538.34
+          "pa": 1538.34,
+          "rank": 11
         },
         {
           "id": "gil",
-          "rank": 12,
           "w": 4,
           "l": 10,
           "t": 0,
           "pf": 1472.7,
-          "pa": 1643.06
+          "pa": 1643.06,
+          "rank": 12
         }
       ],
       "games": [
